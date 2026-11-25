@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DatosTienda" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_tienda.gd" id="1_clase"]
+[ext_resource type="Resource" path="res://datos/armas/catalogo_armas.tres" id="2_catalogo"]
+[ext_resource type="Resource" path="res://datos/recogibles/vial_sangre.tres" id="3_vial"]
+
+[resource]
+script = ExtResource("1_clase")
+catalogo = ExtResource("2_catalogo")
+vial = ExtResource("3_vial")

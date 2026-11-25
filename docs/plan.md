@@ -219,6 +219,8 @@ Cada paso termina jugable y con su propio commit.
 
 20. **Resumen de misión:** al superar una misión, pantalla con tiempo, enemigos derrotados, daño, críticos, dinero ganado y derribos. El mejor tiempo de cada misión se guarda por personaje y el menú lo muestra con una marca.
 
+21. **Máquina expendedora:** una por arena. Vende tres armas generadas (precio según rareza y nivel, en `datos/tiendas/`), munición y viales, y compra el arma en la mano (nunca la última). Abre solo fuera del combate y renueva las armas al terminar cada oleada; si el inventario está lleno, el arma comprada cae delante de la máquina.
+
 ## Riesgos
 
 - **IA de enemigos demasiado compleja:** cada enemigo es una máquina de estados pequeña (perseguir, atacar, cubrirse) en su propio script, sin árboles de comportamiento.

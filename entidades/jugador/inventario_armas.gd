@@ -55,6 +55,20 @@ func reemplazar_activa(datos: DatosArma, municion := MUNICION_LLENA) -> DatosArm
 	return anterior
 
 
+func cantidad() -> int:
+	return RANURAS - armas.count(null)
+
+
+## Saca el arma activa y pasa a la ranura indicada. Devuelve la que se sacó.
+func quitar_activa(nueva_activa: int) -> DatosArma:
+	var quitada := armas[activa]
+	armas[activa] = null
+	_municion[activa] = MUNICION_LLENA
+	activa = nueva_activa
+	_emitir()
+	return quitada
+
+
 ## true si alguna arma guardada (no la activa) tiene la reserva incompleta.
 func falta_municion() -> bool:
 	for i in RANURAS:

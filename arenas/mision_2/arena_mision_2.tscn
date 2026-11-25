@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://sistemas/atraccion_linternas.gd" id="15"]
 [ext_resource type="Resource" path="res://datos/linternas/mision_2.tres" id="16"]
 [ext_resource type="PackedScene" path="res://entidades/enemigos/jinete_pequeno.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://entidades/maquina_expendedora/maquina_expendedora.tscn" id="tienda_maquina"]
+[ext_resource type="Resource" path="res://datos/tiendas/tienda_mision_2.tres" id="tienda_datos"]
 
 [sub_resource type="ProceduralSkyMaterial" id="cielo_noche"]
 sky_top_color = Color(0.02, 0.03, 0.08, 1)
@@ -476,3 +478,7 @@ script = ExtResource("15")
 datos = ExtResource("16")
 gestor = NodePath("../GestorOleadas")
 escena_atraida = ExtResource("17")
+
+[node name="MaquinaExpendedora" parent="Navegacion" instance=ExtResource("tienda_maquina")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5, 0, 29.6)
+datos = ExtResource("tienda_datos")

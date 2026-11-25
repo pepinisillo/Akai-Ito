@@ -34,6 +34,14 @@ func sumar_dinero(cantidad: int) -> void:
 	guardar()
 
 
+## Resta dinero si alcanza. Devuelve false (sin cobrar) si no alcanza.
+func gastar(cantidad: int) -> bool:
+	if cantidad > dinero:
+		return false
+	sumar_dinero(-cantidad)
+	return true
+
+
 func experiencia_necesaria() -> int:
 	return roundi(PROGRESION.experiencia_base * pow(nivel, PROGRESION.crecimiento))
 

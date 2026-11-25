@@ -42,6 +42,7 @@ var _altura_actual: float
 ## Evita que el clic que vuelve a capturar el mouse dispare el arma.
 var _esperar_soltar_gatillo := false
 var _botin_apuntado: BotinArma
+var _maquina_apuntada: MaquinaExpendedora
 ## Enemigo hacia el que tira el demonio durante el descontrol.
 var _objetivo_demonio: Node3D
 ## Sin vida: no se mueve ni dispara hasta que el compañero lo levanta.
@@ -234,9 +235,22 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_controlar_arma()
 	_buscar_botin()
-	if not _revisar_levantar_companero(delta) and _botin_apuntado \
-			and Input.is_action_just_pressed("interactuar"):
+	if _revisar_levantar_companero(delta):
+		return
+	if _botin_apuntado and Input.is_action_just_pressed("interactuar"):
 		_recoger(_botin_apuntado)
+	elif _maquina_apuntada:
+		_usar_maquina(_maquina_apuntada)
+
+
+func _usar_maquina(maquina: MaquinaExpendedora) -> void:
+	if not maquina.abierta:
+		_hud.mostrar_accion("Máquina expendedora · Cerrada durante el combate", 0.0)
+		return
+	_hud.mostrar_accion("[%s] Máquina expendedora" % _tecla("interactuar"), 0.0)
+	if Input.is_action_just_pressed("interactuar"):
+		_hud.ocultar_accion()
+		maquina.abrir(self)
 
 
 func _conectar_arma() -> void:
@@ -272,8 +286,15 @@ func _buscar_botin() -> void:
 	consulta.collide_with_bodies = false
 	var resultado := get_world_3d().direct_space_state.intersect_ray(consulta)
 	var encontrado: BotinArma = null
+	var maquina: MaquinaExpendedora = null
 	if not resultado.is_empty():
-		encontrado = (resultado.collider as Node).get_parent() as BotinArma
+		var padre := (resultado.collider as Node).get_parent()
+		encontrado = padre as BotinArma
+		maquina = padre as MaquinaExpendedora
+	if maquina != _maquina_apuntada:
+		_maquina_apuntada = maquina
+		if maquina == null:
+			_hud.ocultar_accion()
 	if encontrado != _botin_apuntado:
 		_botin_apuntado = encontrado
 		_actualizar_tarjeta()
@@ -303,6 +324,34 @@ func _recoger(botin: BotinArma) -> void:
 		botin.cambiar_datos(anterior, municion_anterior)
 	Eventos.arma_recogida.emit(recogida)
 	_actualizar_tarjeta()
+
+
+## Arma comprada: se guarda si hay ranura libre. Devuelve false si no cabe.
+func recibir_arma(datos: DatosArma) -> bool:
+	if _inventario.agregar(datos) == -1:
+		return false
+	Eventos.arma_recogida.emit(datos)
+	return true
+
+
+func arma_equipada() -> DatosArma:
+	return _arma.datos
+
+
+func cantidad_armas() -> int:
+	return _inventario.cantidad()
+
+
+## Vende (saca) el arma en la mano y equipa la siguiente. Con una sola arma no
+## se puede: el jugador nunca queda desarmado. Devuelve la vendida o null.
+func sacar_arma_equipada() -> DatosArma:
+	if _inventario.cantidad() < 2:
+		return null
+	var quitada := _inventario.quitar_activa(_inventario.vecina(1))
+	var municion := _inventario.municion_activa()
+	_arma.equipar(_inventario.arma_activa(), municion.x, municion.y)
+	_actualizar_tarjeta()
+	return quitada
 
 
 ## Consulta de los recogibles: solo vuelan hacia el jugador si los puede usar.
