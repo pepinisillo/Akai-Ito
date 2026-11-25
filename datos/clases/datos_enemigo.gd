@@ -9,6 +9,9 @@ extends Resource
 @export var multiplicador_punto_debil := 2.0
 ## Altura de los ojos sobre los pies, para comprobar si ve al objetivo.
 @export var altura_ojos := 1.6
+## Modelo 3D que reemplaza a las formas provisionales. Un archivo
+## «res://modelos/locales/<nombre del .tres>.glb» tiene prioridad. Ver docs/modelos.md.
+@export var modelo: PackedScene
 
 ## Experiencia que da al morir.
 @export var experiencia := 10

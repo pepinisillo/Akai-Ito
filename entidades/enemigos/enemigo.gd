@@ -35,9 +35,12 @@ var _temporizador_ruta := 0.0
 var _temporizador_objetivo := 0.0
 var _destello_restante := 0.0
 var _objetivo: Node3D
+## AnimationPlayer del modelo externo, si lo hay.
+var _animador: AnimationPlayer
 
 
 func _ready() -> void:
+	_animador = ModeloExterno.cargar(_modelo, id_modelo(), datos.modelo)
 	_salud.configurar(datos.vida)
 	for nodo in find_children("*", "Area3D", true, false):
 		if nodo is ZonaGolpe:
@@ -71,6 +74,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = horizontal.y
 	move_and_slide()
 	_animar(delta)
+	ModeloExterno.animar(_animador, _animaciones_modelo())
 
 
 ## Velocidad horizontal deseada. Cada enemigo la sobrescribe.
@@ -80,6 +84,19 @@ func _decidir(_delta: float) -> Vector3:
 
 func _animar(_delta: float) -> void:
 	pass
+
+
+## Nombre del tipo de enemigo para buscar su modelo: el del archivo de datos.
+func id_modelo() -> String:
+	return datos.resource_path.get_file().get_basename()
+
+
+## Animaciones del modelo externo, de la preferida a la de respaldo.
+## Los enemigos con estados propios (aviso, ataque) la sobrescriben.
+func _animaciones_modelo() -> Array[String]:
+	if Vector2(velocity.x, velocity.z).length() > 0.5:
+		return ["caminar", "reposo"]
+	return ["reposo"]
 
 
 ## Aceleración horizontal. Los enemigos que embisten la suben para arrancar en seco.
@@ -190,6 +207,7 @@ func _al_morir() -> void:
 		zona.desactivar()
 	set_deferred("collision_layer", 0)
 	_antes_de_morir()
+	ModeloExterno.animar(_animador, ["morir"])
 	Sonido.reproducir_en("muerte", global_position)
 	murio.emit(self)
 	Eventos.enemigo_muerto.emit(self, datos)

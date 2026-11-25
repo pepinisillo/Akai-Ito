@@ -10,8 +10,8 @@ extends Resource
 @export var color_abrigo := Color(0.72, 0.76, 0.86)
 @export var ojos_rojos := true
 ## Modelo 3D (escena o .glb) que reemplaza a las formas provisionales.
-## Vacío: se busca «res://modelos/locales/<id>.glb»; si tampoco existe,
-## se usan las formas provisionales. Ver docs/modelos.md.
+## Un archivo «res://modelos/locales/<id>.glb» tiene prioridad; sin ninguno
+## de los dos se usan las formas provisionales. Ver docs/modelos.md.
 @export var modelo: PackedScene
 
 @export_group("Seguir")

@@ -1,15 +1,22 @@
-# Modelos 3D del compañero
+# Modelos 3D
 
-El compañero usa formas provisionales (cápsula, esfera y caja) hasta que recibe un modelo 3D.
+El compañero y los enemigos usan formas provisionales (cápsulas, esferas y cajas) hasta que reciben un modelo 3D. La carga la hace `componentes/modelo_externo.gd`.
 
 ## Dónde va el modelo
 
-Hay dos formas, en este orden:
+Hay dos formas; la primera tiene prioridad:
 
-1. **Campo `modelo`** del recurso del compañero (`datos/companero/mika.tres` o `yuu.tres`): una escena o un `.glb`.
-2. **Carpeta local** `modelos/locales/<id>.glb`, donde `<id>` es el `id` del recurso (`mika`, `yuu`). Esta carpeta no se sube al repositorio y queda fuera de los ejecutables exportados, así que sirve para pruebas privadas.
+1. **Carpeta local** `modelos/locales/<id>.glb`. Esta carpeta no se sube al repositorio y queda fuera de los ejecutables exportados, así que sirve para pruebas privadas.
+2. **Campo `modelo`** del recurso de datos: una escena o un `.glb` dentro del proyecto.
 
 Si no hay ninguno, se ven las formas provisionales.
+
+| Entidad | `<id>` | Recurso de datos |
+| --- | --- | --- |
+| Compañero | `mika`, `yuu` (campo `id`) | `datos/companero/*.tres` |
+| Enemigos | nombre del archivo de datos: `vampiro_soldado`, `vampiro_tirador`, `jinete_pequeno`, `jinete_grande`, `jinete_colosal`, `noble_vampiro` | `datos/enemigos/*.tres` |
+
+Al cargar un modelo se ocultan las formas `Cuerpo`, `Cabeza`, `Ojos`, `Capa` y las patas. Se conservan el arma del vampiro tirador (de ella salen los disparos), el núcleo de los Jinetes (su punto débil visible) y las zonas de golpe, que siguen definiendo dónde entra el daño.
 
 ## Cómo se exporta desde Blender
 
@@ -18,7 +25,7 @@ Si no hay ninguno, se ven las formas provisionales.
 - Formato **glTF binario (.glb)**, con «+Y arriba» activado y las animaciones incluidas.
 - Pocos polígonos y colores planos: el contorno negro lo pone un efecto de pantalla, así que no hace falta ningún material especial.
 
-## Animaciones que se reconocen
+## Animaciones del compañero
 
 Los nombres de las acciones en Blender se copian tal cual. Si falta una, se usa la siguiente de la lista; si falta `reposo`, el modelo queda quieto.
 
@@ -32,5 +39,15 @@ Los nombres de las acciones en Blender se copian tal cual. Si falta una, se usa 
 | `derribado` | Sin vida, esperando que lo levanten | `reposo` (y el modelo se hunde un poco) |
 
 `reposo`, `caminar` y `correr` conviene exportarlas en bucle (en Godot: importador → Animación → Bucle).
+
+## Animaciones de los enemigos
+
+| Animación | Cuándo | Si falta |
+| --- | --- | --- |
+| `reposo` | Quieto | — |
+| `caminar` | En movimiento | `reposo` |
+| `morir` | Al morir (además, el modelo se inclina hacia atrás) | — |
+
+Los avisos de ataque (destello, temblor, inclinación) se aplican al nodo `Modelo` y funcionan con cualquier modelo.
 
 El arma del compañero sigue saliendo del nodo `Mira`, a la altura del pecho, aunque el modelo tenga su propia arma.

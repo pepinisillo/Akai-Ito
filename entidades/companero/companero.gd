@@ -19,7 +19,6 @@ const ALTURA_OJOS := 1.55
 const ALTURA_PECHO_ENEMIGO := 1.0
 const BAJADA_ARRODILLADO := 0.55
 const DISTANCIA_AYUDAR := 1.6
-const CARPETA_MODELOS := "res://modelos/locales/"
 ## Velocidad horizontal a partir de la cual se considera que camina.
 const VELOCIDAD_CAMINAR := 0.5
 const MEZCLA_ANIMACION := 0.2
@@ -224,23 +223,7 @@ func _aplicar_aspecto() -> void:
 
 ## Cambia las formas provisionales por un modelo externo, si existe.
 func _cargar_modelo() -> void:
-	var escena := datos.modelo
-	var ruta := CARPETA_MODELOS + datos.id + ".glb"
-	if escena == null and ResourceLoader.exists(ruta):
-		escena = load(ruta) as PackedScene
-	if escena == null:
-		return
-	var instancia := escena.instantiate() as Node3D
-	if instancia == null:
-		push_warning("El modelo de %s no es un Node3D." % datos.id)
-		return
-	instancia.name = "Externo"
-	_modelo.add_child(instancia)
-	for forma in ["Cuerpo", "Cabeza", "Ojos"]:
-		_modelo.get_node(forma).visible = false
-	var animadores := instancia.find_children("*", "AnimationPlayer", true, false)
-	if not animadores.is_empty():
-		_animador = animadores[0] as AnimationPlayer
+	_animador = ModeloExterno.cargar(_modelo, datos.id, datos.modelo)
 
 
 ## Nombre de la animación que corresponde al estado y la velocidad.
@@ -263,13 +246,7 @@ func _animacion_deseada() -> Array[String]:
 
 
 func _animar() -> void:
-	if _animador == null:
-		return
-	for nombre in _animacion_deseada():
-		if _animador.has_animation(nombre):
-			if _animador.current_animation != nombre:
-				_animador.play(nombre, MEZCLA_ANIMACION)
-			return
+	ModeloExterno.animar(_animador, _animacion_deseada(), MEZCLA_ANIMACION)
 
 
 func _tiene_animacion(nombre: String) -> bool:
