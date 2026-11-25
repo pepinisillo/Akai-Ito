@@ -162,6 +162,16 @@ func _animar(delta: float) -> void:
 	_modelo.rotation.x = lerpf(_modelo.rotation.x, -inclinacion, 1.0 - exp(-12.0 * delta))
 
 
+## Durante el aviso levanta la espada; en el tajo, la baja.
+func _animaciones_modelo() -> Array[String]:
+	match _estado:
+		Estado.AVISO:
+			return ["preparar", "reposo"]
+		Estado.TAJO:
+			return ["atacar", "reposo"]
+	return super()
+
+
 ## La barra de vida del jefe va en el HUD, no sobre su cabeza.
 func _al_cambiar_vida(_actual: float, _maxima: float) -> void:
 	pass

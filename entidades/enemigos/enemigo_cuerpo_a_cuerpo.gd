@@ -4,10 +4,14 @@ extends Enemigo
 ##
 ##   PERSEGUIR → (en alcance) PREPARAR → golpe → ENFRIAR → PERSEGUIR
 ##
-## Durante PREPARAR el cuerpo se echa hacia atrás: es la ventana para esquivar.
+## Durante PREPARAR el modelo hace su aviso: los que tienen las animaciones
+## «preparar» y «atacar» (vampiros con arma) levantan el arma y dan el tajo;
+## los demás se inclinan hacia delante para lanzarse.
 
 enum Estado { PERSEGUIR, PREPARAR, ENFRIAR }
 
+## Segundos que dura la animación del tajo tras el golpe.
+const DURACION_TAJO := 0.5
 ## El golpe acierta si el objetivo sigue dentro del alcance por este margen.
 const MARGEN_ALCANCE_GOLPE := 1.15
 
@@ -56,6 +60,15 @@ func _cambiar_estado(nuevo: Estado, duracion := 0.0) -> void:
 	_temporizador = duracion
 
 
+func _animaciones_modelo() -> Array[String]:
+	if _estado == Estado.PREPARAR:
+		return ["preparar", "reposo"]
+	if _estado == Estado.ENFRIAR and datos.enfriamiento_ataque - _temporizador < DURACION_TAJO:
+		return ["atacar", "reposo"]
+	return super()
+
+
 func _animar(delta: float) -> void:
-	var inclinacion := deg_to_rad(-20.0) if _estado == Estado.PREPARAR else 0.0
+	var con_tajo := _animador != null and _animador.has_animation("atacar")
+	var inclinacion := deg_to_rad(-20.0) if _estado == Estado.PREPARAR and not con_tajo else 0.0
 	_modelo.rotation.x = lerpf(_modelo.rotation.x, inclinacion, 1.0 - exp(-12.0 * delta))

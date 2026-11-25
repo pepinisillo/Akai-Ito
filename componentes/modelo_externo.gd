@@ -37,12 +37,14 @@ static func cargar(contenedor: Node3D, id: String, escena: PackedScene) -> Anima
 	return animadores[0] as AnimationPlayer if not animadores.is_empty() else null
 
 
-## Reproduce la primera animación de la lista que exista en el modelo.
+## Reproduce la primera animación de la lista que exista en el modelo. Una
+## animación sin repetición que ya terminó (como un tajo) se queda en su
+## última pose y no vuelve a empezar mientras se siga pidiendo.
 static func animar(animador: AnimationPlayer, nombres: Array[String], mezcla := 0.2) -> void:
 	if animador == null:
 		return
 	for nombre in nombres:
 		if animador.has_animation(nombre):
-			if animador.current_animation != nombre:
+			if animador.assigned_animation != nombre:
 				animador.play(nombre, mezcla)
 			return

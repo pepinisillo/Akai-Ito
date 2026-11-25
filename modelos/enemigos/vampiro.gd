@@ -105,7 +105,10 @@ func _construir() -> void:
 		_pieza(torso, Mallas.cache(_clave("capa"), _malla_capa), Vector3(0, ALTURA_HOMBRO + 0.04, 0.14))
 	match variante:
 		Variante.SOLDADO:
-			_pieza(torso, Mallas.cache(_clave("sable"), _malla_sable), Vector3(-0.22, ALTURA_CADERA, -0.02), Vector3(0.35, 0, 0.08))
+			# Vaina vacía en la cadera y el sable desenvainado en la mano derecha
+			_pieza(torso, Mallas.cache(_clave("vaina"), _malla_vaina), Vector3(-0.22, ALTURA_CADERA, -0.02), Vector3(0.35, 0, 0.08))
+			var mano_sable := get_node("Torso/BrazoD") as Node3D
+			_pieza(mano_sable, Mallas.cache(_clave("sable"), _malla_sable), Vector3(0.02, -0.6, -0.05), Vector3(0.9, 0, 0))
 		Variante.TIRADOR:
 			# El rifle coincide con el nodo Arma de la escena, de donde salen los disparos.
 			_pieza(torso, Mallas.cache(_clave("rifle"), _malla_rifle), Vector3(0.28, 1.25, -0.35)).scale = Vector3.ONE * 1.4
@@ -368,19 +371,42 @@ func _malla_capa() -> Mesh:
 		_tela(_ribete, true))
 
 
-func _malla_sable() -> Mesh:
+func _malla_vaina() -> Mesh:
 	var negro := Mallas.material(Color(0.07, 0.06, 0.07), 0.4)
 	return Mallas.unir([
-		# Vaina
 		[Mallas.tubo(PackedVector3Array([Vector3(0, -0.05, 0), Vector3(0, -0.45, 0.02), Vector3(0, -0.78, 0.07)]),
 			PackedFloat32Array([0.025, 0.023, 0.016]), 6, negro), Transform3D()],
 		[Mallas.torno(PackedVector2Array([Vector2(0.0, -0.84), Vector2(0.02, -0.78), Vector2(0.027, -0.74)]), 6, Vector2.ONE,
 			Mallas.material(_metal, 0.7)), Transform3D()],
-		# Guarda y empuñadura
-		[Mallas.torno(PackedVector2Array([Vector2(0.0, -0.06), Vector2(0.05, -0.05), Vector2(0.05, -0.03), Vector2(0.0, -0.02)]), 10,
-			Vector2(1.0, 0.6), Mallas.material(_metal, 0.7)), Transform3D()],
-		[Mallas.tubo(PackedVector3Array([Vector3(0, -0.02, 0), Vector3(0, 0.12, -0.02), Vector3(0, 0.17, -0.03)]),
-			PackedFloat32Array([0.018, 0.018, 0.022]), 6, Mallas.material(_ribete)), Transform3D()],
+		[Mallas.torno(PackedVector2Array([Vector2(0.0, -0.07), Vector2(0.03, -0.06), Vector2(0.03, -0.03), Vector2(0.0, -0.02)]), 8,
+			Vector2(1.0, 0.7), Mallas.material(_metal, 0.7)), Transform3D()],
+	])
+
+
+## Sable curvo de un filo, empuñado: la hoja baja por −Y con el filo hacia
+## delante (−Z) y la empuñadura sube por +Y dentro de la mano.
+func _malla_sable() -> Mesh:
+	var hoja := Mallas.material_foto("metal_placa", Color(1.25, 1.25, 1.3), 14.0, 0.95)
+	var perfil := PackedVector2Array()
+	var tramos := 10
+	# Lomo
+	for k in tramos + 1:
+		var t := k / float(tramos)
+		perfil.append(Vector2(-0.012 + t * t * 0.07, -0.04 - t * 0.74))
+	# Filo, de la punta a la guarda, con la hoja estrechándose
+	for k in range(tramos - 1, -1, -1):
+		var t := k / float(tramos)
+		perfil.append(Vector2(-0.012 + t * t * 0.07 + lerpf(0.032, 0.012, t), -0.04 - t * 0.74 + 0.01 * t))
+	return Mallas.unir([
+		[Mallas.extruir(perfil, 0.007, hoja), Transform3D(Basis(Vector3.UP, PI / 2), Vector3.ZERO)],
+		# Guarda en forma de óvalo
+		[Mallas.torno(PackedVector2Array([Vector2(0.0, -0.05), Vector2(0.045, -0.045), Vector2(0.045, -0.032), Vector2(0.0, -0.028)]), 10,
+			Vector2(0.7, 1.0), Mallas.material(_metal, 0.7)), Transform3D()],
+		# Empuñadura forrada y pomo
+		[Mallas.tubo(PackedVector3Array([Vector3(0, -0.03, 0), Vector3(0, 0.06, 0.004), Vector3(0, 0.13, 0.012)]),
+			PackedFloat32Array([0.016, 0.017, 0.016]), 6, Mallas.material(_ribete)), Transform3D()],
+		[Mallas.torno(PackedVector2Array([Vector2(0.0, 0.125), Vector2(0.02, 0.135), Vector2(0.0, 0.16)]), 8, Vector2.ONE,
+			Mallas.material(_metal, 0.7)), Transform3D(Basis(), Vector3(0, 0, 0.012))],
 	])
 
 
@@ -441,14 +467,45 @@ func _crear_animaciones() -> void:
 	_pista(reposo, "Torso/BrazoI:rotation", [0.0, brazo_i, 1.2, brazo_i + Vector3(0, 0, -0.04), 2.4, brazo_i])
 	_pista(reposo, "Torso/BrazoD:rotation", [0.0, brazo_d, 1.2, brazo_d + Vector3(0, 0, 0.04), 2.4, brazo_d])
 	libreria.add_animation("reposo", reposo)
+	if not tirador:
+		_animaciones_de_ataque(libreria, brazo_i, brazo_d)
 	animador.add_animation_library("", libreria)
 	animador.play("reposo")
 
 
-static func _animacion(duracion: float) -> Animation:
+## «preparar»: levanta el arma por encima de la cabeza y echa el cuerpo atrás
+## (es el aviso para esquivar). «atacar»: tajo hacia abajo con un paso al
+## frente. No se repiten: se quedan en la última pose.
+func _animaciones_de_ataque(libreria: AnimationLibrary, brazo_i: Vector3, brazo_d: Vector3) -> void:
+	var arriba := Vector3(2.75, 0.0, 0.25)
+	# El sable del soldado sale hacia delante de la mano; la espada del noble
+	# cuelga recta, así que su brazo baja menos para que la hoja quede al frente.
+	var abajo := Vector3(1.35, 0.0, 0.05) if variante == Variante.NOBLE else Vector3(0.75, 0.0, 0.05)
+	var preparar := _animacion(0.35, false)
+	_pista(preparar, "Torso/BrazoD:rotation", [0.0, brazo_d, 0.35, arriba])
+	_pista(preparar, "Torso/BrazoI:rotation", [0.0, brazo_i, 0.35, brazo_i + Vector3(0.5, 0, -0.15)])
+	_pista(preparar, "Torso:rotation", [0.0, Vector3.ZERO, 0.35, Vector3(0.14, 0.25, 0)])
+	_pista(preparar, "Torso/Cabeza:rotation", [0.0, Vector3.ZERO, 0.35, Vector3(-0.1, -0.2, 0)])
+	_pista(preparar, "PiernaI:rotation", [0.0, Vector3.ZERO, 0.35, Vector3(0.2, 0, 0)])
+	_pista(preparar, "PiernaD:rotation", [0.0, Vector3.ZERO, 0.35, Vector3(-0.15, 0, 0)])
+	_pista(preparar, "Torso:position", [0.0, Vector3.ZERO, 0.35, Vector3.ZERO])
+	libreria.add_animation("preparar", preparar)
+
+	var atacar := _animacion(0.5, false)
+	_pista(atacar, "Torso/BrazoD:rotation", [0.0, arriba, 0.12, abajo, 0.5, abajo + Vector3(-0.15, 0, 0)])
+	_pista(atacar, "Torso/BrazoI:rotation", [0.0, brazo_i + Vector3(0.5, 0, -0.15), 0.12, brazo_i + Vector3(-0.4, 0, 0), 0.5, brazo_i])
+	_pista(atacar, "Torso:rotation", [0.0, Vector3(0.14, 0.25, 0), 0.12, Vector3(-0.22, -0.2, 0), 0.5, Vector3(-0.1, -0.1, 0)])
+	_pista(atacar, "Torso/Cabeza:rotation", [0.0, Vector3(-0.1, -0.2, 0), 0.12, Vector3(0.12, 0.15, 0), 0.5, Vector3.ZERO])
+	_pista(atacar, "PiernaI:rotation", [0.0, Vector3(0.2, 0, 0), 0.12, Vector3(0.45, 0, 0), 0.5, Vector3(0.3, 0, 0)])
+	_pista(atacar, "PiernaD:rotation", [0.0, Vector3(-0.15, 0, 0), 0.12, Vector3(-0.35, 0, 0), 0.5, Vector3(-0.2, 0, 0)])
+	_pista(atacar, "Torso:position", [0.0, Vector3.ZERO, 0.12, Vector3(0, -0.05, -0.04), 0.5, Vector3(0, -0.02, 0)])
+	libreria.add_animation("atacar", atacar)
+
+
+static func _animacion(duracion: float, repetir := true) -> Animation:
 	var a := Animation.new()
 	a.length = duracion
-	a.loop_mode = Animation.LOOP_LINEAR
+	a.loop_mode = Animation.LOOP_LINEAR if repetir else Animation.LOOP_NONE
 	return a
 
 
