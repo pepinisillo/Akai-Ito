@@ -1,0 +1,114 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://entidades/jugador/jugador.tscn" id="1_jugador"]
+
+[sub_resource type="ProceduralSkyMaterial" id="material_cielo"]
+sky_top_color = Color(0.32, 0.36, 0.38, 1)
+sky_horizon_color = Color(0.58, 0.6, 0.58, 1)
+ground_bottom_color = Color(0.2, 0.21, 0.2, 1)
+ground_horizon_color = Color(0.58, 0.6, 0.58, 1)
+
+[sub_resource type="Sky" id="cielo"]
+sky_material = SubResource("material_cielo")
+
+[sub_resource type="Environment" id="entorno"]
+background_mode = 2
+sky = SubResource("cielo")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="gris_ruina"]
+albedo_color = Color(0.46, 0.46, 0.45, 1)
+
+[sub_resource type="StandardMaterial3D" id="verde_apagado"]
+albedo_color = Color(0.36, 0.42, 0.36, 1)
+
+[sub_resource type="StandardMaterial3D" id="gris_oscuro"]
+albedo_color = Color(0.3, 0.3, 0.31, 1)
+
+[node name="ArenaPrueba" type="Node3D"]
+
+[node name="Entorno" type="WorldEnvironment" parent="."]
+environment = SubResource("entorno")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Geometria" type="CSGCombiner3D" parent="."]
+use_collision = true
+collision_layer = 1
+collision_mask = 0
+
+[node name="Suelo" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+size = Vector3(40, 1, 40)
+material = SubResource("gris_ruina")
+
+[node name="ParedNorte" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -20.5)
+size = Vector3(42, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ParedSur" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 20.5)
+size = Vector3(42, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ParedEste" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 3, 0)
+size = Vector3(1, 6, 40)
+material = SubResource("gris_oscuro")
+
+[node name="ParedOeste" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 3, 0)
+size = Vector3(1, 6, 40)
+material = SubResource("gris_oscuro")
+
+[node name="Plataforma" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1, 0)
+size = Vector3(4, 2, 4)
+material = SubResource("gris_oscuro")
+
+[node name="Rampa" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 0.9397, -0.342, 0, 0.342, 0.9397, 12, 0.81, 4.68)
+size = Vector3(4, 0.4, 6.2)
+material = SubResource("gris_ruina")
+
+[node name="CoberturaBaja1" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -4)
+size = Vector3(3, 1.1, 0.6)
+material = SubResource("verde_apagado")
+
+[node name="CoberturaBaja2" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.55, -8)
+size = Vector3(3, 1.1, 0.6)
+material = SubResource("verde_apagado")
+
+[node name="Pilar1" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.5, -6)
+size = Vector3(1, 3, 1)
+material = SubResource("gris_oscuro")
+
+[node name="Pilar2" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.5, 3)
+size = Vector3(1, 3, 1)
+material = SubResource("gris_oscuro")
+
+[node name="TunelParedA" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.75, 0.65, -2)
+size = Vector3(0.5, 1.3, 4)
+material = SubResource("verde_apagado")
+
+[node name="TunelParedB" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25, 0.65, -2)
+size = Vector3(0.5, 1.3, 4)
+material = SubResource("verde_apagado")
+
+[node name="TunelTecho" type="CSGBox3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.45, -2)
+size = Vector3(4, 0.3, 4)
+material = SubResource("verde_apagado")
+
+[node name="Jugador" parent="." instance=ExtResource("1_jugador")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 8)

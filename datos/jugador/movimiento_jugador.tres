@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DatosMovimiento" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_movimiento.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+velocidad_caminar = 5.0
+velocidad_correr = 8.0
+velocidad_agachado = 2.5
+aceleracion_suelo = 45.0
+aceleracion_aire = 12.0
+velocidad_salto = 5.2
+altura_de_pie = 1.8
+altura_agachado = 1.0
+margen_cabeza = 0.15
+rapidez_agacharse = 10.0
+sensibilidad_mouse = 0.0025
+angulo_vertical_max = 89.0
