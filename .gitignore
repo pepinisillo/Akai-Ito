@@ -1,0 +1,5 @@
+# Caché e importaciones de Godot
+.godot/
+
+# Plantilla de exportación de Android
+/android/

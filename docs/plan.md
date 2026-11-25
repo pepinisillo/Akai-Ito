@@ -36,7 +36,7 @@ Queda para después: Mika como compañero, diálogos, jefe, contorno de cómic, 
 
 ### Acciones de entrada
 
-`mover_adelante` · `mover_atras` · `mover_izquierda` · `mover_derecha` · `saltar` · `agacharse` · `disparar` · `apuntar` · `recargar` · `habilidad` · `interactuar` (recoger arma, levantar al compañero) · `arma_1` a `arma_4` · `arma_siguiente` · `arma_anterior` · `pausa` · `avanzar_dialogo`
+`mover_adelante` · `mover_atras` · `mover_izquierda` · `mover_derecha` · `saltar` · `correr` · `agacharse` · `disparar` · `apuntar` · `recargar` · `habilidad` · `interactuar` (recoger arma, levantar al compañero) · `arma_1` a `arma_4` · `arma_siguiente` · `arma_anterior` · `pausa` · `avanzar_dialogo`
 
 ### Capas de física
 
