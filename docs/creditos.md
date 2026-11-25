@@ -17,3 +17,8 @@ Texturas de [Poly Haven](https://polyhaven.com), con licencia **CC0** (dominio p
 | `roca_musgo` | mossy_rock |
 | `corteza` | bark_brown_02 |
 | `suelo_bosque` | forest_ground_04 |
+| `metal_placa` | metal_plate_02 |
+| `cuero_tela` | fabric_leather_01 |
+| `madera_oscura` | dark_wood |
+| `tela_abrigo` | denim_fabric_04 |
+| `cuero_marron` | brown_leather |

@@ -16,9 +16,9 @@ extends Node3D
 ## Posición del núcleo a escala del Jinete grande, para dejarle hueco.
 @export var nucleo := Vector3(0, 1.95, 0.4)
 
-var _caparazon := Mallas.material(Color(0.23, 0.21, 0.23), 0.25)
-var _caparazon_claro := Mallas.material(Color(0.33, 0.3, 0.31), 0.25)
-var _hueso := Mallas.material(Color(0.6, 0.56, 0.5), 0.15)
+var _caparazon := Mallas.material_foto("roca_musgo", Color(0.42, 0.38, 0.42), 1.5, 0.0, false, 1.4)
+var _caparazon_claro := Mallas.material_foto("concreto_picado", Color(0.5, 0.46, 0.48), 1.8, 0.0, false, 1.4)
+var _hueso := Mallas.material_foto("concreto_picado", Color(1.0, 0.93, 0.8), 2.5, 0.0, false, 0.8)
 var _brillo := Mallas.material_brillante(Color(1.0, 0.12, 0.1), 2.5)
 
 

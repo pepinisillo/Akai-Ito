@@ -101,6 +101,35 @@ static func material_textura(nombre: String, tamano := 2.0, tinte := Color.WHITE
 	return _materiales[clave]
 
 
+## Material realista con una textura fotográfica de «res://texturas/<nombre>/»
+## (color, relieve y rugosidad), proyectada desde los tres ejes del objeto.
+## «tinte» multiplica el color; «escala»: repeticiones por metro.
+static func material_foto(nombre: String, tinte := Color.WHITE, escala := 4.0, metalico := 0.0,
+		doble_cara := false, relieve := 1.0) -> StandardMaterial3D:
+	var clave := "foto|%s|%s|%s|%s|%s|%s" % [nombre, tinte.to_html(), escala, metalico, doble_cara, relieve]
+	if not _materiales.has(clave):
+		var base := "res://texturas/%s/%s_" % [nombre, nombre]
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load(base + "color.jpg")
+		m.albedo_color = tinte
+		m.normal_enabled = true
+		m.normal_texture = load(base + "normal.jpg")
+		m.normal_scale = relieve
+		m.roughness_texture = load(base + "rugosidad.jpg")
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		m.roughness = 1.0
+		m.metallic = metalico
+		m.metallic_specular = 0.5
+		m.uv1_triplanar = true
+		m.uv1_triplanar_sharpness = 4.0
+		m.uv1_scale = Vector3.ONE * escala
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		if doble_cara:
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_materiales[clave] = m
+	return _materiales[clave]
+
+
 ## Material que brilla con luz propia (ojos, venas, núcleos).
 static func material_brillante(color: Color, energia := 2.0) -> StandardMaterial3D:
 	var clave := "brillo|%s|%s" % [color.to_html(), energia]

@@ -52,12 +52,10 @@ var _recargando := false
 var _recarga_restante := 0.0
 var _destello_restante := 0.0
 var _posicion_reposo: Vector3
-var _material_cuerpo: Material
 
 
 func _ready() -> void:
 	_posicion_reposo = _modelo.position
-	_material_cuerpo = _cuerpo.mesh.material
 	_destello.visible = false
 	equipar(datos)
 	_espera = 0.0
@@ -211,25 +209,17 @@ func _terminar_recarga() -> void:
 	municion_cambiada.emit(en_cargador, en_reserva)
 
 
-## Modelo provisional: una caja del tamaño del tipo y una franja del color de la rareza.
+## Modelo generado con sus partes (ver ModeloArma). La parte trasera queda en
+## FONDO_MODELO y la boca, delante del cañón.
 func _actualizar_modelo() -> void:
-	var tamano := datos.tipo.tamano_modelo if datos.tipo else Vector3(0.07, 0.09, 0.3)
-	var malla := BoxMesh.new()
-	malla.size = tamano
-	malla.material = _material_cuerpo
-	_cuerpo.mesh = malla
-	_cuerpo.position.z = FONDO_MODELO - tamano.z / 2.0
-
-	var material_franja := StandardMaterial3D.new()
-	material_franja.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material_franja.albedo_color = datos.color()
-	var franja := BoxMesh.new()
-	franja.size = Vector3(tamano.x + 0.006, 0.025, tamano.z * 0.6)
-	franja.material = material_franja
-	_franja.mesh = franja
-	_franja.position = Vector3(0.0, tamano.y * 0.15, _cuerpo.position.z)
-
-	_boca.position.z = FONDO_MODELO - tamano.z - 0.01
+	var resultado := ModeloArma.construir(datos)
+	var largo: float = resultado[1]
+	_cuerpo.mesh = resultado[0]
+	_cuerpo.position = Vector3(0.0, 0.0, FONDO_MODELO)
+	_cuerpo.rotation = Vector3.ZERO
+	_franja.visible = false
+	($Modelo/Empunadura as Node3D).visible = false
+	_boca.position.z = FONDO_MODELO - largo - 0.01
 
 
 ## El modelo vuelve a su sitio tras el culatazo y baja durante la recarga.

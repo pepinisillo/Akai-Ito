@@ -47,6 +47,19 @@ func _ready() -> void:
 	_crear_animaciones()
 
 
+## Tela del abrigo con textura de tejido teñida del color de la variante.
+func _tela(color: Color, doble_cara := false) -> Material:
+	return Mallas.material_foto("tela_abrigo", Color(color.r * 2.2, color.g * 2.2, color.b * 2.2), 5.0, 0.0, doble_cara, 0.8)
+
+
+func _cuero(color: Color) -> Material:
+	return Mallas.material_foto("cuero_marron", Color(color.r * 3.0, color.g * 3.0, color.b * 3.0), 6.0, 0.0, false, 0.8)
+
+
+func _metal_foto(color: Color) -> Material:
+	return Mallas.material_foto("metal_placa", Color(color.r * 1.8, color.g * 1.8, color.b * 1.8), 10.0, 0.85)
+
+
 func _clave(nombre: String) -> String:
 	return "vampiro_%d_%s" % [variante, nombre]
 
@@ -104,12 +117,12 @@ func _construir() -> void:
 func _pierna(pivote: Node3D) -> void:
 	_pieza(pivote, Mallas.cache(_clave("pierna"), func() -> Mesh: return Mallas.tubo(
 		PackedVector3Array([Vector3(0, 0.02, 0), Vector3(0, -0.44, -0.02), Vector3(0, -0.66, 0.0)]),
-		PackedFloat32Array([0.09, 0.07, 0.064]), 10, Mallas.material(_pantalon))))
+		PackedFloat32Array([0.09, 0.07, 0.064]), 10, _tela(_pantalon))))
 	_pieza(pivote, Mallas.cache(_clave("bota"), func() -> Mesh: return Mallas.unir([
 		[Mallas.tubo(PackedVector3Array([Vector3(0, -0.5, 0.0), Vector3(0, -0.66, 0.005), Vector3(0, -0.86, 0.0)]),
-			PackedFloat32Array([0.078, 0.074, 0.07]), 10, Mallas.material(_bota, 0.3)), Transform3D()],
+			PackedFloat32Array([0.078, 0.074, 0.07]), 10, _cuero(_bota)), Transform3D()],
 		[Mallas.tubo(PackedVector3Array([Vector3(0, -0.86, 0.03), Vector3(0, -0.885, -0.06), Vector3(0, -0.89, -0.15)]),
-			PackedFloat32Array([0.068, 0.06, 0.04]), 8, Mallas.material(_bota, 0.3)), Transform3D()],
+			PackedFloat32Array([0.068, 0.06, 0.04]), 8, _cuero(_bota)), Transform3D()],
 		[Mallas.torno(PackedVector2Array([Vector2(0.081, -0.53), Vector2(0.081, -0.5)]), 12, Vector2.ONE,
 			Mallas.material(_ribete)), Transform3D()],
 	])))
@@ -129,14 +142,14 @@ func _malla_brazo(lado: float) -> Mesh:
 	var muneca := Vector3(0.02 * lado, -0.52, -0.03)
 	return Mallas.unir([
 		[Mallas.tubo(PackedVector3Array([Vector3.ZERO, codo, muneca]),
-		PackedFloat32Array([0.062, 0.052, 0.044]), 10, Mallas.material(_abrigo)), Transform3D()],
+		PackedFloat32Array([0.062, 0.052, 0.044]), 10, _tela(_abrigo)), Transform3D()],
 		[Mallas.torno(PackedVector2Array([Vector2(0.05, -0.04), Vector2(0.056, 0.0), Vector2(0.056, 0.05), Vector2(0.048, 0.06)]),
 		12, Vector2.ONE, Mallas.material(_ribete)), Transform3D(Basis(), muneca + Vector3(0, 0.03, 0))],
 		[Mallas.tubo(PackedVector3Array([muneca, muneca + Vector3(0, -0.06, -0.01), muneca + Vector3(0, -0.11, -0.025)]),
-		PackedFloat32Array([0.042, 0.04, 0.026]), 8, Mallas.material(Color(0.05, 0.05, 0.06), 0.2)), Transform3D()],
+		PackedFloat32Array([0.042, 0.04, 0.026]), 8, _cuero(Color(0.05, 0.05, 0.06))), Transform3D()],
 		# Hombrera
 		[Mallas.torno(PackedVector2Array([Vector2(0.115, -0.02), Vector2(0.11, 0.03), Vector2(0.075, 0.075), Vector2(0.0, 0.09)]),
-		8, Vector2(1.0, 0.9), Mallas.material(_oro if variante == Variante.NOBLE else _metal, 0.6), true),
+		8, Vector2(1.0, 0.9), _metal_foto(_oro if variante == Variante.NOBLE else _metal), true),
 		Transform3D(Basis(Vector3.BACK, -0.45 * lado), Vector3(0.02 * lado, 0.0, 0))],
 	])
 
@@ -153,20 +166,20 @@ func _malla_flecos(lado: float) -> Mesh:
 
 
 func _malla_torso() -> Mesh:
-	var tela := Mallas.material(_abrigo)
+	var tela := _tela(_abrigo)
 	var partes := [
 		[Mallas.torno(PackedVector2Array([Vector2(0.0, -0.02), Vector2(0.17, -0.02), Vector2(0.18, 0.1),
 			Vector2(0.2, 0.28), Vector2(0.235, 0.45), Vector2(0.22, 0.54), Vector2(0.12, 0.6), Vector2(0.0, 0.61)]),
 			16, Vector2(1.0, 0.62), tela), Transform3D()],
 		# Cinturón con hebilla
 		[Mallas.torno(PackedVector2Array([Vector2(0.176, -0.01), Vector2(0.186, 0.0), Vector2(0.188, 0.05), Vector2(0.178, 0.06)]),
-			16, Vector2(1.0, 0.64), Mallas.material(_oro if variante == Variante.NOBLE else Color(0.07, 0.06, 0.06), 0.4)), Transform3D()],
+			16, Vector2(1.0, 0.64), _cuero(Color(0.07, 0.06, 0.06)) if variante != Variante.NOBLE else _metal_foto(_oro)), Transform3D()],
 		[Mallas.extruir(PackedVector2Array([Vector2(-0.035, 0.0), Vector2(0.035, 0.0), Vector2(0.035, 0.05), Vector2(-0.035, 0.05)]),
 			0.015, Mallas.material(_oro if variante != Variante.TIRADOR else _metal, 0.7)), Transform3D(Basis(), Vector3(0, 0.005, -0.12))],
 		# Cuello alto del abrigo
 		[Mallas.torno(PackedVector2Array([Vector2(0.095, 0.5), Vector2(0.1, 0.6),
 			Vector2(0.125 if variante != Variante.NOBLE else 0.18, 0.645 if variante != Variante.NOBLE else 0.66)]),
-			14, Vector2(1.0, 0.9), Mallas.material(_abrigo, 0.0, true)), Transform3D()],
+			14, Vector2(1.0, 0.9), _tela(_abrigo, true)), Transform3D()],
 		[Mallas.tubo(PackedVector3Array([Vector3(0, 0.55, 0), Vector3(0, 0.66, 0)]), PackedFloat32Array([0.055, 0.05]), 8,
 			Mallas.material(_piel)), Transform3D()],
 	]
@@ -189,7 +202,7 @@ func _malla_faldon() -> Mesh:
 	var perfil := PackedVector2Array([Vector2(0.2, 0.02), Vector2(0.24, -0.15), Vector2(vuelo, -largo + 0.06), Vector2(vuelo + 0.02, -largo)])
 	var partes := [
 		# Abierto por delante (−Z, a 3/4 de vuelta) para que se vean las piernas.
-		[Mallas.torno(perfil, 18, Vector2(1.0, 0.8), Mallas.material(_abrigo, 0.0, true), false, 0.8, 1.7), Transform3D()],
+		[Mallas.torno(perfil, 18, Vector2(1.0, 0.8), _tela(_abrigo, true), false, 0.8, 1.7), Transform3D()],
 		[Mallas.torno(PackedVector2Array([Vector2(vuelo + 0.005, -largo + 0.05), Vector2(vuelo + 0.025, -largo)]), 18,
 			Vector2(1.0, 0.8), Mallas.material(_oro if variante == Variante.NOBLE else _ribete, 0.3, true), false, 0.8, 1.7), Transform3D()],
 	]
@@ -198,7 +211,7 @@ func _malla_faldon() -> Mesh:
 
 func _malla_esclavina() -> Mesh:
 	return Mallas.torno(PackedVector2Array([Vector2(0.11, 0.62), Vector2(0.24, 0.55), Vector2(0.31, 0.4), Vector2(0.33, 0.28)]),
-		18, Vector2(1.0, 0.75), Mallas.material(Color(0.24, 0.24, 0.21), 0.0, true), false, 0.78, 1.72)
+		18, Vector2(1.0, 0.75), _tela(Color(0.24, 0.24, 0.21), true), false, 0.78, 1.72)
 
 
 func _malla_cabeza() -> Mesh:
@@ -249,7 +262,7 @@ func _malla_pelo() -> Mesh:
 
 
 func _malla_capucha() -> Mesh:
-	var tela := Mallas.material(Color(0.24, 0.24, 0.21), 0.0, true)
+	var tela := _tela(Color(0.24, 0.24, 0.21), true)
 	return Mallas.unir([
 		[Mallas.torno(PackedVector2Array([Vector2(0.17, -0.06), Vector2(0.15, 0.02), Vector2(0.155, 0.12),
 			Vector2(0.14, 0.22), Vector2(0.09, 0.3), Vector2(0.02, 0.325)]), 16, Vector2(0.95, 1.1), tela, false, 0.83, 1.67), Transform3D()],
@@ -279,7 +292,7 @@ func _malla_capa() -> Mesh:
 		var ancho := 1.0 + v * 0.5
 		return Vector3(centrado * 0.62 * (ancho - 1.0), 0.0,
 			-centrado * centrado * envolver * 1.6 + v * 0.22 + sin(u * TAU * 2.0) * 0.025 * v),
-		Mallas.material(_ribete, 0.1, true))
+		_tela(_ribete, true))
 
 
 func _malla_sable() -> Mesh:

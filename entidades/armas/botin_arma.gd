@@ -37,16 +37,9 @@ func _process(delta: float) -> void:
 
 func _actualizar() -> void:
 	var color := datos.color()
-	var tamano := (datos.tipo.tamano_modelo if datos.tipo else Vector3(0.07, 0.09, 0.3)) * ESCALA_MODELO
-
-	var material_modelo := StandardMaterial3D.new()
-	material_modelo.albedo_color = color.darkened(0.25)
-	material_modelo.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	material_modelo.specular_mode = BaseMaterial3D.SPECULAR_TOON
-	var malla := BoxMesh.new()
-	malla.size = tamano
-	malla.material = material_modelo
-	_modelo.mesh = malla
+	var resultado := ModeloArma.construir(datos)
+	_modelo.mesh = resultado[0]
+	_modelo.scale = Vector3.ONE * ESCALA_MODELO
 
 	var material_haz := StandardMaterial3D.new()
 	material_haz.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
