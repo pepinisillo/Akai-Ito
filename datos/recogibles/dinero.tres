@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DatosRecogible" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_recogible.gd" id="1_xe4vd"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m35sa"]
+shading_mode = 0
+albedo_color = Color(0.95, 0.78, 0.25, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_clh12"]
+material = SubResource("StandardMaterial3D_m35sa")
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.04
+
+[resource]
+script = ExtResource("1_xe4vd")
+nombre = "Dinero"
+tipo = 2
+cantidad = 5.0
+radio_atraccion = 5.0
+malla = SubResource("CylinderMesh_clh12")

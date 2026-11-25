@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.7", "Mobile")
 [autoload]
 
 Eventos="*res://autoload/eventos.gd"
+Partida="*res://autoload/partida.gd"
 
 [display]
 

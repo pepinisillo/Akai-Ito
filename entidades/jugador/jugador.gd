@@ -163,16 +163,43 @@ func _actualizar_tarjeta() -> void:
 ## lleno, reemplaza a la activa y la activa queda en el suelo.
 func _recoger(botin: BotinArma) -> void:
 	var recogida := botin.datos
+	var municion := botin.municion
 	if _inventario.hay_espacio():
-		_inventario.agregar(recogida)
+		_inventario.agregar(recogida, municion)
 		botin.queue_free()
 		_botin_apuntado = null
 	else:
-		var anterior := _inventario.reemplazar_activa(recogida)
-		_arma.equipar(recogida)
-		botin.cambiar_datos(anterior)
+		# El arma que se suelta conserva su munición: soltar y recoger no rellena gratis.
+		var municion_anterior := Vector2i(_arma.en_cargador, _arma.en_reserva)
+		var anterior := _inventario.reemplazar_activa(recogida, municion)
+		_arma.equipar(recogida, municion.x, municion.y)
+		botin.cambiar_datos(anterior, municion_anterior)
 	Eventos.arma_recogida.emit(recogida)
 	_actualizar_tarjeta()
+
+
+## Consulta de los recogibles: solo vuelan hacia el jugador si los puede usar.
+func puede_recoger(tipo: DatosRecogible.Tipo) -> bool:
+	match tipo:
+		DatosRecogible.Tipo.VIAL:
+			return not _salud.muerto and _salud.actual < _salud.vida_maxima
+		DatosRecogible.Tipo.MUNICION:
+			return not _arma.reserva_llena() or _inventario.falta_municion()
+	return true
+
+
+func recoger_recogible(tipo: DatosRecogible.Tipo, cantidad: float) -> bool:
+	if not puede_recoger(tipo):
+		return false
+	match tipo:
+		DatosRecogible.Tipo.VIAL:
+			curar(cantidad)
+		DatosRecogible.Tipo.MUNICION:
+			_arma.agregar_reserva(cantidad)
+			_inventario.agregar_municion(cantidad)
+		DatosRecogible.Tipo.DINERO:
+			Partida.sumar_dinero(roundi(cantidad))
+	return true
 
 
 func _girar_camara(desplazamiento: Vector2) -> void:

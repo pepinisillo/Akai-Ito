@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="DatosOleadas" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_oleada.gd" id="1_0gqtl"]
+[ext_resource type="Script" path="res://datos/clases/datos_grupo_enemigos.gd" id="2_mc3ml"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/vampiro_soldado.tscn" id="3_ohoet"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/vampiro_tirador.tscn" id="4_p84vu"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/jinete_pequeno.tscn" id="5_q1u24"]
+[ext_resource type="Script" path="res://datos/clases/datos_oleadas.gd" id="6_fvuhw"]
+
+[sub_resource type="Resource" id="Resource_mfn08"]
+script = ExtResource("2_mc3ml")
+escena = ExtResource("3_ohoet")
+cantidad = 4
+
+[sub_resource type="Resource" id="Resource_1yih6"]
+script = ExtResource("1_0gqtl")
+grupos = Array[ExtResource("2_mc3ml")]([SubResource("Resource_mfn08")])
+
+[sub_resource type="Resource" id="Resource_06yvc"]
+script = ExtResource("2_mc3ml")
+escena = ExtResource("3_ohoet")
+
+[sub_resource type="Resource" id="Resource_pcvai"]
+script = ExtResource("2_mc3ml")
+escena = ExtResource("4_p84vu")
+retraso = 2.0
+intervalo = 2.0
+
+[sub_resource type="Resource" id="Resource_xk6xg"]
+script = ExtResource("1_0gqtl")
+grupos = Array[ExtResource("2_mc3ml")]([SubResource("Resource_06yvc"), SubResource("Resource_pcvai")])
+
+[sub_resource type="Resource" id="Resource_o7agp"]
+script = ExtResource("2_mc3ml")
+escena = ExtResource("5_q1u24")
+cantidad = 4
+intervalo = 0.3
+
+[sub_resource type="Resource" id="Resource_7p0c3"]
+script = ExtResource("2_mc3ml")
+escena = ExtResource("3_ohoet")
+retraso = 3.0
+
+[sub_resource type="Resource" id="Resource_03nwt"]
+script = ExtResource("2_mc3ml")
+escena = ExtResource("4_p84vu")
+cantidad = 2
+retraso = 4.0
+intervalo = 2.0
+
+[sub_resource type="Resource" id="Resource_f0m8p"]
+script = ExtResource("2_mc3ml")
+escena = ExtResource("5_q1u24")
+cantidad = 4
+retraso = 9.0
+intervalo = 0.3
+
+[sub_resource type="Resource" id="Resource_omtxq"]
+script = ExtResource("1_0gqtl")
+grupos = Array[ExtResource("2_mc3ml")]([SubResource("Resource_o7agp"), SubResource("Resource_7p0c3"), SubResource("Resource_03nwt"), SubResource("Resource_f0m8p")])
+
+[resource]
+script = ExtResource("6_fvuhw")
+oleadas = Array[ExtResource("1_0gqtl")]([SubResource("Resource_1yih6"), SubResource("Resource_xk6xg"), SubResource("Resource_omtxq")])

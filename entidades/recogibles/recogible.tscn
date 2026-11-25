@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entidades/recogibles/recogible.gd" id="1_script"]
+
+[node name="Recogible" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Modelo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)

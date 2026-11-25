@@ -109,8 +109,12 @@ res://
 │   │   ├── datos_fabricante.gd  # Modificadores de estilo y efectos frecuentes
 │   │   ├── datos_arma.gd        # Arma ya generada: lo que guarda el inventario
 │   │   ├── datos_enemigo.gd     # Vida, daño, velocidad, botín
+│   │   ├── datos_enemigo_tirador.gd # Distancias, ráfaga, aviso y cobertura
+│   │   ├── datos_recogible.gd   # Munición, vial o dinero, con su modelo provisional
 │   │   ├── datos_habilidad.gd   # Duración, enfriamiento, multiplicadores, medidor por uso
-│   │   └── datos_oleada.gd      # Enemigos y cantidades por oleada
+│   │   ├── datos_grupo_enemigos.gd # Escena, cantidad, retraso e intervalo
+│   │   ├── datos_oleada.gd      # Grupos de una oleada
+│   │   └── datos_oleadas.gd     # Oleadas de una arena, espera inicial y descanso
 │   ├── armas/{tipos,partes,rarezas,efectos,fabricantes}/*.tres
 │   ├── enemigos/*.tres
 │   ├── habilidades/asuramaru.tres
@@ -125,6 +129,8 @@ res://
 │   ├── armas/botin_arma.tscn + botin_arma.gd          # Arma en el suelo con brillo del color de su rareza
 │   ├── recogibles/recogible.tscn + recogible.gd       # Munición, vial de sangre, dinero
 │   ├── habilidades/asuramaru.gd                       # Modo demonio y medidor de posesión
+│   ├── enemigos/enemigo.gd                            # Base: vida, zonas, barra, destello, navegación, muerte
+│   ├── enemigos/enemigo_cuerpo_a_cuerpo.gd            # Base: perseguir → preparar → golpear
 │   ├── enemigos/vampiro_soldado.tscn + .gd
 │   ├── enemigos/vampiro_tirador.tscn + .gd
 │   ├── enemigos/jinete_pequeno.tscn + .gd
@@ -133,7 +139,7 @@ res://
 │   ├── companero/companero.tscn + companero.gd        # Compañero con IA (paso 8)
 │   └── objetivos/objetivo_defensa.tscn + .gd          # Objeto con vida que hay que proteger
 ├── arenas/
-│   ├── prueba/arena_prueba.tscn                       # Caja gris de los primeros pasos
+│   ├── prueba/arena_prueba.tscn                       # Caja gris: coberturas, puntos de aparición, 3 oleadas
 │   ├── mision_1/arena_mision_1.tscn
 │   └── gestor_oleadas.gd                              # Lee un DatosOleada y hace aparecer enemigos
 ├── ui/

@@ -8,6 +8,8 @@ const ORDEN_MINIMO_HAZ := 1
 const ESCALA_MODELO := 1.8
 
 @export var datos: DatosArma
+## Munición que le queda (cargador, reserva). Llena si nunca se usó.
+var municion := InventarioArmas.MUNICION_LLENA
 
 @onready var _modelo: MeshInstance3D = $Modelo
 @onready var _haz: MeshInstance3D = $Haz
@@ -21,8 +23,9 @@ func _ready() -> void:
 		_actualizar()
 
 
-func cambiar_datos(nuevos: DatosArma) -> void:
+func cambiar_datos(nuevos: DatosArma, municion_nueva := InventarioArmas.MUNICION_LLENA) -> void:
 	datos = nuevos
+	municion = municion_nueva
 	_actualizar()
 
 

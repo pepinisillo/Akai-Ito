@@ -36,23 +36,46 @@ func hay_espacio() -> bool:
 
 
 ## Guarda el arma en la primera ranura libre. Devuelve la ranura, o -1 si no hay.
-func agregar(datos: DatosArma) -> int:
+func agregar(datos: DatosArma, municion := MUNICION_LLENA) -> int:
 	var ranura := armas.find(null)
 	if ranura == -1:
 		return -1
 	armas[ranura] = datos
-	_municion[ranura] = MUNICION_LLENA
+	_municion[ranura] = municion
 	_emitir()
 	return ranura
 
 
 ## Pone un arma en la ranura activa y devuelve la que había.
-func reemplazar_activa(datos: DatosArma) -> DatosArma:
+func reemplazar_activa(datos: DatosArma, municion := MUNICION_LLENA) -> DatosArma:
 	var anterior := armas[activa]
 	armas[activa] = datos
-	_municion[activa] = MUNICION_LLENA
+	_municion[activa] = municion
 	_emitir()
 	return anterior
+
+
+## true si alguna arma guardada (no la activa) tiene la reserva incompleta.
+func falta_municion() -> bool:
+	for i in RANURAS:
+		if i != activa and armas[i] != null and _reserva_incompleta(i):
+			return true
+	return false
+
+
+## Repone una fracción de la reserva máxima en las armas guardadas (no la activa).
+func agregar_municion(fraccion: float) -> void:
+	for i in RANURAS:
+		if i == activa or armas[i] == null or not _reserva_incompleta(i):
+			continue
+		var maxima := armas[i].reserva_maxima
+		var reserva := mini(_municion[i].y + ceili(maxima * fraccion), maxima)
+		_municion[i] = Vector2i(_municion[i].x, reserva)
+
+
+func _reserva_incompleta(ranura: int) -> bool:
+	var municion := _municion[ranura]
+	return municion != MUNICION_LLENA and municion.y < armas[ranura].reserva_maxima
 
 
 func puede_seleccionar(ranura: int) -> bool:

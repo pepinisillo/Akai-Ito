@@ -110,6 +110,16 @@ func esta_recargando() -> bool:
 	return _recargando
 
 
+func reserva_llena() -> bool:
+	return en_reserva >= datos.reserva_maxima
+
+
+## Repone una fracción de la reserva máxima (recogible de munición).
+func agregar_reserva(fraccion: float) -> void:
+	en_reserva = mini(en_reserva + ceili(datos.reserva_maxima * fraccion), datos.reserva_maxima)
+	municion_cambiada.emit(en_cargador, en_reserva)
+
+
 func _disparar() -> void:
 	en_cargador -= 1
 	_espera = 1.0 / datos.disparos_por_segundo

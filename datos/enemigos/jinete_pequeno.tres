@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DatosEnemigo" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_enemigo.gd" id="1_61e6j"]
+
+[resource]
+script = ExtResource("1_61e6j")
+nombre = "Jinete pequeño"
+vida = 30.0
+dano = 6.0
+altura_ojos = 0.7
+probabilidad_arma = 0.15
+probabilidad_municion = 0.3
+probabilidad_vial = 0.1
+dinero_minimo = 1
+dinero_maximo = 4
+velocidad = 6.5
+aceleracion = 30.0
+velocidad_giro = 720.0
+radio_rodeo = 4.0
+alcance_ataque = 1.3
+preparacion_ataque = 0.25
+enfriamiento_ataque = 0.8

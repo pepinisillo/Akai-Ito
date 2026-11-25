@@ -7,12 +7,18 @@ extends Resource
 @export var dano := 10.0
 ## Multiplicador del daño recibido en el punto débil.
 @export var multiplicador_punto_debil := 2.0
+## Altura de los ojos sobre los pies, para comprobar si ve al objetivo.
+@export var altura_ojos := 1.6
 
 @export_group("Botín")
 ## Probabilidad (0 a 1) de soltar un arma al morir.
 @export_range(0.0, 1.0) var probabilidad_arma := 0.5
 ## Nivel de las armas que suelta.
 @export var nivel := 1
+@export_range(0.0, 1.0) var probabilidad_municion := 0.45
+@export_range(0.0, 1.0) var probabilidad_vial := 0.2
+@export var dinero_minimo := 3
+@export var dinero_maximo := 8
 
 @export_group("Movimiento")
 ## Velocidad de persecución, en m/s.
@@ -20,6 +26,8 @@ extends Resource
 @export var aceleracion := 25.0
 ## Grados por segundo al girar hacia el objetivo.
 @export var velocidad_giro := 540.0
+## Distancia a la que rodea al objetivo antes de atacar. 0 = va directo.
+@export var radio_rodeo := 0.0
 
 @export_group("Ataque cuerpo a cuerpo")
 ## Distancia, en metros, a la que empieza el ataque.

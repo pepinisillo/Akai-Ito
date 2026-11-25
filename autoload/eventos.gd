@@ -5,3 +5,9 @@ extends Node
 
 signal enemigo_muerto(enemigo: Node3D, datos: DatosEnemigo)
 signal arma_recogida(datos: DatosArma)
+
+signal cuenta_atras_oleada(segundos: int, siguiente: int, total: int)
+signal oleada_iniciada(numero: int, total: int)
+signal enemigos_restantes(cantidad: int)
+signal oleada_terminada(numero: int, total: int)
+signal arena_superada

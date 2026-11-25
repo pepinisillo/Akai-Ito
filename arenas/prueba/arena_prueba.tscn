@@ -1,11 +1,16 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://entidades/jugador/jugador.tscn" id="1_jugador"]
-[ext_resource type="PackedScene" path="res://entidades/enemigos/vampiro_soldado.tscn" id="2_vampiro"]
 [ext_resource type="NavigationMesh" path="res://arenas/prueba/navegacion_prueba.tres" id="3_navegacion"]
 [ext_resource type="Script" path="res://sistemas/gestor_botin.gd" id="4_gestor_botin"]
 [ext_resource type="Resource" path="res://datos/armas/catalogo_armas.tres" id="5_catalogo"]
 [ext_resource type="PackedScene" path="res://entidades/armas/botin_arma.tscn" id="6_botin"]
+[ext_resource type="PackedScene" path="res://entidades/recogibles/recogible.tscn" id="7_recogible"]
+[ext_resource type="Resource" path="res://datos/recogibles/municion.tres" id="8_municion"]
+[ext_resource type="Resource" path="res://datos/recogibles/vial_sangre.tres" id="9_vial"]
+[ext_resource type="Resource" path="res://datos/recogibles/dinero.tres" id="10_dinero"]
+[ext_resource type="Script" path="res://arenas/gestor_oleadas.gd" id="11_oleadas"]
+[ext_resource type="Resource" path="res://datos/oleadas/prueba.tres" id="12_datos_oleadas"]
 
 [sub_resource type="ProceduralSkyMaterial" id="material_cielo"]
 sky_top_color = Color(0.32, 0.36, 0.38, 1)
@@ -118,18 +123,110 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.45, -2)
 size = Vector3(4, 0.3, 4)
 material = SubResource("verde_apagado")
 
+[node name="CoberturaBaja3" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.55, 6)
+size = Vector3(0.6, 1.1, 3)
+material = SubResource("verde_apagado")
+
+[node name="CoberturaBaja4" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.55, 10)
+size = Vector3(3, 1.1, 0.6)
+material = SubResource("verde_apagado")
+
+[node name="CoberturaBaja5" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.55, -10)
+size = Vector3(0.6, 1.1, 3)
+material = SubResource("verde_apagado")
+
+[node name="CoberturaBaja6" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.55, -14)
+size = Vector3(3, 1.1, 0.6)
+material = SubResource("verde_apagado")
+
+[node name="CoberturaBaja7" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.55, -14)
+size = Vector3(3, 1.1, 0.6)
+material = SubResource("verde_apagado")
+
 [node name="Jugador" parent="." instance=ExtResource("1_jugador")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 8)
 
-[node name="VampiroSoldado1" parent="." instance=ExtResource("2_vampiro")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.05, -14)
 
-[node name="VampiroSoldado2" parent="." instance=ExtResource("2_vampiro")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.05, -15)
 
 [node name="GestorBotin" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
 script = ExtResource("4_gestor_botin")
 catalogo = ExtResource("5_catalogo")
 escena_botin = ExtResource("6_botin")
-armas_de_prueba = 6
+escena_recogible = ExtResource("7_recogible")
+municion = ExtResource("8_municion")
+vial = ExtResource("9_vial")
+dinero = ExtResource("10_dinero")
+
+[node name="Coberturas" type="Node3D" parent="."]
+
+[node name="CoberturaBaja1A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.9)
+
+[node name="CoberturaBaja1B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.1)
+
+[node name="CoberturaBaja2A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -8.9)
+
+[node name="CoberturaBaja2B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -7.1)
+
+[node name="CoberturaBaja3A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 0, 6)
+
+[node name="CoberturaBaja3B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 0, 6)
+
+[node name="CoberturaBaja4A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 9.1)
+
+[node name="CoberturaBaja4B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 10.9)
+
+[node name="CoberturaBaja5A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.1, 0, -10)
+
+[node name="CoberturaBaja5B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9, 0, -10)
+
+[node name="CoberturaBaja6A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -14.9)
+
+[node name="CoberturaBaja6B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -13.1)
+
+[node name="CoberturaBaja7A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -14.9)
+
+[node name="CoberturaBaja7B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -13.1)
+
+[node name="GestorOleadas" type="Node3D" parent="."]
+script = ExtResource("11_oleadas")
+datos = ExtResource("12_datos_oleadas")
+
+[node name="PuntosAparicion" type="Node3D" parent="GestorOleadas"]
+
+[node name="Punto1" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.05, -17)
+
+[node name="Punto2" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -18)
+
+[node name="Punto3" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.05, -17)
+
+[node name="Punto4" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.05, 2)
+
+[node name="Punto5" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.05, 14)
+
+[node name="Punto6" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.05, 17)
