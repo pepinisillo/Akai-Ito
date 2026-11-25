@@ -26,6 +26,9 @@ var _azar := RandomNumberGenerator.new()
 var _ruido_textura: NoiseTexture2D
 var _cajas: Array[AABB] = []
 var _paredes: Array[Dictionary] = []
+var _piezas: Array[Dictionary] = []
+## Piezas de arquitectura por material: se juntan en una sola superficie cada uno.
+var _arq: Dictionary = {}
 var _suelo := AABB()
 var _altura_suelo := 0.0
 var _techo := -1.0
@@ -47,6 +50,7 @@ func _ready() -> void:
 	if raiz == null:
 		return
 	_clasificar(raiz)
+	_arquitectura()
 	_escombros()
 	_losas_y_papeles()
 	_hierba()
@@ -137,6 +141,7 @@ func _clasificar(raiz: Node) -> void:
 				_techo = caja.position.y if _techo < 0.0 else minf(_techo, caja.position.y)
 			"arbol", "roca":
 				_cajas.append(caja)
+		_piezas.append({"nombre": String(forma.name), "caja": caja, "categoria": categoria})
 		if categoria == "pared" or categoria == "columna":
 			_paredes.append({"caja": caja, "columna": categoria == "columna"})
 		if categoria not in ["suelo", "techo", "arbol", "roca"]:
@@ -488,6 +493,231 @@ func _roca(caja: AABB) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = Mallas.unir(partes)
 	add_child(m)
+
+
+# --- Arquitectura -----------------------------------------------------------
+# Detalles que se pegan a las cajas de CSG, sin colisión: molduras, pilastras,
+# armazones de madera, tejados y remates. Cada material se junta en una sola
+# superficie para que cueste una llamada de dibujo.
+
+func _arquitectura() -> void:
+	var estacion := tema == "estacion"
+	var m := {
+		"azulejo": _material("baldosa_concreto", 0.8, Color(0.78, 0.85, 0.82), 0.0, 0.9),
+		"remate": _material("concreto_picado", 1.5, Color(0.8, 0.8, 0.78), 0.1, 0.5),
+		"franja": _material("yeso_musgo", 2.0, Color(0.62, 0.22, 0.18), 0.0, 0.6),
+		"pilastra": _material("concreto_picado", 2.0, Color(0.88, 0.88, 0.86), 0.15, 0.7),
+	} if estacion else {
+		"piedra": _material("muro_piedra_musgo", 1.2, Color(0.7, 0.7, 0.68), 0.4, 0.5),
+		"madera": _material("madera_lacada", 1.5, Color(0.9, 0.55, 0.5), 0.05, 0.5),
+		"oscura": _material("madera_lacada", 1.5, Color(0.2, 0.18, 0.18), 0.0, 0.3),
+		"tejas": _material("tejas", 1.0, Color(0.42, 0.4, 0.42), 0.3, 0.0),
+		"yeso": _material("yeso_musgo", 3.0, Color(1.0, 0.97, 0.92), 0.1, 0.7),
+	}
+	for pieza in _piezas:
+		var caja: AABB = pieza["caja"]
+		var nombre: String = pieza["nombre"]
+		var vertical := caja.size.y >= maxf(caja.size.x, caja.size.z)
+		match pieza["categoria"]:
+			"pared":
+				if estacion:
+					_molduras_estacion(caja, m)
+				elif nombre.begins_with("Templo"):
+					_armazon_templo(caja, m)
+				else:
+					_muro_con_tejadillo(caja, m)
+			"columna":
+				if vertical:
+					_pie_y_capitel(caja, nombre, m, estacion)
+				elif nombre.begins_with("PuertaVigaAlta"):
+					_remate_puerta(caja, m)
+			"techo":
+				if not estacion:
+					_tejado_templo(caja, m)
+	for material: Material in _arq:
+		var st := SurfaceTool.new()
+		for parte: Array in _arq[material]:
+			st.append_from(parte[0], 0, parte[1])
+		st.set_material(material)
+		var instancia := MeshInstance3D.new()
+		instancia.mesh = st.commit()
+		add_child(instancia)
+	_arq.clear()
+
+
+func _parte(material: Material, malla: Mesh, transformacion: Transform3D) -> void:
+	if not _arq.has(material):
+		_arq[material] = []
+	_arq[material].append([malla, transformacion])
+
+
+## Caja de un metro que se escala a cada tamaño (el material es triplanar,
+## así que la escala no estira la textura).
+func _bloque(material: Material, centro: Vector3, tamano: Vector3) -> void:
+	var cubo := Mallas.cache("cubo_unidad", func() -> Mesh:
+		var malla := ArrayMesh.new()
+		malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, BoxMesh.new().get_mesh_arrays())
+		return malla)
+	_parte(material, cubo, Transform3D(Basis.from_scale(tamano), centro))
+
+
+## Caras verticales de una caja que dan al interior de la arena.
+func _caras(caja: AABB) -> Array[Dictionary]:
+	var c := caja.get_center()
+	var caras: Array[Dictionary] = []
+	for d: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+		var eje := Vector3(absf(d.z), 0.0, absf(d.x))
+		var largo := absf(eje.dot(caja.size))
+		if largo < 1.5:
+			continue
+		var centro := Vector3(c.x, caja.position.y, c.z) + d * absf(d.dot(caja.size)) * 0.5
+		var prueba := centro + d * 0.6
+		if not _suelo.has_point(Vector3(prueba.x, _suelo.get_center().y, prueba.z)):
+			continue
+		caras.append({"centro": centro, "normal": d, "eje": eje, "largo": largo, "alto": caja.size.y})
+	return caras
+
+
+## Bloque pegado a una cara: «salida» es cuánto sobresale, «altura» la de su
+## centro desde el pie de la caja y «desplazamiento» la posición a lo largo.
+func _en_cara(cara: Dictionary, material: Material, largo: float, alto: float, salida: float,
+		altura: float, desplazamiento := 0.0) -> void:
+	var n: Vector3 = cara["normal"]
+	var e: Vector3 = cara["eje"]
+	var tamano := e * largo + Vector3.UP * alto + Vector3(absf(n.x), 0.0, absf(n.z)) * salida
+	_bloque(material, cara["centro"] + n * salida * 0.5 + e * desplazamiento + Vector3.UP * altura, tamano)
+
+
+## Andén: zócalo de azulejo con remate, franja de color, cornisa bajo el techo
+## y pilastras repartidas en los muros largos.
+func _molduras_estacion(caja: AABB, m: Dictionary) -> void:
+	var al_suelo := caja.position.y <= _altura_suelo + 0.1
+	for cara in _caras(caja):
+		var l: float = cara["largo"]
+		var h: float = cara["alto"]
+		if al_suelo:
+			_en_cara(cara, m["azulejo"], l, 1.2, 0.03, 0.6)
+			_en_cara(cara, m["remate"], l, 0.08, 0.07, 1.24)
+			if h > 3.0:
+				_en_cara(cara, m["franja"], l, 0.28, 0.025, 2.3)
+		if h >= 4.0:
+			_en_cara(cara, m["remate"], l, 0.32, 0.12, h - 0.16)
+			_en_cara(cara, m["remate"], l, 0.1, 0.2, h - 0.05)
+		if al_suelo and l >= 6.0:
+			var tramos := int(l / 4.0)
+			for i in range(1, tramos):
+				var x := -l * 0.5 + l * i / tramos
+				_en_cara(cara, m["pilastra"], 0.6, h, 0.14, h * 0.5, x)
+				_en_cara(cara, m["pilastra"], 0.8, 0.4, 0.2, 0.2, x)
+				_en_cara(cara, m["pilastra"], 0.8, 0.25, 0.22, h - 0.55, x)
+
+
+## Muro del recinto del templo: base de piedra, viga de madera y tejadillo a
+## dos aguas a lo largo del muro, con su cumbrera.
+func _muro_con_tejadillo(caja: AABB, m: Dictionary) -> void:
+	for cara in _caras(caja):
+		_en_cara(cara, m["piedra"], cara["largo"], 0.55, 0.1, 0.275)
+		_en_cara(cara, m["madera"], cara["largo"], 0.14, 0.05, caja.size.y - 0.28)
+	var a_lo_largo_x := caja.size.x >= caja.size.z
+	var largo := maxf(caja.size.x, caja.size.z)
+	var medio := minf(caja.size.x, caja.size.z) * 0.5 + 0.45
+	var perfil := PackedVector2Array([Vector2(-medio, 0.0), Vector2(-medio - 0.05, 0.08), Vector2(-0.12, 0.42),
+		Vector2(0.12, 0.42), Vector2(medio + 0.05, 0.08), Vector2(medio, 0.0)])
+	# extruir() saca el perfil a lo largo de Z; se gira para los muros que van en X.
+	var giro := Basis(Vector3.UP, PI / 2) if a_lo_largo_x else Basis()
+	var tope := Vector3(caja.get_center().x, caja.end.y, caja.get_center().z)
+	_parte(m["tejas"], Mallas.extruir(perfil, largo + 0.3), Transform3D(giro, tope))
+	var cumbrera := Vector3(largo + 0.4, 0.16, 0.24) if a_lo_largo_x else Vector3(0.24, 0.16, largo + 0.4)
+	_bloque(m["oscura"], tope + Vector3.UP * 0.46, cumbrera)
+
+
+## Muros del edificio del templo: zócalo de piedra, enlucido blanco y postes
+## y travesaños de madera lacada encima.
+func _armazon_templo(caja: AABB, m: Dictionary) -> void:
+	for cara in _caras(caja):
+		var l: float = cara["largo"]
+		var h: float = cara["alto"]
+		_en_cara(cara, m["piedra"], l, 0.4, 0.08, 0.2)
+		_en_cara(cara, m["yeso"], l, h - 0.4, 0.03, 0.4 + (h - 0.4) * 0.5)
+		for y in [0.55, h * 0.55, h - 0.25]:
+			_en_cara(cara, m["madera"], l, 0.22, 0.07, y)
+		var postes := maxi(1, int(l / 2.2))
+		for i in postes + 1:
+			var x := clampf(-l * 0.5 + l * i / postes, -l * 0.5 + 0.12, l * 0.5 - 0.12)
+			_en_cara(cara, m["madera"], 0.24, h, 0.1, h * 0.5, x)
+
+
+## Basa y capitel de columnas y pilares. En el templo: piedra de apoyo y
+## ménsulas de madera; en la puerta, calzas negras.
+func _pie_y_capitel(caja: AABB, nombre: String, m: Dictionary, estacion: bool) -> void:
+	var c := caja.get_center()
+	var pie := Vector3(c.x, caja.position.y, c.z)
+	var tope := Vector3(c.x, caja.end.y, c.z)
+	var ancho := maxf(caja.size.x, caja.size.z)
+	if estacion:
+		_bloque(m["pilastra"], pie + Vector3.UP * 0.175, Vector3(ancho + 0.3, 0.35, ancho + 0.3))
+		_bloque(m["remate"], pie + Vector3.UP * 1.0, Vector3(ancho + 0.06, 1.2, ancho + 0.06))
+		if caja.size.y >= 2.5:
+			_bloque(m["pilastra"], tope - Vector3.UP * 0.1, Vector3(ancho + 0.3, 0.2, ancho + 0.3))
+			_bloque(m["pilastra"], tope - Vector3.UP * 0.3, Vector3(ancho + 0.15, 0.2, ancho + 0.15))
+	elif nombre.begins_with("Puerta"):
+		_bloque(m["oscura"], pie + Vector3.UP * 0.25, Vector3(ancho + 0.25, 0.5, ancho + 0.25))
+	else:
+		_bloque(m["piedra"], pie + Vector3.UP * 0.12, Vector3(ancho + 0.4, 0.24, ancho + 0.4))
+		_bloque(m["madera"], tope - Vector3.UP * 0.15, Vector3(ancho + 0.3, 0.3, ancho + 0.3))
+		_bloque(m["madera"], tope - Vector3.UP * 0.38, Vector3(ancho + 0.12, 0.16, ancho + 0.12))
+
+
+## Viga superior de la puerta: travesaño negro curvado con las puntas hacia
+## arriba y una placa entre las dos vigas.
+func _remate_puerta(caja: AABB, m: Dictionary) -> void:
+	var c := caja.get_center()
+	var y := caja.end.y + 0.12
+	var l := caja.size.x * 0.5 + 0.7
+	var puntos := PackedVector3Array()
+	var radios := PackedFloat32Array()
+	for i in 9:
+		var t := lerpf(-1.0, 1.0, i / 8.0)
+		puntos.append(Vector3(c.x + t * l, y + pow(absf(t), 3.0) * 0.4, c.z))
+		radios.append(0.2 if absf(t) < 0.99 else 0.14)
+	_parte(m["oscura"], Mallas.tubo(puntos, radios, 8), Transform3D())
+	_bloque(m["oscura"], Vector3(c.x, caja.position.y - 0.4, c.z), Vector3(0.6, 0.7, 0.2))
+
+
+## Tejado del templo sobre la losa de CSG: cubierta a cuatro aguas con perfil
+## cóncavo y aleros levantados, remate en la punta, vigas alrededor y canes
+## bajo el alero.
+func _tejado_templo(caja: AABB, m: Dictionary) -> void:
+	var c := caja.get_center()
+	var medio := Vector2(caja.size.x * 0.5 + 1.5, caja.size.z * 0.5 + 1.5)
+	# Torno de 4 lados girado 45°: las esquinas quedan en las diagonales y la
+	# escala lo estira en rectángulo.
+	var perfil := PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.93, 0.0), Vector2(1.0, 0.22), Vector2(0.98, 0.32),
+		Vector2(0.8, 0.46), Vector2(0.6, 0.8), Vector2(0.4, 1.35), Vector2(0.2, 2.0), Vector2(0.0, 2.6)])
+	var escala := medio / cos(PI / 4)
+	var cubierta := Mallas.torno(perfil, 4, escala, null, true, 0.125, 1.125)
+	_parte(m["tejas"], cubierta, Transform3D(Basis(), Vector3(c.x, caja.end.y, c.z)))
+	var remate := Mallas.torno(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.35, 0.0), Vector2(0.3, 0.25),
+		Vector2(0.18, 0.35), Vector2(0.28, 0.6), Vector2(0.12, 0.95), Vector2(0.0, 1.1)]), 10, Vector2.ONE)
+	_parte(m["oscura"], remate, Transform3D(Basis(), Vector3(c.x, caja.end.y + 2.45, c.z)))
+	# Vigas sobre los muros y pilares
+	var y := caja.position.y - 0.18
+	var dentro := Vector2(caja.size.x * 0.5 - 1.45, caja.size.z * 0.5 - 1.45)
+	for s in [-1.0, 1.0]:
+		_bloque(m["madera"], Vector3(c.x, y, c.z + s * dentro.y), Vector3(dentro.x * 2.0 + 0.3, 0.36, 0.3))
+		_bloque(m["madera"], Vector3(c.x + s * dentro.x, y, c.z), Vector3(0.3, 0.36, dentro.y * 2.0 + 0.3))
+	# Canes: maderos que asoman bajo el alero
+	var yc := caja.position.y - 0.06
+	var x := -caja.size.x * 0.5 + 0.3
+	while x < caja.size.x * 0.5 - 0.2:
+		for s in [-1.0, 1.0]:
+			_bloque(m["madera"], Vector3(c.x + x, yc, c.z + s * (caja.size.z * 0.5 - 0.65)), Vector3(0.1, 0.12, 1.4))
+		x += 0.42
+	var z := -caja.size.z * 0.5 + 1.4
+	while z < caja.size.z * 0.5 - 1.3:
+		for s in [-1.0, 1.0]:
+			_bloque(m["madera"], Vector3(c.x + s * (caja.size.x * 0.5 - 0.65), yc, c.z + z), Vector3(1.4, 0.12, 0.1))
+		z += 0.42
 
 
 # --- Polvo -----------------------------------------------------------------
