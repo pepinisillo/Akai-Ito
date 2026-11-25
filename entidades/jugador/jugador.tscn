@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://entidades/jugador/jugador.gd" id="1_script"]
 [ext_resource type="Resource" path="res://datos/jugador/movimiento_jugador.tres" id="2_datos"]
 [ext_resource type="Script" path="res://entidades/jugador/camara_jugador.gd" id="3_camara"]
 [ext_resource type="PackedScene" path="res://entidades/armas/arma.tscn" id="4_arma"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://componentes/salud.gd" id="6_salud"]
 
 [sub_resource type="CapsuleShape3D" id="forma_cuerpo"]
 resource_local_to_scene = true
@@ -15,11 +16,14 @@ height = 1.8
 radius = 0.35
 height = 1.65
 
-[node name="Jugador" type="CharacterBody3D"]
+[node name="Jugador" type="CharacterBody3D" groups=["jugador"]]
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("1_script")
 datos = ExtResource("2_datos")
+
+[node name="Salud" type="Node" parent="."]
+script = ExtResource("6_salud")
 
 [node name="Colision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

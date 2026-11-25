@@ -11,6 +11,7 @@ extends CharacterBody3D
 @onready var _camara: CamaraJugador = $Cabeza/Camara
 @onready var _arma: Arma = $Cabeza/Camara/Arma
 @onready var _hud: Hud = $Hud
+@onready var _salud: Salud = $Salud
 @onready var _colision: CollisionShape3D = $Colision
 @onready var _detector_techo: ShapeCast3D = $DetectorTecho
 
@@ -25,6 +26,10 @@ func _ready() -> void:
 	_altura_actual = datos.altura_de_pie
 	_aplicar_altura()
 	_conectar_arma()
+	_salud.cambio.connect(_hud.mostrar_vida)
+	_salud.dano_recibido.connect(_hud.mostrar_dano)
+	_salud.murio.connect(_al_ser_derribado)
+	_hud.mostrar_vida(_salud.actual, _salud.vida_maxima)
 	_capturar_mouse(true)
 
 
@@ -36,6 +41,19 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_esperar_soltar_gatillo = true
 	elif evento is InputEventMouseMotion and _mouse_capturado():
 		_girar_camara(evento.relative)
+
+
+## Punto de entrada del daño de enemigos cuerpo a cuerpo.
+func recibir_dano(cantidad: float) -> void:
+	_salud.recibir_dano(cantidad)
+
+
+## Provisional hasta el paso 8 (derribo y compañero): la arena se reinicia.
+func _al_ser_derribado() -> void:
+	_hud.mostrar_derribado()
+	set_physics_process(false)
+	await get_tree().create_timer(2.0).timeout
+	get_tree().reload_current_scene()
 
 
 func _physics_process(delta: float) -> void:
