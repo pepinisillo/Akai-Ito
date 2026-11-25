@@ -103,3 +103,6 @@ func _animar(delta: float) -> void:
 	else:
 		_modelo.rotation.z = lerpf(_modelo.rotation.z, 0.0, 1.0 - exp(-8.0 * delta))
 		super._animar(delta)
+	# Al ladearse, las patas de un lado bajarían bajo el suelo: se levanta el
+	# cuerpo lo que baja ese lado (medio ancho entre patas, un metro).
+	_modelo.position.y = absf(sin(_modelo.rotation.z)) * 1.05

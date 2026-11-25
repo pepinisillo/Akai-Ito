@@ -13,6 +13,9 @@ extends Node3D
 enum Variante { SOLDADO, TIRADOR, NOBLE }
 
 const ALTURA_CADERA := 0.92
+## Cuánto baja el tirador al agacharse tras una cobertura (sus zonas de golpe
+## bajan lo mismo; ver VampiroTirador).
+const BAJADA_AGACHADO := 0.6
 const ALTURA_HOMBRO := 1.42
 const ALTURA_CUELLO := 1.52
 
@@ -453,6 +456,7 @@ func _crear_animaciones() -> void:
 	_pista(caminar, "PiernaI:rotation", [0.0, Vector3(paso, 0, 0), 0.4, Vector3(-paso, 0, 0), 0.8, Vector3(paso, 0, 0)])
 	_pista(caminar, "PiernaD:rotation", [0.0, Vector3(-paso, 0, 0), 0.4, Vector3(paso, 0, 0), 0.8, Vector3(-paso, 0, 0)])
 	_pista(caminar, "Torso:position", [0.0, Vector3.ZERO, 0.2, Vector3(0, 0.03, 0), 0.4, Vector3.ZERO, 0.6, Vector3(0, 0.03, 0), 0.8, Vector3.ZERO])
+	_poses_de_descanso(caminar, ["Torso:rotation", "Torso/Cabeza:rotation"])
 	if not tirador:
 		_pista(caminar, "Torso/BrazoI:rotation", [0.0, brazo_i + Vector3(-0.35, 0, 0), 0.4, brazo_i + Vector3(0.35, 0, 0), 0.8, brazo_i + Vector3(-0.35, 0, 0)])
 		_pista(caminar, "Torso/BrazoD:rotation", [0.0, brazo_d + Vector3(0.35, 0, 0), 0.4, brazo_d + Vector3(-0.35, 0, 0), 0.8, brazo_d + Vector3(0.35, 0, 0)])
@@ -466,7 +470,10 @@ func _crear_animaciones() -> void:
 	_pista(reposo, "Torso:position", [0.0, Vector3.ZERO, 2.4, Vector3.ZERO])
 	_pista(reposo, "Torso/BrazoI:rotation", [0.0, brazo_i, 1.2, brazo_i + Vector3(0, 0, -0.04), 2.4, brazo_i])
 	_pista(reposo, "Torso/BrazoD:rotation", [0.0, brazo_d, 1.2, brazo_d + Vector3(0, 0, 0.04), 2.4, brazo_d])
+	_poses_de_descanso(reposo, [])
 	libreria.add_animation("reposo", reposo)
+	if tirador:
+		libreria.add_animation("agachado", _animacion_agachado())
 	if not tirador:
 		_animaciones_de_ataque(libreria, brazo_i, brazo_d)
 	animador.add_animation_library("", libreria)
@@ -489,6 +496,7 @@ func _animaciones_de_ataque(libreria: AnimationLibrary, brazo_i: Vector3, brazo_
 	_pista(preparar, "PiernaI:rotation", [0.0, Vector3.ZERO, 0.35, Vector3(0.2, 0, 0)])
 	_pista(preparar, "PiernaD:rotation", [0.0, Vector3.ZERO, 0.35, Vector3(-0.15, 0, 0)])
 	_pista(preparar, "Torso:position", [0.0, Vector3.ZERO, 0.35, Vector3.ZERO])
+	_poses_de_descanso(preparar, [])
 	libreria.add_animation("preparar", preparar)
 
 	var atacar := _animacion(0.5, false)
@@ -499,7 +507,35 @@ func _animaciones_de_ataque(libreria: AnimationLibrary, brazo_i: Vector3, brazo_
 	_pista(atacar, "PiernaI:rotation", [0.0, Vector3(0.2, 0, 0), 0.12, Vector3(0.45, 0, 0), 0.5, Vector3(0.3, 0, 0)])
 	_pista(atacar, "PiernaD:rotation", [0.0, Vector3(-0.15, 0, 0), 0.12, Vector3(-0.35, 0, 0), 0.5, Vector3(-0.2, 0, 0)])
 	_pista(atacar, "Torso:position", [0.0, Vector3.ZERO, 0.12, Vector3(0, -0.05, -0.04), 0.5, Vector3(0, -0.02, 0)])
+	_poses_de_descanso(atacar, [])
 	libreria.add_animation("atacar", atacar)
+
+
+## Pistas fijas en la pose de descanso, para que al pasar de una animación que
+## mueve esas partes (tajo, agachado) todo vuelva a su sitio.
+func _poses_de_descanso(animacion: Animation, rotaciones: Array) -> void:
+	for ruta in rotaciones:
+		_pista(animacion, ruta, [0.0, Vector3.ZERO])
+	for lado in ["PiernaI", "PiernaD"]:
+		var x := -0.11 if lado == "PiernaI" else 0.11
+		_pista(animacion, lado + ":position", [0.0, Vector3(x, ALTURA_CADERA, 0)])
+
+
+## Tirador agachado tras la cobertura: cadera y torso bajan, el torso se
+## inclina sobre el rifle, una pierna va adelante y la otra atrás (las piernas
+## son de una pieza, así que se abren hasta que el pie toca el suelo).
+func _animacion_agachado() -> Animation:
+	var a := _animacion(2.0)
+	var altura := ALTURA_CADERA - BAJADA_AGACHADO
+	var abertura := acos(clampf((altura - 0.06) / 0.86, 0.0, 1.0))
+	_pista(a, "Torso:position", [0.0, Vector3(0, -BAJADA_AGACHADO, 0), 1.0, Vector3(0, -BAJADA_AGACHADO + 0.015, 0), 2.0, Vector3(0, -BAJADA_AGACHADO, 0)])
+	_pista(a, "Torso:rotation", [0.0, Vector3(-0.25, 0, 0)])
+	_pista(a, "Torso/Cabeza:rotation", [0.0, Vector3(0.15, 0, 0), 1.0, Vector3(0.15, 0.2, 0), 2.0, Vector3(0.15, 0, 0)])
+	_pista(a, "PiernaI:position", [0.0, Vector3(-0.11, altura, 0)])
+	_pista(a, "PiernaD:position", [0.0, Vector3(0.11, altura, 0)])
+	_pista(a, "PiernaI:rotation", [0.0, Vector3(abertura, 0, 0)])
+	_pista(a, "PiernaD:rotation", [0.0, Vector3(-abertura, 0, 0)])
+	return a
 
 
 static func _animacion(duracion: float, repetir := true) -> Animation:

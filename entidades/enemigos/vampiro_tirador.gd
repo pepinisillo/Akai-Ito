@@ -17,12 +17,18 @@ const MASCARA_BALAS := 0b111
 const ALTURA_AGACHADO := 0.9
 ## Cuánto baja el modelo (y sus zonas de golpe) al agacharse.
 const BAJADA_AGACHADO := 0.75
+## Lo mismo con el modelo de vampiro, que se agacha con su animación (debe
+## coincidir con BAJADA_AGACHADO de modelos/enemigos/vampiro.gd).
+const BAJADA_MODELO_AGACHADO := 0.6
 ## Si llegar a una cobertura tarda más, dispara desde donde esté.
 const TIEMPO_MAXIMO_REPOSICION := 6.0
 const PROBABILIDAD_CAMBIAR_COBERTURA := 0.35
 const DISTANCIA_LLEGADA := 0.5
 
 @export var escena_trazador: PackedScene
+
+## Altura de reposo de cada zona de golpe, para bajarlas al agacharse.
+var _alturas_zonas := {}
 
 @onready var _aviso: MeshInstance3D = $Aviso
 @onready var _boca: Node3D = $Modelo/Arma/Boca
@@ -171,10 +177,27 @@ func _cambiar_estado(nuevo: Estado, duracion := 0.0) -> void:
 	_temporizador = duracion
 
 
-## Agachado tras la cobertura, el modelo baja junto con sus zonas de golpe.
+## Agachado tras la cobertura. Con un modelo que tiene la animación
+## «agachado», el modelo se agacha solo y bajan únicamente las zonas de golpe;
+## si no (formas provisionales), baja el modelo entero con sus zonas.
 func _animar(delta: float) -> void:
-	var altura := -BAJADA_AGACHADO if _estado == Estado.CUBIERTO else 0.0
-	_modelo.position.y = lerpf(_modelo.position.y, altura, 1.0 - exp(-10.0 * delta))
+	var cubierto := _estado == Estado.CUBIERTO
+	var suavizado := 1.0 - exp(-10.0 * delta)
+	if _animador and _animador.has_animation("agachado"):
+		for zona: Node3D in [$Modelo/ZonaCuerpo, $Modelo/ZonaCabeza]:
+			if not _alturas_zonas.has(zona):
+				_alturas_zonas[zona] = zona.position.y
+			var altura: float = _alturas_zonas[zona] - (BAJADA_MODELO_AGACHADO if cubierto else 0.0)
+			zona.position.y = lerpf(zona.position.y, altura, suavizado)
+		return
+	var altura := -BAJADA_AGACHADO if cubierto else 0.0
+	_modelo.position.y = lerpf(_modelo.position.y, altura, suavizado)
+
+
+func _animaciones_modelo() -> Array[String]:
+	if _estado == Estado.CUBIERTO:
+		return ["agachado", "reposo"]
+	return super()
 
 
 static func _con_dispersion(direccion: Vector3, grados: float) -> Vector3:
