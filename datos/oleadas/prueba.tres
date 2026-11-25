@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="DatosOleadas" format=3]
 
 [ext_resource type="Script" path="res://datos/clases/datos_oleada.gd" id="1_0gqtl"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/noble_vampiro.tscn" id="1_ohoet"]
 [ext_resource type="Script" path="res://datos/clases/datos_grupo_enemigos.gd" id="2_mc3ml"]
 [ext_resource type="PackedScene" path="res://entidades/enemigos/vampiro_soldado.tscn" id="3_ohoet"]
 [ext_resource type="PackedScene" path="res://entidades/enemigos/vampiro_tirador.tscn" id="4_p84vu"]
 [ext_resource type="PackedScene" path="res://entidades/enemigos/jinete_pequeno.tscn" id="5_q1u24"]
 [ext_resource type="Script" path="res://datos/clases/datos_oleadas.gd" id="6_fvuhw"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/jinete_grande.tscn" id="7_p84vu"]
 
 [sub_resource type="Resource" id="Resource_mfn08"]
 script = ExtResource("2_mc3ml")
@@ -55,10 +57,17 @@ cantidad = 4
 retraso = 9.0
 intervalo = 0.3
 
+[sub_resource type="Resource" id="Resource_q1u24"]
+script = ExtResource("2_mc3ml")
+escena = ExtResource("7_p84vu")
+cantidad = 1
+retraso = 6.0
+
 [sub_resource type="Resource" id="Resource_omtxq"]
 script = ExtResource("1_0gqtl")
-grupos = Array[ExtResource("2_mc3ml")]([SubResource("Resource_o7agp"), SubResource("Resource_7p0c3"), SubResource("Resource_03nwt"), SubResource("Resource_f0m8p")])
+grupos = Array[ExtResource("2_mc3ml")]([SubResource("Resource_o7agp"), SubResource("Resource_7p0c3"), SubResource("Resource_03nwt"), SubResource("Resource_f0m8p"), SubResource("Resource_q1u24")])
 
 [resource]
 script = ExtResource("6_fvuhw")
 oleadas = Array[ExtResource("1_0gqtl")]([SubResource("Resource_1yih6"), SubResource("Resource_xk6xg"), SubResource("Resource_omtxq")])
+escena_jefe = ExtResource("1_ohoet")

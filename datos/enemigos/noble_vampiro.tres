@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DatosJefe" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_jefe.gd" id="1_adts7"]
+
+[resource]
+script = ExtResource("1_adts7")
+nombre = "Noble vampiro"
+vida = 3000.0
+dano = 20.0
+altura_ojos = 2.0
+probabilidad_arma = 1.0
+nivel = 2
+probabilidad_municion = 1.0
+probabilidad_vial = 1.0
+dinero_minimo = 40
+dinero_maximo = 80
+velocidad = 4.0
+aceleracion = 20.0
+velocidad_giro = 360.0

@@ -226,6 +226,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -13.1)
 script = ExtResource("11_oleadas")
 datos = ExtResource("12_datos_oleadas")
 
+[node name="PuntoJefe" type="Marker3D" parent="GestorOleadas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -15)
+
 [node name="PuntosAparicion" type="Node3D" parent="GestorOleadas"]
 
 [node name="Punto1" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]

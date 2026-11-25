@@ -66,7 +66,7 @@ func _physics_process(delta: float) -> void:
 		_objetivo = _buscar_objetivo()
 	var deseada := _decidir(delta)
 	var horizontal := Vector2(velocity.x, velocity.z).move_toward(
-		Vector2(deseada.x, deseada.z), datos.aceleracion * delta)
+		Vector2(deseada.x, deseada.z), _aceleracion_actual() * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
 	move_and_slide()
@@ -80,6 +80,11 @@ func _decidir(_delta: float) -> Vector3:
 
 func _animar(_delta: float) -> void:
 	pass
+
+
+## Aceleración horizontal. Los enemigos que embisten la suben para arrancar en seco.
+func _aceleracion_actual() -> float:
+	return datos.aceleracion
 
 
 ## Se llama al morir, antes de la animación (por ejemplo, para soltar una cobertura).

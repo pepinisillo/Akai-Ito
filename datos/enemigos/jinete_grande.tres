@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosEnemigoEmbestida" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_enemigo_embestida.gd" id="1_05f05"]
+
+[resource]
+script = ExtResource("1_05f05")
+nombre = "Jinete grande"
+vida = 400.0
+dano = 30.0
+probabilidad_arma = 0.6
+probabilidad_municion = 0.5
+probabilidad_vial = 0.3
+dinero_minimo = 10
+dinero_maximo = 20
+velocidad = 2.8
+aceleracion = 10.0
+velocidad_giro = 200.0
+alcance_ataque = 2.2
+preparacion_ataque = 0.6
+enfriamiento_ataque = 1.4

@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/tarjeta_arma.tscn" id="2_tarjeta"]
@@ -28,6 +28,14 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="relleno_jefe"]
+bg_color = Color(0.75, 0.08, 0.12, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
 border_color = Color(0, 0, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="relleno_vida"]
@@ -186,6 +194,35 @@ theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 18
 text = "Enemigos: 0"
 horizontal_alignment = 1
+
+[node name="Jefe" type="VBoxContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 96.0
+offset_right = 320.0
+offset_bottom = 150.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Nombre" type="Label" parent="Jefe"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 22
+text = "Jefe"
+horizontal_alignment = 1
+
+[node name="Vida" type="ProgressBar" parent="Jefe"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("fondo_vida")
+theme_override_styles/fill = SubResource("relleno_jefe")
+value = 100.0
+show_percentage = false
 
 [node name="Anuncio" type="Label" parent="."]
 anchors_preset = 10

@@ -5,8 +5,10 @@ extends Node3D
 ##
 ## Los puntos de aparición son los hijos del nodo PuntosAparicion. Se prefieren
 ## los que están lejos del jugador, para que nadie aparezca a su lado.
+## Si los datos tienen jefe, tras la última oleada aparece en el nodo PuntoJefe
+## y la arena se supera al derrotarlo.
 
-enum Estado { ESPERA, EN_CURSO, TERMINADA }
+enum Estado { ESPERA, EN_CURSO, ESPERA_JEFE, JEFE, TERMINADA }
 
 const DISTANCIA_MINIMA_APARICION := 10.0
 ## Desplazamiento al azar alrededor del punto, para que no aparezcan apilados.
@@ -24,6 +26,7 @@ var _tiempo_oleada := 0.0
 ## Enemigos que faltan por aparecer: {escena, tiempo}, ordenados por tiempo.
 var _pendientes: Array[Dictionary] = []
 var _vivos: Array[Node] = []
+var jefe: Node3D
 
 
 func _ready() -> void:
@@ -41,6 +44,14 @@ func _physics_process(delta: float) -> void:
 				Eventos.cuenta_atras_oleada.emit(segundos, oleada_actual + 1, datos.oleadas.size())
 			if _espera <= 0.0:
 				_iniciar_oleada()
+		Estado.ESPERA_JEFE:
+			_espera -= delta
+			var segundos_jefe := ceili(_espera)
+			if segundos_jefe != _segundo_anunciado:
+				_segundo_anunciado = segundos_jefe
+				Eventos.cuenta_atras_jefe.emit(segundos_jefe)
+			if _espera <= 0.0:
+				_aparecer_jefe()
 		Estado.EN_CURSO:
 			_tiempo_oleada += delta
 			while not _pendientes.is_empty() and _pendientes[0].tiempo <= _tiempo_oleada:
@@ -102,7 +113,26 @@ func _terminar_oleada() -> void:
 	var total := datos.oleadas.size()
 	Eventos.oleada_terminada.emit(oleada_actual, total)
 	if oleada_actual >= total:
-		_estado = Estado.TERMINADA
-		Eventos.arena_superada.emit()
+		if datos.escena_jefe:
+			_estado = Estado.ESPERA_JEFE
+			_espera = datos.espera_jefe
+			_segundo_anunciado = -1
+		else:
+			_superar_arena()
 	else:
 		_iniciar_espera(datos.descanso)
+
+
+func _aparecer_jefe() -> void:
+	_estado = Estado.JEFE
+	jefe = datos.escena_jefe.instantiate()
+	add_child(jefe)
+	var punto := get_node_or_null("PuntoJefe") as Node3D
+	jefe.global_position = punto.global_position if punto else _elegir_punto()
+	jefe.murio.connect(func(_j: Node) -> void: _superar_arena())
+	Eventos.jefe_aparecido.emit(jefe)
+
+
+func _superar_arena() -> void:
+	_estado = Estado.TERMINADA
+	Eventos.arena_superada.emit()

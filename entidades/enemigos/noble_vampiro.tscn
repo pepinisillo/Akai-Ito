@@ -1,0 +1,132 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://entidades/enemigos/noble_vampiro.gd" id="1_script"]
+[ext_resource type="Resource" path="res://datos/enemigos/noble_vampiro.tres" id="2_datos"]
+[ext_resource type="Script" path="res://componentes/salud.gd" id="3_salud"]
+[ext_resource type="Script" path="res://componentes/zona_golpe.gd" id="4_zona"]
+[ext_resource type="Shader" path="res://shaders/barra_vida.gdshader" id="5_barra"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/proyectil_sangre.tscn" id="6_proyectil"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/vampiro_soldado.tscn" id="7_esbirro"]
+
+[sub_resource type="CapsuleShape3D" id="forma_cuerpo"]
+radius = 0.45
+height = 2.3
+
+[sub_resource type="CapsuleShape3D" id="forma_zona_cuerpo"]
+radius = 0.48
+height = 1.85
+
+[sub_resource type="SphereShape3D" id="forma_zona_cabeza"]
+radius = 0.28
+
+[sub_resource type="StandardMaterial3D" id="abrigo"]
+albedo_color = Color(0.12, 0.05, 0.08, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="CapsuleMesh" id="malla_cuerpo"]
+material = SubResource("abrigo")
+radius = 0.42
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="capa"]
+albedo_color = Color(0.45, 0.04, 0.08, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="BoxMesh" id="malla_capa"]
+material = SubResource("capa")
+size = Vector3(1, 1.6, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="piel"]
+albedo_color = Color(0.94, 0.91, 0.9, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="SphereMesh" id="malla_cabeza"]
+material = SubResource("piel")
+radius = 0.25
+height = 0.5
+
+[sub_resource type="StandardMaterial3D" id="ojos"]
+shading_mode = 0
+albedo_color = Color(1, 0.05, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="malla_ojos"]
+material = SubResource("ojos")
+size = Vector3(0.32, 0.05, 0.05)
+
+[sub_resource type="ShaderMaterial" id="material_barra"]
+render_priority = 1
+shader = ExtResource("5_barra")
+
+[sub_resource type="QuadMesh" id="malla_barra"]
+material = SubResource("material_barra")
+size = Vector2(1, 0.1)
+
+[node name="NobleVampiro" type="CharacterBody3D" groups=["vampiros", "enemigos", "jefes"]]
+collision_layer = 8
+collision_mask = 15
+script = ExtResource("1_script")
+escena_proyectil = ExtResource("6_proyectil")
+escena_esbirro = ExtResource("7_esbirro")
+datos = ExtResource("2_datos")
+
+[node name="Colision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("forma_cuerpo")
+
+[node name="Salud" type="Node" parent="."]
+script = ExtResource("3_salud")
+
+[node name="Navegador" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 1.0
+radius = 0.45
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="Cuerpo" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("malla_cuerpo")
+
+[node name="Capa" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.4)
+mesh = SubResource("malla_capa")
+
+[node name="Cabeza" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+mesh = SubResource("malla_cabeza")
+
+[node name="Ojos" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.09, -0.22)
+mesh = SubResource("malla_ojos")
+
+[node name="ZonaCuerpo" type="Area3D" parent="Modelo" node_paths=PackedStringArray("salud")]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_zona")
+salud = NodePath("../../Salud")
+
+[node name="Forma" type="CollisionShape3D" parent="Modelo/ZonaCuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+shape = SubResource("forma_zona_cuerpo")
+
+[node name="ZonaCabeza" type="Area3D" parent="Modelo" node_paths=PackedStringArray("salud")]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_zona")
+salud = NodePath("../../Salud")
+es_punto_debil = true
+
+[node name="Forma" type="CollisionShape3D" parent="Modelo/ZonaCabeza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+shape = SubResource("forma_zona_cabeza")
+
+[node name="BarraVida" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("malla_barra")

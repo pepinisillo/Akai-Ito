@@ -112,6 +112,10 @@ res://
 │   │   ├── datos_arma.gd        # Arma ya generada: lo que guarda el inventario
 │   │   ├── datos_enemigo.gd     # Vida, daño, velocidad, botín
 │   │   ├── datos_enemigo_tirador.gd # Distancias, ráfaga, aviso y cobertura
+│   │   ├── datos_enemigo_embestida.gd # Aviso, velocidad, daño y aturdimiento de la embestida
+│   │   ├── datos_jefe.gd        # Fases, tajo, ráfaga e invocación del jefe
+│   │   ├── datos_habilidad.gd   # Duración, enfriamiento, medidor y descontrol
+│   │   ├── datos_companero.gd   # Seguir, combate y derribos del compañero
 │   │   ├── datos_recogible.gd   # Munición, vial o dinero, con su modelo provisional
 │   │   ├── datos_habilidad.gd   # Duración, enfriamiento, multiplicadores, medidor por uso
 │   │   ├── datos_grupo_enemigos.gd # Escena, cantidad, retraso e intervalo
@@ -137,7 +141,8 @@ res://
 │   ├── enemigos/vampiro_tirador.tscn + .gd
 │   ├── enemigos/jinete_pequeno.tscn + .gd
 │   ├── enemigos/jinete_grande.tscn + .gd
-│   ├── enemigos/noble_vampiro.tscn + .gd              # Jefe con fases
+│   ├── enemigos/noble_vampiro.tscn + .gd              # Jefe: fases, avisos con destello, tajo, ráfaga, invocación
+│   ├── enemigos/proyectil_sangre.tscn + .gd           # Proyectil lento del jefe
 │   ├── companero/companero.tscn + companero.gd        # Compañero con IA (paso 8)
 │   └── objetivos/objetivo_defensa.tscn + .gd          # Objeto con vida que hay que proteger
 ├── arenas/

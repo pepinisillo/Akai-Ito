@@ -37,6 +37,9 @@ const ESCENA_NUMERO := preload("res://ui/numero_dano.tscn")
 @onready var _companero_nombre: Label = $Companero/Nombre
 @onready var _companero_vida: ProgressBar = $Companero/Vida
 @onready var _chat: ChatFlotante = $Chat
+@onready var _jefe: Control = $Jefe
+@onready var _jefe_nombre: Label = $Jefe/Nombre
+@onready var _jefe_vida: ProgressBar = $Jefe/Vida
 
 var _anuncio_restante := 0.0
 
@@ -52,6 +55,11 @@ func _ready() -> void:
 	_companero.visible = false
 	Eventos.companero_vida.connect(mostrar_companero)
 	Eventos.dano_infligido.connect(_al_infligir_dano)
+	Eventos.cuenta_atras_jefe.connect(_al_contar_jefe)
+	Eventos.jefe_aparecido.connect(_al_aparecer_jefe)
+	Eventos.jefe_fase.connect(func(f: int) -> void: anunciar("Fase %d" % f))
+	Eventos.jefe_derrotado.connect(func() -> void: _jefe.visible = false)
+	_jefe.visible = false
 	Dialogos.mensaje.connect(func(habla: String, texto: String) -> void:
 		_chat.agregar(Dialogos.nombre_de(habla), Dialogos.color_de(habla), texto))
 	_oleada_titulo.text = ""
@@ -126,6 +134,24 @@ func _al_cambiar_restantes(cantidad: int) -> void:
 func _al_terminar_oleada(numero: int, total: int) -> void:
 	if numero < total:
 		anunciar("Oleada superada")
+
+
+func _al_contar_jefe(segundos: int) -> void:
+	_oleada_titulo.text = "Jefe"
+	_oleada_detalle.text = "Aparece en %d" % segundos
+
+
+func _al_aparecer_jefe(jefe: Node3D) -> void:
+	var nombre: String = jefe.datos.nombre
+	_oleada_titulo.text = "Jefe"
+	_oleada_detalle.text = ""
+	_jefe.visible = true
+	_jefe_nombre.text = nombre
+	var salud: Salud = jefe.get_node("Salud")
+	_jefe_vida.max_value = salud.vida_maxima
+	_jefe_vida.value = salud.actual
+	salud.cambio.connect(func(actual: float, _m: float) -> void: _jefe_vida.value = actual)
+	anunciar(nombre)
 
 
 func _al_superar_arena() -> void:

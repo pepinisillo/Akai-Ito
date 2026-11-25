@@ -43,6 +43,9 @@ func _ready() -> void:
 	Eventos.descontrol_iniciado.connect(disparar.bind("descontrol_iniciado"))
 	Eventos.oleada_iniciada.connect(func(n: int, _t: int) -> void: disparar("oleada_iniciada:%d" % n))
 	Eventos.oleada_terminada.connect(func(n: int, _t: int) -> void: disparar("oleada_terminada:%d" % n))
+	Eventos.jefe_aparecido.connect(func(_j: Node3D) -> void: disparar("jefe_aparecido"))
+	Eventos.jefe_fase.connect(func(f: int) -> void: disparar("jefe_fase:%d" % f))
+	Eventos.jefe_derrotado.connect(disparar.bind("jefe_derrotado"))
 
 
 func cargar(mision: String, jugador: String) -> bool:
