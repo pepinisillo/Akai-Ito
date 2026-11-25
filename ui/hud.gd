@@ -35,6 +35,7 @@ const TONO_DESCONTROL := 0.2
 @onready var _companero: Control = $Companero
 @onready var _companero_nombre: Label = $Companero/Nombre
 @onready var _companero_vida: ProgressBar = $Companero/Vida
+@onready var _chat: ChatFlotante = $Chat
 
 var _anuncio_restante := 0.0
 
@@ -49,6 +50,8 @@ func _ready() -> void:
 	_accion.visible = false
 	_companero.visible = false
 	Eventos.companero_vida.connect(mostrar_companero)
+	Dialogos.mensaje.connect(func(habla: String, texto: String) -> void:
+		_chat.agregar(Dialogos.nombre_de(habla), Dialogos.color_de(habla), texto))
 	_oleada_titulo.text = ""
 	_oleada_detalle.text = ""
 	Eventos.cuenta_atras_oleada.connect(_al_contar_oleada)

@@ -1,0 +1,33 @@
+{
+  "mision": "ejemplo",
+  "jugador": "yuu",
+  "personajes": {
+    "yuu": { "nombre": "Yuu", "color": "#e8e4d8" },
+    "mika": { "nombre": "Mika", "color": "#e04652" }
+  },
+  "lineas": [
+    { "id": "inicio_01", "habla": "mika", "tipo": "escena", "escena": "inicio", "texto": "Línea de prueba de la escena de inicio (1).", "audio": null },
+    { "id": "inicio_02", "habla": "yuu", "tipo": "escena", "escena": "inicio", "texto": "Línea de prueba de la escena de inicio (2).", "audio": null },
+    { "id": "inicio_03", "habla": "mika", "tipo": "escena", "escena": "inicio", "texto": "Línea de prueba de la escena de inicio (3).", "audio": null },
+    { "id": "oleada1_01", "habla": "mika", "tipo": "flotante", "evento": "oleada_iniciada:1", "texto": "Mensaje de prueba al empezar la oleada 1.", "audio": null },
+    { "id": "oleada2_01", "habla": "yuu", "tipo": "flotante", "evento": "oleada_iniciada:2", "texto": "Mensaje de prueba al empezar la oleada 2.", "audio": null },
+    { "id": "oleada2_02", "habla": "mika", "tipo": "flotante", "evento": "oleada_iniciada:2", "texto": "Respuesta de prueba en la oleada 2.", "audio": null },
+    { "id": "final_01", "habla": "yuu", "tipo": "escena", "escena": "final", "texto": "Línea de prueba de la escena final (1).", "audio": null },
+    { "id": "final_02", "habla": "mika", "tipo": "escena", "escena": "final", "texto": "Línea de prueba de la escena final (2).", "audio": null }
+  ],
+  "reacciones": {
+    "arma_epica_recogida": [ { "habla": "mika", "texto": "Reacción de prueba: arma épica." } ],
+    "jugador_derribado": [ { "habla": "mika", "texto": "Reacción de prueba: jugador derribado." } ],
+    "jugador_levantado": [
+      [ { "habla": "yuu", "texto": "Reacción de prueba: levantado." }, { "habla": "mika", "texto": "Respuesta de prueba." } ]
+    ],
+    "companero_derribado": [ { "habla": "yuu", "texto": "Reacción de prueba: compañero derribado." } ],
+    "companero_levantado": [ { "habla": "mika", "texto": "Reacción de prueba: compañero levantado." } ],
+    "habilidad_usada": [
+      { "habla": "mika", "texto": "Reacción de prueba: habilidad (1)." },
+      { "habla": "mika", "texto": "Reacción de prueba: habilidad (2)." }
+    ],
+    "descontrol_iniciado": [ { "habla": "mika", "texto": "Reacción de prueba: descontrol." } ],
+    "arena_superada": [ { "habla": "mika", "texto": "Reacción de prueba: arena superada." } ]
+  }
+}

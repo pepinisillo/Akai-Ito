@@ -47,6 +47,7 @@ func _ready() -> void:
 	_arma.excluir = [get_rid()]
 	_arma.tirador = self
 	_indicacion.visible = false
+	($Burbuja as BurbujaMundo).id_hablante = datos.id
 	Eventos.jugador_derribado.connect(_al_caer_jugador)
 	_emitir_vida.call_deferred()
 

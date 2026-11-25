@@ -73,7 +73,7 @@ Las balas son raycasts que solo consultan `mundo` y `golpes`: nunca chocan con e
   "mision": "ejemplo",
   "jugador": "yuu",
   "lineas": [
-    { "id": "inicio_01", "habla": "mika", "tipo": "escena", "texto": "Línea de prueba.", "audio": null },
+    { "id": "inicio_01", "habla": "mika", "tipo": "escena", "escena": "inicio", "texto": "Línea de prueba.", "audio": null },
     { "id": "oleada2_01", "habla": "mika", "tipo": "flotante", "evento": "oleada_iniciada:2", "texto": "Línea de prueba.", "audio": null }
   ],
   "reacciones": {
@@ -83,7 +83,9 @@ Las balas son raycasts que solo consultan `mundo` y `golpes`: nunca chocan con e
 }
 ```
 
-`tipo` es `escena`, `flotante` o `reaccion`. `audio` vale `null` mientras no existan voces.
+`tipo` es `escena` (con `escena`: `inicio` o `final`) o `flotante` (con `evento`, se muestra una sola vez). Las reacciones se agrupan por evento; cada una es una línea o una lista de líneas encadenadas. `audio` vale `null` mientras no existan voces.
+
+El juego busca `datos/dialogos/<misión>_<personaje>.json` y, si no existe, usa `ejemplo.json`.
 
 ## Estructura de carpetas, escenas y scripts
 

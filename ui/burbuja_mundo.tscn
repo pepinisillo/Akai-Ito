@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/burbuja_mundo.gd" id="1_script"]
+
+[node name="BurbujaMundo" type="Label3D"]
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 1, 1, 1)
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 30
+outline_size = 12
+autowrap_mode = 3
+width = 700.0
+script = ExtResource("1_script")

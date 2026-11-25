@@ -1,10 +1,11 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://entidades/companero/companero.gd" id="1_script"]
 [ext_resource type="Resource" path="res://datos/companero/mika.tres" id="2_datos"]
 [ext_resource type="Script" path="res://componentes/salud.gd" id="3_salud"]
 [ext_resource type="PackedScene" path="res://entidades/armas/arma.tscn" id="4_arma"]
 [ext_resource type="Resource" path="res://datos/companero/arma_companero.tres" id="5_arma_datos"]
+[ext_resource type="PackedScene" path="res://ui/burbuja_mundo.tscn" id="6_burbuja"]
 
 [sub_resource type="CapsuleShape3D" id="forma_cuerpo"]
 radius = 0.38
@@ -103,3 +104,6 @@ modulate = Color(1, 0.4, 0.35, 1)
 font_size = 32
 outline_size = 10
 text = "Derribado"
+
+[node name="Burbuja" parent="." instance=ExtResource("6_burbuja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
