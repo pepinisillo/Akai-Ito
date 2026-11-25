@@ -12,6 +12,7 @@ const DURACION_ANUNCIO := 2.5
 ## Tono morado de pantalla con la habilidad activa y en descontrol.
 const TONO_ACTIVA := 0.07
 const TONO_DESCONTROL := 0.2
+const ESCENA_NUMERO := preload("res://ui/numero_dano.tscn")
 
 @onready var _cargador: Label = $Municion/Cargador
 @onready var _reserva: Label = $Municion/Reserva
@@ -50,6 +51,7 @@ func _ready() -> void:
 	_accion.visible = false
 	_companero.visible = false
 	Eventos.companero_vida.connect(mostrar_companero)
+	Eventos.dano_infligido.connect(_al_infligir_dano)
 	Dialogos.mensaje.connect(func(habla: String, texto: String) -> void:
 		_chat.agregar(Dialogos.nombre_de(habla), Dialogos.color_de(habla), texto))
 	_oleada_titulo.text = ""
@@ -140,6 +142,15 @@ func mostrar_vida(actual: float, maxima: float) -> void:
 
 func mostrar_dano(_cantidad: float, _es_critico: bool) -> void:
 	_destello_dano.color.a = OPACIDAD_DANO
+	Sonido.reproducir("dano")
+
+
+func _al_infligir_dano(posicion: Vector3, cantidad: float, critico: bool) -> void:
+	var numero: NumeroDano = ESCENA_NUMERO.instantiate()
+	get_tree().current_scene.add_child(numero)
+	numero.global_position = posicion
+	numero.mostrar(cantidad, critico)
+	Sonido.reproducir("critico" if critico else "impacto", -6.0)
 
 
 func mostrar_derribado(visible_ := true) -> void:

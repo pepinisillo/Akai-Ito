@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://entidades/jugador/jugador.gd" id="1_script"]
 [ext_resource type="Resource" path="res://datos/jugador/movimiento_jugador.tres" id="2_datos"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://entidades/jugador/inventario_armas.gd" id="7_inventario"]
 [ext_resource type="Script" path="res://entidades/habilidades/asuramaru.gd" id="8_asuramaru"]
 [ext_resource type="Resource" path="res://datos/habilidades/asuramaru.tres" id="9_datos_asuramaru"]
+[ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="10_contorno"]
 
 [sub_resource type="CapsuleShape3D" id="forma_cuerpo"]
 resource_local_to_scene = true
@@ -18,6 +19,15 @@ height = 1.8
 [sub_resource type="CapsuleShape3D" id="forma_de_pie"]
 radius = 0.35
 height = 1.65
+
+[sub_resource type="ShaderMaterial" id="material_contorno"]
+render_priority = 10
+shader = ExtResource("10_contorno")
+
+[sub_resource type="QuadMesh" id="pantalla"]
+material = SubResource("material_contorno")
+flip_faces = true
+size = Vector2(2, 2)
 
 [node name="Jugador" type="CharacterBody3D" groups=["jugador", "aliados"]]
 collision_layer = 2
@@ -53,6 +63,11 @@ current = true
 fov = 80.0
 near = 0.05
 script = ExtResource("3_camara")
+
+[node name="Contorno" type="MeshInstance3D" parent="Cabeza/Camara"]
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("pantalla")
 
 [node name="Arma" parent="Cabeza/Camara" instance=ExtResource("4_arma")]
 

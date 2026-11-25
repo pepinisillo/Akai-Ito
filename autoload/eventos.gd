@@ -5,6 +5,8 @@ extends Node
 
 signal enemigo_muerto(enemigo: Node3D, datos: DatosEnemigo)
 signal arma_recogida(datos: DatosArma)
+## Una bala acertó en una zona de golpe (para números de daño y sonido).
+signal dano_infligido(posicion: Vector3, cantidad: float, critico: bool)
 
 signal cuenta_atras_oleada(segundos: int, siguiente: int, total: int)
 signal oleada_iniciada(numero: int, total: int)

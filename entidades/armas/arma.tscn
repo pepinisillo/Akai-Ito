@@ -6,6 +6,8 @@
 
 [sub_resource type="StandardMaterial3D" id="metal"]
 albedo_color = Color(0.18, 0.18, 0.2, 1)
+diffuse_mode = 3
+specular_mode = 1
 
 [sub_resource type="BoxMesh" id="cuerpo"]
 material = SubResource("metal")

@@ -107,6 +107,8 @@ func recargar() -> void:
 		return
 	_recargando = true
 	_recarga_restante = datos.tiempo_recarga
+	if tirador and tirador.is_in_group("jugador"):
+		Sonido.reproducir("recarga")
 	recarga_iniciada.emit(datos.tiempo_recarga)
 
 
@@ -140,6 +142,10 @@ func _disparar() -> void:
 	_modelo.position.z += 0.06
 	_modelo.rotation.x += deg_to_rad(6.0)
 
+	if tirador and tirador.is_in_group("jugador"):
+		Sonido.reproducir("disparo")
+	else:
+		Sonido.reproducir_en("disparo", _boca.global_position, -4.0)
 	disparo_realizado.emit(datos)
 	municion_cambiada.emit(en_cargador, en_reserva)
 	if en_cargador == 0:

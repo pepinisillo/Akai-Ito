@@ -13,11 +13,12 @@ extends Area3D
 
 
 ## Devuelve el daño infligido (lo usa el efecto Sangre para curar).
-func recibir_bala(dano: float, _punto: Vector3, _direccion: Vector3, efecto: DatosEfecto = null) -> float:
+func recibir_bala(dano: float, punto: Vector3, _direccion: Vector3, efecto: DatosEfecto = null) -> float:
 	var total := dano * multiplicador
 	if efecto and efecto.tipo == DatosEfecto.Tipo.SOL and owner and owner.is_in_group("vampiros"):
 		total *= efecto.potencia
 	salud.recibir_dano(total, es_punto_debil)
+	Eventos.dano_infligido.emit(punto, total, es_punto_debil)
 	if efecto and efecto.tipo == DatosEfecto.Tipo.MALDICION:
 		salud.aplicar_dano_continuo(dano * efecto.potencia, efecto.duracion)
 	return total

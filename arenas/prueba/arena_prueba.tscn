@@ -31,12 +31,18 @@ tonemap_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="gris_ruina"]
 albedo_color = Color(0.46, 0.46, 0.45, 1)
+diffuse_mode = 3
+specular_mode = 1
 
 [sub_resource type="StandardMaterial3D" id="verde_apagado"]
 albedo_color = Color(0.36, 0.42, 0.36, 1)
+diffuse_mode = 3
+specular_mode = 1
 
 [sub_resource type="StandardMaterial3D" id="gris_oscuro"]
 albedo_color = Color(0.3, 0.3, 0.31, 1)
+diffuse_mode = 3
+specular_mode = 1
 
 [node name="ArenaPrueba" type="Node3D"]
 

@@ -109,6 +109,7 @@ func _disparar() -> void:
 	var fin := origen + direccion * _d.alcance_disparo
 	var consulta := PhysicsRayQueryParameters3D.create(origen, fin, MASCARA_BALAS, [get_rid()])
 	var resultado := get_world_3d().direct_space_state.intersect_ray(consulta)
+	Sonido.reproducir_en("disparo_enemigo", origen)
 	if not resultado.is_empty():
 		fin = resultado.position
 		if resultado.collider.has_method("recibir_dano"):

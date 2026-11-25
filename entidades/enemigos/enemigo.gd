@@ -179,6 +179,7 @@ func _al_morir() -> void:
 		zona.desactivar()
 	set_deferred("collision_layer", 0)
 	_antes_de_morir()
+	Sonido.reproducir_en("muerte", global_position)
 	murio.emit(self)
 	Eventos.enemigo_muerto.emit(self, datos)
 

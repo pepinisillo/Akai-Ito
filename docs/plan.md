@@ -149,13 +149,15 @@ res://
 │   ├── hud.tscn + hud.gd              # Vida, munición, posesión, oleada
 │   ├── tarjeta_arma.tscn + .gd        # Estadísticas de un arma, con flechas verdes y rojas al comparar
 │   ├── inventario.tscn + .gd          # Las 4 ranuras
-│   ├── numero_dano.tscn + .gd         # Número flotante al golpear (paso 10)
+│   ├── numero_dano.tscn + .gd         # Número flotante al golpear
 │   ├── chat_flotante.tscn + .gd       # Mensajes tipo celular (paso 9)
 │   ├── burbuja_mundo.tscn + .gd       # Frase sobre la cabeza del compañero (paso 9)
 │   └── escena_conversacion.tscn + .gd # Retratos grandes y burbujas (paso 9)
-└── shaders/
-    ├── contorno.gdshader              # Contorno negro por casco invertido (paso 10)
-    └── toon.gdshader                  # Luz en bandas y sombras duras (paso 10)
+├── shaders/
+│   ├── contorno.gdshader              # Contorno negro de pantalla, por diferencias de profundidad
+│   └── barra_vida.gdshader            # Barra de vida flotante de los enemigos
+├── sonidos/                           # Efectos generados por herramientas/generar_sonidos.py
+└── herramientas/generar_sonidos.py    # Sintetiza los efectos con ruido y ondas (sin bancos externos)
 ```
 
 ### Decisiones técnicas
@@ -163,7 +165,8 @@ res://
 - **`eventos.gd` como bus de señales:** el enemigo emite «murió» sin saber quién escucha; HUD, diálogos y botín reaccionan por separado. El sistema de reacciones se conecta sin modificar a los enemigos.
 - **Componente `salud`:** una sola implementación compartida por todas las entidades con vida.
 - **Balas con `intersect_ray`** en lugar de un nodo `RayCast3D`: la escopeta lanza 8 rayos con dispersión en el mismo cuadro, más sencillo con consultas directas al espacio de física.
-- **Contorno por casco invertido:** una copia del modelo ligeramente inflada, dibujada solo por dentro y en negro. Barato, compatible con el renderizador Mobile y efectivo en modelos simples.
+- **Contorno de pantalla:** un rectángulo delante de la cámara compara la profundidad de cada píxel con la de sus vecinos y pinta de negro donde hay un salto. Un solo shader contornea todo, sin configurar cada material, y funciona en el renderizador Mobile.
+- **Luz de cómic:** los materiales usan el modo toon integrado de Godot (`diffuse_mode = toon`), que da sombras en bandas y duras.
 
 ## Orden de construcción
 
@@ -179,7 +182,7 @@ Cada paso termina jugable y con su propio commit.
 7. **Asuramaru:** modo demonio 8 s (daño ×1,5, velocidad ×1,3), posesión +30 que baja sola; con 100, el demonio toma el control unos segundos. → **Fin del primer prototipo.**
 8. **Compañero:** sigue al jugador, dispara al enemigo más cercano, se arrodilla al caer y lo levanta con `interactuar`; también levanta al jugador.
 9. **Diálogos:** chat flotante, burbujas en el mundo, reacciones por evento sin repetición y escenas de conversación, leídos de JSON.
-10. **Aspecto y sensación:** shaders de contorno y toon, números de daño, sonidos de bancos libres y paleta de colores.
+10. **Aspecto y sensación:** contorno de pantalla, materiales toon, números de daño y sonidos propios generados por script.
 11. **Jefe:** Jinete grande y noble vampiro con fases y ataques anunciados con destello.
 12. **Misión 1 completa:** escena de inicio, objetivo de defensa con temporizador, reacciones y escena final.
 13. **Mika jugable:** espada vampírica (embestida), medidor de sed y viales, con Yuu de compañero.

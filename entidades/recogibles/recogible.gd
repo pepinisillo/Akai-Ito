@@ -38,6 +38,7 @@ func _physics_process(delta: float) -> void:
 	var distancia := global_position.distance_to(destino)
 	if distancia <= DISTANCIA_RECOGER:
 		if jugador.recoger_recogible(datos.tipo, cantidad):
+			Sonido.reproducir("dinero" if datos.tipo == DatosRecogible.Tipo.DINERO else "recoger")
 			queue_free()
 	elif distancia <= datos.radio_atraccion:
 		_velocidad = minf(_velocidad + ACELERACION_ATRACCION * delta, VELOCIDAD_MAXIMA_ATRACCION)

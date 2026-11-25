@@ -41,6 +41,8 @@ func _actualizar() -> void:
 
 	var material_modelo := StandardMaterial3D.new()
 	material_modelo.albedo_color = color.darkened(0.25)
+	material_modelo.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	material_modelo.specular_mode = BaseMaterial3D.SPECULAR_TOON
 	var malla := BoxMesh.new()
 	malla.size = tamano
 	malla.material = material_modelo
