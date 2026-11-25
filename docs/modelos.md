@@ -56,4 +56,8 @@ El arma del compañero sigue saliendo del nodo `Mira`, a la altura del pecho, au
 
 ## Decorado de las arenas
 
-`arenas/decorado.gd` viste las arenas sin tocar su colisión ni su navegación: material procedural de ruinas (`shaders/ruina.gdshader`) según el nombre de cada pieza CSG, escombros, losas, papeles, hierba, charcos, enredaderas, cables, polvo en el aire y luces que parpadean. Los árboles y rocas de CSG se vuelven invisibles (siguen chocando) y se dibujan con modelos generados. La misma `semilla` da siempre el mismo decorado.
+`arenas/decorado.gd` viste las arenas sin tocar su colisión ni su navegación: material de ruinas con texturas fotográficas CC0 de Poly Haven (`shaders/ruina.gdshader`, `texturas/`, créditos en `docs/creditos.md`) según el nombre de cada pieza CSG, escombros, losas, papeles, hierba, charcos, enredaderas, cables, polvo en el aire y luces que parpadean. Los árboles y rocas de CSG se vuelven invisibles (siguen chocando) y se dibujan con modelos generados. La misma `semilla` da siempre el mismo decorado.
+
+## Renderizado
+
+En PC se usa Forward+ (oclusión ambiental, luz rebotada y niebla volumétrica); en Android, Mobile, que ignora esos efectos sin dar error.

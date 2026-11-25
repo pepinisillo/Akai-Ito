@@ -25,6 +25,8 @@ height = 1.65
 [sub_resource type="ShaderMaterial" id="material_contorno"]
 render_priority = 10
 shader = ExtResource("10_contorno")
+shader_parameter/color_contorno = Color(0.02, 0.02, 0.03, 0.35)
+shader_parameter/grosor = 1.0
 
 [sub_resource type="QuadMesh" id="pantalla"]
 material = SubResource("material_contorno")

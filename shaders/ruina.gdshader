@@ -1,25 +1,26 @@
 shader_type spatial;
-// Material de las ruinas, calculado en el espacio del mundo (no necesita UV):
-// sirve igual para una pared de 2 m que para una de 60 m.
+// Material realista de las ruinas con texturas fotográficas (color, relieve y
+// rugosidad), proyectadas en el espacio del mundo desde los tres ejes
+// («triplanar»): no necesita UV y no se estira en paredes largas.
 //
-// Capas, de abajo arriba:
-//   1. Patrón: liso (concreto), ladrillo o baldosa.
-//   2. Manchas de humedad y grietas, con ruido.
-//   3. Suciedad que oscurece la parte baja de las paredes.
-//   4. Musgo en las superficies que miran hacia arriba y al pie de las paredes.
-render_mode diffuse_toon, specular_toon;
+// Encima de la textura se añaden, con ruido:
+//   - suciedad que oscurece la parte baja de las paredes,
+//   - zonas mojadas (más oscuras y brillantes) en el suelo,
+//   - musgo en las superficies que miran hacia arriba y al pie de las paredes.
 
-uniform vec4 color_base : source_color = vec4(0.46, 0.46, 0.45, 1.0);
-uniform vec4 color_junta : source_color = vec4(0.25, 0.25, 0.26, 1.0);
-uniform vec4 color_musgo : source_color = vec4(0.24, 0.32, 0.2, 1.0);
-// 0 = concreto liso, 1 = ladrillo, 2 = baldosa
-uniform int patron = 0;
-// Tamaño de una pieza (ladrillo o baldosa), en metros.
-uniform float tamano = 0.5;
-uniform float musgo : hint_range(0.0, 1.0) = 0.35;
+uniform sampler2D textura_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+// Mapa normal en formato OpenGL; se decodifica a mano (sin sRGB).
+uniform sampler2D textura_normal : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D textura_rugosidad : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D ruido : filter_linear_mipmap_anisotropic, repeat_enable;
+// Metros que ocupa una repetición de la textura.
+uniform float tamano = 2.0;
+uniform vec4 tinte : source_color = vec4(1.0);
+uniform float fuerza_relieve : hint_range(0.0, 2.0) = 1.0;
+uniform vec4 color_musgo : source_color = vec4(0.2, 0.28, 0.14, 1.0);
+uniform float musgo : hint_range(0.0, 1.0) = 0.3;
 uniform float suciedad : hint_range(0.0, 1.0) = 0.5;
-uniform float grietas : hint_range(0.0, 1.0) = 0.5;
-uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
+uniform float humedad : hint_range(0.0, 1.0) = 0.3;
 
 varying vec3 posicion;
 varying vec3 normal_mundo;
@@ -29,66 +30,71 @@ void vertex() {
 	normal_mundo = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
-float azar(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+vec3 pesos(vec3 n) {
+	vec3 w = pow(abs(n), vec3(6.0));
+	return w / (w.x + w.y + w.z);
 }
 
-// Ruido proyectado en los tres planos y mezclado según la normal.
-float ruido_triplanar(vec3 p, vec3 n, float escala) {
-	vec3 peso = pow(abs(n), vec3(4.0));
-	peso /= (peso.x + peso.y + peso.z);
-	return texture(ruido, p.zy * escala).r * peso.x
-		+ texture(ruido, p.xz * escala).r * peso.y
-		+ texture(ruido, p.xy * escala).r * peso.z;
+// Una función para el color (con conversión sRGB) y otra para los datos
+// (rugosidad y ruido): Godot no deja mezclar texturas con ajustes distintos.
+vec3 triplanar_color(vec3 p, vec3 w, float k) {
+	return (texture(textura_color, p.zy * k) * w.x + texture(textura_color, p.xz * k) * w.y
+		+ texture(textura_color, p.xy * k) * w.z).rgb;
+}
+
+float triplanar(sampler2D t, vec3 p, vec3 w, float k) {
+	return texture(t, p.zy * k).r * w.x + texture(t, p.xz * k).r * w.y + texture(t, p.xy * k).r * w.z;
+}
+
+// Relieve triplanar con mezcla «whiteout»: cada proyección aporta su normal
+// girada al eje correspondiente.
+vec3 normal_triplanar(vec3 p, vec3 n, vec3 w, float k) {
+	vec3 tx = texture(textura_normal, p.zy * k).xyz * 2.0 - 1.0;
+	vec3 ty = texture(textura_normal, p.xz * k).xyz * 2.0 - 1.0;
+	vec3 tz = texture(textura_normal, p.xy * k).xyz * 2.0 - 1.0;
+	tx.xy *= fuerza_relieve;
+	ty.xy *= fuerza_relieve;
+	tz.xy *= fuerza_relieve;
+	tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x);
+	ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y);
+	tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
+	return normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
 }
 
 void fragment() {
 	vec3 n = normalize(normal_mundo);
-	vec3 a = abs(n);
-	// Coordenadas del plano dominante: el patrón no se estira en las esquinas.
-	vec2 plano = a.y > max(a.x, a.z) ? posicion.xz : (a.x > a.z ? posicion.zy : posicion.xy);
+	vec3 w = pesos(n);
+	float k = 1.0 / tamano;
 
-	vec3 color = color_base.rgb;
-	float junta = 0.0;
-	if (patron == 1) {
-		vec2 p = plano / vec2(tamano, tamano * 0.45);
-		p.x += mod(floor(p.y), 2.0) * 0.5;
-		vec2 celda = floor(p);
-		vec2 f = fract(p);
-		junta = 1.0 - step(0.06, f.x) * step(f.x, 0.96) * step(0.1, f.y) * step(f.y, 0.92);
-		color *= 0.85 + azar(celda) * 0.3;
-		color = mix(color, color * vec3(1.15, 0.85, 0.8), step(0.8, azar(celda + 7.0)));
-	} else if (patron == 2) {
-		vec2 p = plano / tamano;
-		vec2 celda = floor(p);
-		vec2 f = fract(p);
-		junta = 1.0 - step(0.03, f.x) * step(f.x, 0.97) * step(0.03, f.y) * step(f.y, 0.97);
-		color *= 0.88 + azar(celda) * 0.22;
-		// Algunas baldosas rotas o que faltan
-		color = mix(color, color_junta.rgb * 0.8, step(0.975, azar(celda + 3.1)));
-	}
-	color = mix(color, color_junta.rgb, junta);
+	vec3 color = triplanar_color(posicion, w, k) * tinte.rgb;
+	float rugosidad = triplanar(textura_rugosidad, posicion, w, k);
+	vec3 nw = normal_triplanar(posicion, n, w, k);
 
-	float r1 = ruido_triplanar(posicion, n, 0.11);
-	float r2 = ruido_triplanar(posicion, n, 0.47);
-	// Manchas de humedad
-	color *= mix(1.0, 0.72 + r2 * 0.35, 0.8);
-	color *= mix(0.8, 1.1, r1);
-	// Grietas: líneas finas donde el ruido cruza un valor
-	float grieta = 1.0 - smoothstep(0.0, 0.012, abs(r2 - 0.5));
-	grieta *= step(0.55, r1) * grietas;
-	color = mix(color, color_junta.rgb * 0.45, grieta);
-	// Suciedad abajo
-	float abajo = 1.0 - smoothstep(0.0, 1.4, posicion.y);
-	color *= 1.0 - abajo * suciedad * 0.45 * (1.0 - step(0.7, n.y));
-	// Musgo arriba y al pie de las paredes
+	float r1 = triplanar(ruido, posicion, w, 0.09);
+	float r2 = triplanar(ruido, posicion, w, 0.41);
 	float hacia_arriba = smoothstep(0.55, 0.9, n.y);
-	float pie = (1.0 - smoothstep(0.0, 0.35, posicion.y)) * (1.0 - hacia_arriba);
-	float zona_musgo = max(hacia_arriba * 0.65, pie) * musgo;
-	float mancha = smoothstep(0.55 - zona_musgo * 0.5, 0.62 - zona_musgo * 0.5, r1 * 0.6 + r2 * 0.4);
-	color = mix(color, color_musgo.rgb * (0.8 + r2 * 0.4), mancha * step(0.01, zona_musgo));
+
+	// Suciedad abajo, en las paredes
+	float abajo = 1.0 - smoothstep(0.0, 1.6, posicion.y);
+	color *= 1.0 - abajo * suciedad * 0.5 * (1.0 - hacia_arriba) * (0.6 + r2 * 0.6);
+	// Variación grande de tono para que no se note la repetición
+	color *= mix(0.78, 1.12, r1);
+
+	// Musgo
+	float pie = (1.0 - smoothstep(0.0, 0.45, posicion.y)) * (1.0 - hacia_arriba);
+	float zona = max(hacia_arriba * 0.6, pie) * musgo;
+	float mancha = smoothstep(0.58 - zona * 0.45, 0.66 - zona * 0.45, r1 * 0.55 + r2 * 0.45) * step(0.01, zona);
+	color = mix(color, color_musgo.rgb * (0.7 + r2 * 0.6), mancha);
+	rugosidad = mix(rugosidad, 0.95, mancha);
+
+	// Charcos y humedad en el suelo: más oscuro y casi espejo
+	float mojado = smoothstep(0.62, 0.68, r1 + (r2 - 0.5) * 0.3) * hacia_arriba * humedad * (1.0 - mancha);
+	color *= 1.0 - mojado * 0.45;
+	rugosidad = mix(rugosidad, 0.08, mojado);
+	nw = normalize(mix(nw, n, mojado * 0.8));
 
 	ALBEDO = color;
-	ROUGHNESS = 0.9;
-	SPECULAR = 0.15;
+	ROUGHNESS = rugosidad;
+	SPECULAR = 0.4;
+	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 }

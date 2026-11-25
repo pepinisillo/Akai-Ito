@@ -72,15 +72,19 @@ func _process(_delta: float) -> void:
 
 # --- Materiales -------------------------------------------------------------
 
-func _material(patron: int, color: Color, tamano := 0.5, musgo := 0.3, suciedad := 0.5) -> ShaderMaterial:
+func _material(textura: String, tamano := 2.0, tinte := Color.WHITE, musgo := 0.3, suciedad := 0.5,
+		humedad := 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = MATERIAL_RUINA
-	m.set_shader_parameter("patron", patron)
-	m.set_shader_parameter("color_base", color)
-	m.set_shader_parameter("color_junta", color.darkened(0.45))
+	var base := "res://texturas/%s/%s_" % [textura, textura]
+	m.set_shader_parameter("textura_color", load(base + "color.jpg"))
+	m.set_shader_parameter("textura_normal", load(base + "normal.jpg"))
+	m.set_shader_parameter("textura_rugosidad", load(base + "rugosidad.jpg"))
 	m.set_shader_parameter("tamano", tamano)
+	m.set_shader_parameter("tinte", tinte)
 	m.set_shader_parameter("musgo", musgo)
 	m.set_shader_parameter("suciedad", suciedad)
+	m.set_shader_parameter("humedad", humedad)
 	m.set_shader_parameter("ruido", _ruido_textura)
 	return m
 
@@ -109,11 +113,13 @@ func _categoria(nombre: String) -> String:
 func _clasificar(raiz: Node) -> void:
 	var estacion := tema == "estacion"
 	var materiales := {
-		"suelo": _material(2, Color(0.5, 0.49, 0.46), 0.6, 0.1, 0.3) if estacion else _material(2, Color(0.42, 0.41, 0.39), 1.1, 0.7, 0.3),
-		"techo": _material(0, Color(0.3, 0.3, 0.31), 1.0, 0.0, 0.0) if estacion else _material(1, Color(0.2, 0.17, 0.17), 0.5, 0.25, 0.0),
-		"pared": _material(2, Color(0.62, 0.62, 0.58), 0.3, 0.2, 0.8) if estacion else _material(1, Color(0.47, 0.44, 0.41), 0.7, 0.55, 0.6),
-		"columna": _material(0, Color(0.5, 0.5, 0.49), 0.5, 0.35, 0.7) if estacion else _material(0, Color(0.48, 0.13, 0.1), 0.5, 0.25, 0.5),
+		"suelo": _material("baldosa_concreto", 2.4, Color(0.9, 0.9, 0.88), 0.05, 0.3, 0.6) if estacion else _material("suelo_bosque", 3.0, Color(0.85, 0.85, 0.85), 0.2, 0.2, 0.25),
+		"techo": _material("concreto_suelo", 4.0, Color(0.6, 0.6, 0.62), 0.0, 0.0) if estacion else _material("tejas", 2.0, Color(0.55, 0.45, 0.45), 0.25, 0.0),
+		"pared": _material("yeso_musgo", 3.5, Color(0.9, 0.9, 0.88), 0.2, 0.8) if estacion else _material("muro_piedra_musgo", 3.0, Color(0.85, 0.85, 0.85), 0.35, 0.6),
+		"columna": _material("concreto_picado", 2.0, Color(0.85, 0.85, 0.85), 0.25, 0.7) if estacion else _material("madera_lacada", 1.5, Color(0.9, 0.55, 0.5), 0.1, 0.5),
 	}
+	var objeto_estacion := _material("metal_oxidado", 1.6, Color(0.8, 0.85, 0.8), 0.1, 0.4)
+	var objeto_templo := _material("concreto_picado", 2.0, Color(0.75, 0.73, 0.7), 0.4, 0.4, 0.3)
 	var invisible := StandardMaterial3D.new()
 	invisible.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	invisible.albedo_color = Color(0, 0, 0, 0)
@@ -139,11 +145,7 @@ func _clasificar(raiz: Node) -> void:
 		if materiales.has(categoria):
 			_poner_material(forma, materiales[categoria])
 		elif categoria == "objeto":
-			var color := Color(0.45, 0.45, 0.44)
-			var actual := _material_de(forma) as StandardMaterial3D
-			if actual:
-				color = actual.albedo_color
-			_poner_material(forma, _material(0, color, 0.5, 0.15, 0.4))
+			_poner_material(forma, objeto_estacion if estacion else objeto_templo)
 		else:
 			_poner_material(forma, invisible)
 			if categoria == "arbol" and forma is CSGSphere3D:
@@ -242,7 +244,7 @@ func _pie_de_paredes(por_metro: float, alejamiento: Vector2) -> PackedVector3Arr
 
 
 func _escombros() -> void:
-	var piedra := Mallas.material(Color(0.42, 0.41, 0.4) if tema == "estacion" else Color(0.4, 0.39, 0.37))
+	var piedra := _material("concreto_picado", 0.8, Color(0.8, 0.8, 0.8), 0.15, 0.0)
 	var variantes: Array[Mesh] = []
 	for i in 4:
 		variantes.append(Mallas.cache("escombro_%d" % i, Mallas.roca.bind(1.0, 100 + i, 0.4, 0.6, piedra)))
@@ -267,7 +269,7 @@ func _escombros() -> void:
 func _losas_y_papeles() -> void:
 	var losa := Mallas.cache("losa", func() -> Mesh:
 		var m := Mallas.extruir(PackedVector2Array([Vector2(-0.5, -0.4), Vector2(0.3, -0.5), Vector2(0.55, 0.1),
-			Vector2(0.1, 0.5), Vector2(-0.45, 0.3)]), 0.12, Mallas.material(Color(0.45, 0.44, 0.42)))
+			Vector2(0.1, 0.5), Vector2(-0.45, 0.3)]), 0.12, _material("concreto_picado", 1.0, Color(0.8, 0.8, 0.8), 0.1, 0.0))
 		return Mallas.unir([[m, Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3.ZERO)]]))
 	var papel := Mallas.cache("papel", func() -> Mesh:
 		var caja := BoxMesh.new()
@@ -435,7 +437,7 @@ func _arbol(copa: CSGSphere3D, raiz: Node) -> void:
 	for hijo in raiz.get_children():
 		if hijo is CSGCylinder3D and Vector2(hijo.position.x - centro.x, hijo.position.z - centro.z).length() < 0.5:
 			tronco_radio = (hijo as CSGCylinder3D).radius
-	var corteza := Mallas.material(Color(0.24, 0.18, 0.14))
+	var corteza := _material("corteza", 1.2, Color(0.8, 0.75, 0.72), 0.3, 0.0)
 	var partes := []
 	var curva := Vector3(_azar.randf_range(-0.3, 0.3), 0, _azar.randf_range(-0.3, 0.3))
 	var cima := centro - Vector3(0, radio * 0.3, 0)
@@ -467,7 +469,7 @@ func _arbol(copa: CSGSphere3D, raiz: Node) -> void:
 
 
 func _roca(caja: AABB) -> void:
-	var piedra := Mallas.material(Color(0.4, 0.4, 0.38).lerp(Color(0.33, 0.36, 0.3), _azar.randf()))
+	var piedra := _material("roca_musgo", 1.5, Color(0.85, 0.85, 0.85), 0.4, 0.0)
 	var partes := []
 	var tamano := caja.size
 	var radio := maxf(tamano.x, tamano.z) * 0.5

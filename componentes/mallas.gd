@@ -17,20 +17,55 @@ static func cache(clave: String, crear: Callable) -> Mesh:
 	return _cache[clave]
 
 
-## Material con sombreado de cómic (luz en bandas y brillo duro).
-static func material(color: Color, brillo := 0.0, doble_cara := false) -> StandardMaterial3D:
-	var clave := "%s|%s|%s" % [color.to_html(), brillo, doble_cara]
+## Multiplica los segmentos de tornos y tubos: más alto, más redondo.
+const DETALLE := 1.8
+## Puntos intermedios que se añaden entre cada par de puntos de un perfil o
+## de la curva de un tubo (interpolación Catmull-Rom) para suavizarlos.
+const SUBDIVISION := 3
+
+static var _relieve_fino: NoiseTexture2D
+
+
+## Material realista (PBR). «brillo» va de 0 (mate, como la tela) a 1 (pulido);
+## «metalico» de 0 a 1. Lleva un relieve fino de ruido proyectado desde los
+## tres ejes, para que la superficie no se vea de plástico liso.
+static func material(color: Color, brillo := 0.0, doble_cara := false, metalico := 0.0) -> StandardMaterial3D:
+	var clave := "%s|%s|%s|%s" % [color.to_html(), brillo, doble_cara, metalico]
 	if not _materiales.has(clave):
 		var m := StandardMaterial3D.new()
 		m.albedo_color = color
-		m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-		m.specular_mode = BaseMaterial3D.SPECULAR_TOON
-		m.roughness = 1.0 - brillo
-		m.metallic_specular = 0.2 + brillo * 0.6
+		m.roughness = lerpf(0.92, 0.22, brillo)
+		m.metallic = metalico
+		m.metallic_specular = 0.5
+		m.normal_enabled = true
+		m.normal_texture = _relieve()
+		m.normal_scale = lerpf(0.6, 0.25, brillo)
+		m.uv1_triplanar = true
+		m.uv1_scale = Vector3.ONE * 3.0
+		m.rim_enabled = brillo < 0.3
+		m.rim = 0.15
+		m.rim_tint = 0.6
 		if doble_cara:
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_materiales[clave] = m
 	return _materiales[clave]
+
+
+static func _relieve() -> NoiseTexture2D:
+	if _relieve_fino == null:
+		var ruido := FastNoiseLite.new()
+		ruido.seed = 7
+		ruido.frequency = 0.06
+		ruido.fractal_octaves = 4
+		_relieve_fino = NoiseTexture2D.new()
+		_relieve_fino.width = 256
+		_relieve_fino.height = 256
+		_relieve_fino.seamless = true
+		_relieve_fino.as_normal_map = true
+		_relieve_fino.bump_strength = 6.0
+		_relieve_fino.generate_mipmaps = true
+		_relieve_fino.noise = ruido
+	return _relieve_fino
 
 
 ## Material que brilla con luz propia (ojos, venas, núcleos).
@@ -53,6 +88,9 @@ static func material_brillante(color: Color, energia := 2.0) -> StandardMaterial
 ## «desde»/«hasta»: fracción de la vuelta (0 a 1) para formas abiertas, como capuchas.
 static func torno(perfil: PackedVector2Array, segmentos := 16, escala := Vector2.ONE,
 		mat: Material = null, plano := false, desde := 0.0, hasta := 1.0) -> ArrayMesh:
+	if not plano:
+		perfil = _suavizar_2d(perfil)
+		segmentos = int(segmentos * DETALLE)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if plano:
@@ -77,6 +115,12 @@ static func _en_torno(p: Vector2, angulo: float, escala: Vector2) -> Vector3:
 ## cierran. Sirve para brazos, piernas, cuernos, colas y púas (radio final 0).
 static func tubo(puntos: PackedVector3Array, radios: PackedFloat32Array, segmentos := 10,
 		mat: Material = null, plano := false) -> ArrayMesh:
+	if not plano and puntos.size() > 2:
+		var suave := _suavizar_3d(puntos, radios)
+		puntos = suave[0]
+		radios = suave[1]
+	if not plano:
+		segmentos = int(segmentos * DETALLE)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if plano:
@@ -107,6 +151,41 @@ static func tubo(puntos: PackedVector3Array, radios: PackedFloat32Array, segment
 		var u := anillos.size() - 1
 		_triangulo(st, puntos[u], anillos[u][s], anillos[u][t])
 	return _terminar(st, mat, plano)
+
+
+static func _catmull(p0: Variant, p1: Variant, p2: Variant, p3: Variant, t: float) -> Variant:
+	var t2 := t * t
+	var t3 := t2 * t
+	return 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3)
+
+
+static func _suavizar_2d(perfil: PackedVector2Array) -> PackedVector2Array:
+	var salida := PackedVector2Array()
+	var n := perfil.size()
+	for i in n - 1:
+		var p0 := perfil[maxi(i - 1, 0)]
+		var p3 := perfil[mini(i + 2, n - 1)]
+		for k in SUBDIVISION:
+			var punto: Vector2 = _catmull(p0, perfil[i], perfil[i + 1], p3, float(k) / SUBDIVISION)
+			salida.append(Vector2(maxf(punto.x, 0.0), punto.y))
+	salida.append(perfil[n - 1])
+	return salida
+
+
+static func _suavizar_3d(puntos: PackedVector3Array, radios: PackedFloat32Array) -> Array:
+	var p_salida := PackedVector3Array()
+	var r_salida := PackedFloat32Array()
+	var n := puntos.size()
+	for i in n - 1:
+		var p0 := puntos[maxi(i - 1, 0)]
+		var p3 := puntos[mini(i + 2, n - 1)]
+		for k in SUBDIVISION:
+			var t := float(k) / SUBDIVISION
+			p_salida.append(_catmull(p0, puntos[i], puntos[i + 1], p3, t))
+			r_salida.append(lerpf(radios[i], radios[i + 1], t))
+	p_salida.append(puntos[n - 1])
+	r_salida.append(radios[n - 1])
+	return [p_salida, r_salida]
 
 
 static func _tangente(puntos: PackedVector3Array, i: int) -> Vector3:
