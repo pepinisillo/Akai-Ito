@@ -8,9 +8,10 @@ extends RefCounted
 
 const CARPETA_LOCAL := "res://modelos/locales/"
 ## Formas provisionales que se ocultan al cargar un modelo. Los nodos con otro
-## nombre (arma, núcleo, marcas, zonas de golpe) se conservan.
+## nombre (núcleo, marcas, zonas de golpe) se conservan. El arma del vampiro
+## tirador se oculta, pero su marcador «Boca» sigue marcando de dónde sale el disparo.
 const FORMAS_PROVISIONALES: Array[String] = [
-	"Cuerpo", "Cabeza", "Ojos", "Capa",
+	"Cuerpo", "Cabeza", "Ojos", "Capa", "Arma",
 	"PataDelanteraI", "PataDelanteraD", "PataTraseraI", "PataTraseraD",
 ]
 

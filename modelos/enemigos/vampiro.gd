@@ -1,0 +1,375 @@
+extends Node3D
+## Modelo de los vampiros, generado por código con Mallas.
+##
+## Diseño propio del juego: guardias de abrigo largo oscuro con ribetes
+## carmesí, piel pálida, orejas puntiagudas y ojos rojos que brillan.
+## Tres variantes: soldado (sable al cinto), tirador (capucha, bufanda y rifle)
+## y noble (abrigo hasta los tobillos, capa, adornos dorados y espada larga).
+##
+## Esqueleto simple de nodos (Torso, Cabeza, brazos y piernas) que anima el
+## AnimationPlayer con «reposo» y «caminar». Mira hacia −Z y mide 1,8 m antes
+## de la escala de la variante.
+
+enum Variante { SOLDADO, TIRADOR, NOBLE }
+
+const ALTURA_CADERA := 0.92
+const ALTURA_HOMBRO := 1.42
+const ALTURA_CUELLO := 1.52
+
+@export var variante := Variante.SOLDADO
+
+var _abrigo: Color
+var _ribete: Color
+var _pelo: Color
+var _piel := Color(0.8, 0.76, 0.77)
+var _pantalon := Color(0.11, 0.11, 0.13)
+var _bota := Color(0.06, 0.06, 0.07)
+var _metal := Color(0.36, 0.37, 0.41)
+var _oro := Color(0.8, 0.63, 0.26)
+
+
+func _ready() -> void:
+	match variante:
+		Variante.SOLDADO:
+			_abrigo = Color(0.17, 0.18, 0.22)
+			_ribete = Color(0.58, 0.07, 0.1)
+			_pelo = Color(0.33, 0.31, 0.36)
+		Variante.TIRADOR:
+			_abrigo = Color(0.2, 0.21, 0.19)
+			_ribete = Color(0.5, 0.06, 0.09)
+			_pelo = Color(0.25, 0.23, 0.26)
+		Variante.NOBLE:
+			_abrigo = Color(0.08, 0.07, 0.09)
+			_ribete = Color(0.36, 0.04, 0.08)
+			_pelo = Color(0.16, 0.1, 0.13)
+			scale = Vector3.ONE * 1.27
+	_construir()
+	_crear_animaciones()
+
+
+func _clave(nombre: String) -> String:
+	return "vampiro_%d_%s" % [variante, nombre]
+
+
+func _pieza(padre: Node3D, malla: Mesh, posicion := Vector3.ZERO, giro := Vector3.ZERO) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = malla
+	m.position = posicion
+	m.rotation = giro
+	padre.add_child(m)
+	return m
+
+
+func _pivote(padre: Node3D, nombre: String, posicion: Vector3) -> Node3D:
+	var n := Node3D.new()
+	n.name = nombre
+	n.position = posicion
+	padre.add_child(n)
+	return n
+
+
+func _construir() -> void:
+	var noble := variante == Variante.NOBLE
+	var tirador := variante == Variante.TIRADOR
+	for lado in [-1.0, 1.0]:
+		_pierna(_pivote(self, "PiernaI" if lado < 0 else "PiernaD", Vector3(0.11 * lado, ALTURA_CADERA, 0)))
+	var torso := _pivote(self, "Torso", Vector3.ZERO)
+	_pieza(torso, Mallas.cache(_clave("torso"), _malla_torso), Vector3(0, ALTURA_CADERA, 0))
+	_pieza(torso, Mallas.cache(_clave("faldon"), _malla_faldon), Vector3(0, ALTURA_CADERA, 0))
+	if tirador:
+		_pieza(torso, Mallas.cache(_clave("esclavina"), _malla_esclavina), Vector3(0, ALTURA_CADERA, 0))
+	for lado in [-1.0, 1.0]:
+		var brazo := _pivote(torso, "BrazoI" if lado < 0 else "BrazoD", Vector3(0.25 * lado, ALTURA_HOMBRO, 0))
+		_brazo(brazo, lado)
+	var cabeza := _pivote(torso, "Cabeza", Vector3(0, ALTURA_CUELLO, 0))
+	_pieza(cabeza, Mallas.cache(_clave("cabeza"), _malla_cabeza))
+	if tirador:
+		_pieza(cabeza, Mallas.cache(_clave("capucha"), _malla_capucha))
+	else:
+		_pieza(cabeza, Mallas.cache(_clave("pelo"), _malla_pelo))
+	if noble:
+		_pieza(cabeza, Mallas.cache(_clave("diadema"), _malla_diadema))
+		_pieza(torso, Mallas.cache(_clave("capa"), _malla_capa), Vector3(0, ALTURA_HOMBRO + 0.04, 0.14))
+	match variante:
+		Variante.SOLDADO:
+			_pieza(torso, Mallas.cache(_clave("sable"), _malla_sable), Vector3(-0.22, ALTURA_CADERA, -0.02), Vector3(0.35, 0, 0.08))
+		Variante.TIRADOR:
+			# El rifle coincide con el nodo Arma de la escena, de donde salen los disparos.
+			_pieza(torso, Mallas.cache(_clave("rifle"), _malla_rifle), Vector3(0.28, 1.25, -0.35)).scale = Vector3.ONE * 1.4
+		Variante.NOBLE:
+			var mano := get_node("Torso/BrazoD") as Node3D
+			_pieza(mano, Mallas.cache(_clave("espada"), _malla_espada), Vector3(0.02, -0.6, -0.05), Vector3(-0.5, 0, 0))
+
+
+func _pierna(pivote: Node3D) -> void:
+	_pieza(pivote, Mallas.cache(_clave("pierna"), func() -> Mesh: return Mallas.tubo(
+		PackedVector3Array([Vector3(0, 0.02, 0), Vector3(0, -0.44, -0.02), Vector3(0, -0.66, 0.0)]),
+		PackedFloat32Array([0.09, 0.07, 0.064]), 10, Mallas.material(_pantalon))))
+	_pieza(pivote, Mallas.cache(_clave("bota"), func() -> Mesh: return Mallas.unir([
+		[Mallas.tubo(PackedVector3Array([Vector3(0, -0.5, 0.0), Vector3(0, -0.66, 0.005), Vector3(0, -0.86, 0.0)]),
+			PackedFloat32Array([0.078, 0.074, 0.07]), 10, Mallas.material(_bota, 0.3)), Transform3D()],
+		[Mallas.tubo(PackedVector3Array([Vector3(0, -0.86, 0.03), Vector3(0, -0.885, -0.06), Vector3(0, -0.89, -0.15)]),
+			PackedFloat32Array([0.068, 0.06, 0.04]), 8, Mallas.material(_bota, 0.3)), Transform3D()],
+		[Mallas.torno(PackedVector2Array([Vector2(0.081, -0.53), Vector2(0.081, -0.5)]), 12, Vector2.ONE,
+			Mallas.material(_ribete)), Transform3D()],
+	])))
+
+
+func _brazo(pivote: Node3D, lado: float) -> void:
+	_pieza(pivote, Mallas.cache(_clave("brazo%d" % lado), _malla_brazo.bind(lado)))
+	if variante == Variante.NOBLE:
+		_pieza(pivote, Mallas.cache(_clave("flecos%d" % lado), _malla_flecos.bind(lado)))
+	if variante == Variante.TIRADOR:
+		# Postura de apuntar: los dos brazos al frente, sosteniendo el rifle.
+		pivote.rotation = Vector3(1.3, 0.0, 0.2 if lado > 0 else -0.45)
+
+
+func _malla_brazo(lado: float) -> Mesh:
+	var codo := Vector3(0.02 * lado, -0.28, 0.02)
+	var muneca := Vector3(0.02 * lado, -0.52, -0.03)
+	return Mallas.unir([
+		[Mallas.tubo(PackedVector3Array([Vector3.ZERO, codo, muneca]),
+		PackedFloat32Array([0.062, 0.052, 0.044]), 10, Mallas.material(_abrigo)), Transform3D()],
+		[Mallas.torno(PackedVector2Array([Vector2(0.05, -0.04), Vector2(0.056, 0.0), Vector2(0.056, 0.05), Vector2(0.048, 0.06)]),
+		12, Vector2.ONE, Mallas.material(_ribete)), Transform3D(Basis(), muneca + Vector3(0, 0.03, 0))],
+		[Mallas.tubo(PackedVector3Array([muneca, muneca + Vector3(0, -0.06, -0.01), muneca + Vector3(0, -0.11, -0.025)]),
+		PackedFloat32Array([0.042, 0.04, 0.026]), 8, Mallas.material(Color(0.05, 0.05, 0.06), 0.2)), Transform3D()],
+		# Hombrera
+		[Mallas.torno(PackedVector2Array([Vector2(0.115, -0.02), Vector2(0.11, 0.03), Vector2(0.075, 0.075), Vector2(0.0, 0.09)]),
+		8, Vector2(1.0, 0.9), Mallas.material(_oro if variante == Variante.NOBLE else _metal, 0.6), true),
+		Transform3D(Basis(Vector3.BACK, -0.45 * lado), Vector3(0.02 * lado, 0.0, 0))],
+	])
+
+
+## Flecos dorados bajo la hombrera del noble.
+func _malla_flecos(lado: float) -> Mesh:
+	var partes := []
+	for i in 6:
+		var a := lerpf(-0.9, 0.9, i / 5.0)
+		var base := Vector3(0.1 * lado * cos(a * 0.4) + 0.02 * lado, -0.03, sin(a) * 0.09)
+		partes.append([Mallas.tubo(PackedVector3Array([base, base + Vector3(0.01 * lado, -0.12, 0)]),
+			PackedFloat32Array([0.012, 0.008]), 5, Mallas.material(_oro, 0.6)), Transform3D()])
+	return Mallas.unir(partes)
+
+
+func _malla_torso() -> Mesh:
+	var tela := Mallas.material(_abrigo)
+	var partes := [
+		[Mallas.torno(PackedVector2Array([Vector2(0.0, -0.02), Vector2(0.17, -0.02), Vector2(0.18, 0.1),
+			Vector2(0.2, 0.28), Vector2(0.235, 0.45), Vector2(0.22, 0.54), Vector2(0.12, 0.6), Vector2(0.0, 0.61)]),
+			16, Vector2(1.0, 0.62), tela), Transform3D()],
+		# Cinturón con hebilla
+		[Mallas.torno(PackedVector2Array([Vector2(0.176, -0.01), Vector2(0.186, 0.0), Vector2(0.188, 0.05), Vector2(0.178, 0.06)]),
+			16, Vector2(1.0, 0.64), Mallas.material(_oro if variante == Variante.NOBLE else Color(0.07, 0.06, 0.06), 0.4)), Transform3D()],
+		[Mallas.extruir(PackedVector2Array([Vector2(-0.035, 0.0), Vector2(0.035, 0.0), Vector2(0.035, 0.05), Vector2(-0.035, 0.05)]),
+			0.015, Mallas.material(_oro if variante != Variante.TIRADOR else _metal, 0.7)), Transform3D(Basis(), Vector3(0, 0.005, -0.12))],
+		# Cuello alto del abrigo
+		[Mallas.torno(PackedVector2Array([Vector2(0.095, 0.5), Vector2(0.1, 0.6),
+			Vector2(0.125 if variante != Variante.NOBLE else 0.18, 0.645 if variante != Variante.NOBLE else 0.66)]),
+			14, Vector2(1.0, 0.9), Mallas.material(_abrigo, 0.0, true)), Transform3D()],
+		[Mallas.tubo(PackedVector3Array([Vector3(0, 0.55, 0), Vector3(0, 0.66, 0)]), PackedFloat32Array([0.055, 0.05]), 8,
+			Mallas.material(_piel)), Transform3D()],
+	]
+	# Ribetes carmesí en el cierre cruzado del pecho
+	for lado in [-1.0, 1.0]:
+		partes.append([Mallas.tubo(PackedVector3Array([Vector3(0.1 * lado, 0.53, -0.11), Vector3(0.0, 0.33, -0.132),
+			Vector3(-0.03 * lado, 0.1, -0.12), Vector3(-0.03 * lado, 0.0, -0.115)]),
+			PackedFloat32Array([0.012, 0.012, 0.012, 0.012]), 5, Mallas.material(_ribete)), Transform3D()])
+		# Botones
+		for i in 3:
+			partes.append([Mallas.torno(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.014, 0.004), Vector2(0.0, 0.01)]), 8,
+				Vector2.ONE, Mallas.material(_oro, 0.7)),
+				Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0.07 * lado, 0.38 - i * 0.12, -0.135))])
+	return Mallas.unir(partes)
+
+
+func _malla_faldon() -> Mesh:
+	var largo := 0.85 if variante == Variante.NOBLE else 0.48
+	var vuelo := 0.42 if variante == Variante.NOBLE else 0.31
+	var perfil := PackedVector2Array([Vector2(0.2, 0.02), Vector2(0.24, -0.15), Vector2(vuelo, -largo + 0.06), Vector2(vuelo + 0.02, -largo)])
+	var partes := [
+		# Abierto por delante (−Z, a 3/4 de vuelta) para que se vean las piernas.
+		[Mallas.torno(perfil, 18, Vector2(1.0, 0.8), Mallas.material(_abrigo, 0.0, true), false, 0.8, 1.7), Transform3D()],
+		[Mallas.torno(PackedVector2Array([Vector2(vuelo + 0.005, -largo + 0.05), Vector2(vuelo + 0.025, -largo)]), 18,
+			Vector2(1.0, 0.8), Mallas.material(_oro if variante == Variante.NOBLE else _ribete, 0.3, true), false, 0.8, 1.7), Transform3D()],
+	]
+	return Mallas.unir(partes)
+
+
+func _malla_esclavina() -> Mesh:
+	return Mallas.torno(PackedVector2Array([Vector2(0.11, 0.62), Vector2(0.24, 0.55), Vector2(0.31, 0.4), Vector2(0.33, 0.28)]),
+		18, Vector2(1.0, 0.75), Mallas.material(Color(0.24, 0.24, 0.21), 0.0, true), false, 0.78, 1.72)
+
+
+func _malla_cabeza() -> Mesh:
+	var piel := Mallas.material(_piel)
+	var ojo := Mallas.material_brillante(Color(1.0, 0.08, 0.1), 3.0)
+	var partes := [
+		[Mallas.torno(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.07, 0.01), Vector2(0.102, 0.06), Vector2(0.112, 0.12),
+			Vector2(0.108, 0.18), Vector2(0.085, 0.23), Vector2(0.04, 0.255), Vector2(0.0, 0.262)]),
+			14, Vector2(0.9, 1.0), piel), Transform3D()],
+		# Nariz
+		[Mallas.extruir(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.012, -0.035), Vector2(-0.012, -0.035)]), 0.03, piel),
+			Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, 0.13, -0.098))],
+	]
+	for lado in [-1.0, 1.0]:
+		partes.append([Mallas.torno(PackedVector2Array([Vector2(0.0, -0.008), Vector2(0.02, 0.0), Vector2(0.0, 0.008)]), 8,
+			Vector2(1.0, 0.5), ojo), Transform3D(Basis(Vector3.FORWARD, 0.18 * lado), Vector3(0.042 * lado, 0.145, -0.092))])
+		# Orejas puntiagudas
+		partes.append([Mallas.extruir(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.075, 0.05), Vector2(0.0, 0.045)]), 0.012, piel),
+			Transform3D(Basis(Vector3.UP, -PI / 2 + 0.35 * lado) * Basis.from_scale(Vector3(lado, 1, 1)), Vector3(0.095 * lado, 0.12, 0.01))])
+	return Mallas.unir(partes)
+
+
+func _malla_pelo() -> Mesh:
+	var mat := Mallas.material(_pelo, 0.2)
+	var partes := [
+		[Mallas.torno(PackedVector2Array([Vector2(0.122, 0.17), Vector2(0.118, 0.2), Vector2(0.1, 0.24),
+			Vector2(0.06, 0.272), Vector2(0.0, 0.282)]), 14, Vector2(0.92, 1.05), mat), Transform3D()],
+		# Nuca y laterales (media vuelta trasera, +Z)
+		[Mallas.torno(PackedVector2Array([Vector2(0.104, 0.04), Vector2(0.12, 0.1), Vector2(0.124, 0.17), Vector2(0.122, 0.19)]),
+			12, Vector2(0.92, 1.05), mat, false, -0.02, 0.52), Transform3D()],
+	]
+	# Mechones peinados hacia atrás
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 17 + variante
+	var largo := 0.2 if variante == Variante.NOBLE else 0.14
+	for i in 11:
+		var a := lerpf(-PI * 0.95, -PI * 0.05, i / 10.0) + azar.randf_range(-0.1, 0.1)
+		var base := Vector3(cos(a) * 0.1, 0.24, sin(a) * 0.1)
+		var punta := base + Vector3(cos(a) * 0.04, -0.02, 0.0) + Vector3(0, azar.randf_range(-0.06, 0.0), largo)
+		partes.append([Mallas.tubo(PackedVector3Array([base, (base + punta) * 0.5 + Vector3(0, 0.03, 0), punta]),
+			PackedFloat32Array([0.04, 0.028, 0.0]), 6, mat), Transform3D()])
+	# Flequillo
+	for i in 4:
+		var x := lerpf(-0.07, 0.07, i / 3.0)
+		partes.append([Mallas.tubo(PackedVector3Array([Vector3(x, 0.25, -0.07), Vector3(x * 1.2, 0.22, -0.11), Vector3(x * 1.4 + 0.02, 0.17, -0.112)]),
+			PackedFloat32Array([0.026, 0.018, 0.0]), 6, mat), Transform3D()])
+	return Mallas.unir(partes)
+
+
+func _malla_capucha() -> Mesh:
+	var tela := Mallas.material(Color(0.24, 0.24, 0.21), 0.0, true)
+	return Mallas.unir([
+		[Mallas.torno(PackedVector2Array([Vector2(0.17, -0.06), Vector2(0.15, 0.02), Vector2(0.155, 0.12),
+			Vector2(0.14, 0.22), Vector2(0.09, 0.3), Vector2(0.02, 0.325)]), 16, Vector2(0.95, 1.1), tela, false, 0.83, 1.67), Transform3D()],
+		# Bufanda
+		[Mallas.torno(PackedVector2Array([Vector2(0.075, -0.07), Vector2(0.095, -0.03), Vector2(0.09, 0.03)]), 14,
+			Vector2(1.0, 0.9), Mallas.material(_ribete)), Transform3D()],
+		[Mallas.tubo(PackedVector3Array([Vector3(0.03, -0.04, 0.08), Vector3(0.06, -0.14, 0.13), Vector3(0.05, -0.32, 0.17)]),
+			PackedFloat32Array([0.035, 0.03, 0.02]), 6, Mallas.material(_ribete), true), Transform3D()],
+	])
+
+
+func _malla_diadema() -> Mesh:
+	var oro := Mallas.material(_oro, 0.7)
+	return Mallas.unir([
+		[Mallas.torno(PackedVector2Array([Vector2(0.124, 0.19), Vector2(0.13, 0.2), Vector2(0.13, 0.215), Vector2(0.124, 0.225)]),
+			16, Vector2(0.92, 1.05), oro), Transform3D()],
+		[Mallas.extruir(PackedVector2Array([Vector2(-0.025, 0.0), Vector2(0.025, 0.0), Vector2(0.0, 0.07)]), 0.01, oro),
+			Transform3D(Basis(Vector3.RIGHT, -0.2), Vector3(0, 0.215, -0.118))],
+	])
+
+
+func _malla_capa() -> Mesh:
+	return Mallas.lamina(0.62, 1.62, 8, 10, func(u: float, v: float) -> Vector3:
+		var centrado := u - 0.5
+		# Envuelve la espalda arriba y se abre y ondula hacia abajo.
+		var envolver := (1.0 - v) * 0.5 + 0.2
+		var ancho := 1.0 + v * 0.5
+		return Vector3(centrado * 0.62 * (ancho - 1.0), 0.0,
+			-centrado * centrado * envolver * 1.6 + v * 0.22 + sin(u * TAU * 2.0) * 0.025 * v),
+		Mallas.material(_ribete, 0.1, true))
+
+
+func _malla_sable() -> Mesh:
+	var negro := Mallas.material(Color(0.07, 0.06, 0.07), 0.4)
+	return Mallas.unir([
+		# Vaina
+		[Mallas.tubo(PackedVector3Array([Vector3(0, -0.05, 0), Vector3(0, -0.45, 0.02), Vector3(0, -0.78, 0.07)]),
+			PackedFloat32Array([0.025, 0.023, 0.016]), 6, negro), Transform3D()],
+		[Mallas.torno(PackedVector2Array([Vector2(0.0, -0.84), Vector2(0.02, -0.78), Vector2(0.027, -0.74)]), 6, Vector2.ONE,
+			Mallas.material(_metal, 0.7)), Transform3D()],
+		# Guarda y empuñadura
+		[Mallas.torno(PackedVector2Array([Vector2(0.0, -0.06), Vector2(0.05, -0.05), Vector2(0.05, -0.03), Vector2(0.0, -0.02)]), 10,
+			Vector2(1.0, 0.6), Mallas.material(_metal, 0.7)), Transform3D()],
+		[Mallas.tubo(PackedVector3Array([Vector3(0, -0.02, 0), Vector3(0, 0.12, -0.02), Vector3(0, 0.17, -0.03)]),
+			PackedFloat32Array([0.018, 0.018, 0.022]), 6, Mallas.material(_ribete)), Transform3D()],
+	])
+
+
+func _malla_rifle() -> Mesh:
+	var metal := Mallas.material(Color(0.16, 0.16, 0.18), 0.6)
+	var madera := Mallas.material(Color(0.24, 0.12, 0.09), 0.2)
+	return Mallas.unir([
+		[Mallas.tubo(PackedVector3Array([Vector3(0, 0.0, 0.05), Vector3(0, 0.0, -0.3)]), PackedFloat32Array([0.016, 0.014]), 8, metal), Transform3D()],
+		[Mallas.extruir(PackedVector2Array([Vector2(0.12, 0.02), Vector2(-0.05, 0.03), Vector2(-0.12, 0.0), Vector2(-0.2, -0.02),
+			Vector2(-0.34, -0.09), Vector2(-0.36, -0.03), Vector2(-0.12, -0.04), Vector2(0.0, -0.04), Vector2(0.04, -0.09),
+			Vector2(0.08, -0.09), Vector2(0.1, -0.03), Vector2(0.12, -0.02)]), 0.045, madera),
+			Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, -0.005, 0.1))],
+		[Mallas.tubo(PackedVector3Array([Vector3(0, 0.045, 0.08), Vector3(0, 0.045, -0.06)]), PackedFloat32Array([0.017, 0.02]), 8, metal), Transform3D()],
+		[Mallas.extruir(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.045, 0.0), Vector2(0.03, -0.09), Vector2(0.005, -0.09)]), 0.03, metal),
+			Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, -0.03, 0.02))],
+	])
+
+
+func _malla_espada() -> Mesh:
+	var hoja := Mallas.material(Color(0.78, 0.78, 0.84), 0.9)
+	return Mallas.unir([
+		[Mallas.extruir(PackedVector2Array([Vector2(-0.025, 0.0), Vector2(0.025, 0.0), Vector2(0.022, -0.9),
+			Vector2(0.0, -1.0), Vector2(-0.022, -0.9)]), 0.012, hoja), Transform3D(Basis(), Vector3(0, -0.04, 0))],
+		[Mallas.tubo(PackedVector3Array([Vector3(-0.1, -0.03, 0), Vector3(0, -0.045, 0), Vector3(0.1, -0.03, 0)]),
+			PackedFloat32Array([0.012, 0.02, 0.012]), 6, Mallas.material(_oro, 0.7)), Transform3D()],
+		[Mallas.tubo(PackedVector3Array([Vector3(0, -0.03, 0), Vector3(0, 0.13, 0)]), PackedFloat32Array([0.018, 0.018]), 6,
+			Mallas.material(Color(0.06, 0.05, 0.06))), Transform3D()],
+		[Mallas.torno(PackedVector2Array([Vector2(0.0, 0.12), Vector2(0.026, 0.14), Vector2(0.0, 0.17)]), 8, Vector2.ONE,
+			Mallas.material_brillante(Color(0.9, 0.1, 0.15), 1.5)), Transform3D()],
+	])
+
+
+func _crear_animaciones() -> void:
+	var animador := AnimationPlayer.new()
+	animador.name = "Animador"
+	add_child(animador)
+	var libreria := AnimationLibrary.new()
+	var tirador := variante == Variante.TIRADOR
+	var brazo_i: Vector3 = ($Torso/BrazoI as Node3D).rotation
+	var brazo_d: Vector3 = ($Torso/BrazoD as Node3D).rotation
+	var paso := 0.48 if variante != Variante.NOBLE else 0.36
+
+	var caminar := _animacion(0.8)
+	_pista(caminar, "PiernaI:rotation", [0.0, Vector3(paso, 0, 0), 0.4, Vector3(-paso, 0, 0), 0.8, Vector3(paso, 0, 0)])
+	_pista(caminar, "PiernaD:rotation", [0.0, Vector3(-paso, 0, 0), 0.4, Vector3(paso, 0, 0), 0.8, Vector3(-paso, 0, 0)])
+	_pista(caminar, "Torso:position", [0.0, Vector3.ZERO, 0.2, Vector3(0, 0.03, 0), 0.4, Vector3.ZERO, 0.6, Vector3(0, 0.03, 0), 0.8, Vector3.ZERO])
+	if not tirador:
+		_pista(caminar, "Torso/BrazoI:rotation", [0.0, brazo_i + Vector3(-0.35, 0, 0), 0.4, brazo_i + Vector3(0.35, 0, 0), 0.8, brazo_i + Vector3(-0.35, 0, 0)])
+		_pista(caminar, "Torso/BrazoD:rotation", [0.0, brazo_d + Vector3(0.35, 0, 0), 0.4, brazo_d + Vector3(-0.35, 0, 0), 0.8, brazo_d + Vector3(0.35, 0, 0)])
+	libreria.add_animation("caminar", caminar)
+
+	var reposo := _animacion(2.4)
+	_pista(reposo, "Torso:rotation", [0.0, Vector3.ZERO, 1.2, Vector3(0.03, 0, 0), 2.4, Vector3.ZERO])
+	_pista(reposo, "Torso/Cabeza:rotation", [0.0, Vector3.ZERO, 0.8, Vector3(0, 0.18, 0), 1.6, Vector3(0.05, -0.12, 0), 2.4, Vector3.ZERO])
+	_pista(reposo, "PiernaI:rotation", [0.0, Vector3.ZERO, 2.4, Vector3.ZERO])
+	_pista(reposo, "PiernaD:rotation", [0.0, Vector3.ZERO, 2.4, Vector3.ZERO])
+	_pista(reposo, "Torso:position", [0.0, Vector3.ZERO, 2.4, Vector3.ZERO])
+	_pista(reposo, "Torso/BrazoI:rotation", [0.0, brazo_i, 1.2, brazo_i + Vector3(0, 0, -0.04), 2.4, brazo_i])
+	_pista(reposo, "Torso/BrazoD:rotation", [0.0, brazo_d, 1.2, brazo_d + Vector3(0, 0, 0.04), 2.4, brazo_d])
+	libreria.add_animation("reposo", reposo)
+	animador.add_animation_library("", libreria)
+	animador.play("reposo")
+
+
+static func _animacion(duracion: float) -> Animation:
+	var a := Animation.new()
+	a.length = duracion
+	a.loop_mode = Animation.LOOP_LINEAR
+	return a
+
+
+## «claves»: tiempo, valor, tiempo, valor...
+static func _pista(animacion: Animation, ruta: String, claves: Array) -> void:
+	var pista := animacion.add_track(Animation.TYPE_VALUE)
+	animacion.track_set_path(pista, NodePath(ruta))
+	animacion.track_set_interpolation_type(pista, Animation.INTERPOLATION_CUBIC)
+	for i in range(0, claves.size(), 2):
+		animacion.track_insert_key(pista, claves[i], claves[i + 1])

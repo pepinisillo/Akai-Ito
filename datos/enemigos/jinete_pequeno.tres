@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" path="res://datos/clases/datos_enemigo.gd" id="1_61e6j"]
 
+[ext_resource type="PackedScene" path="res://modelos/enemigos/jinete_pequeno.tscn" id="modelo"]
+
 [resource]
 script = ExtResource("1_61e6j")
+modelo = ExtResource("modelo")
 nombre = "Jinete pequeño"
 vida = 30.0
 dano = 6.0

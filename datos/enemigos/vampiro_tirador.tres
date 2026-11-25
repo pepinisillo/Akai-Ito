@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" path="res://datos/clases/datos_enemigo_tirador.gd" id="1_pq7ht"]
 
+[ext_resource type="PackedScene" path="res://modelos/enemigos/vampiro_tirador.tscn" id="modelo"]
+
 [resource]
 script = ExtResource("1_pq7ht")
+modelo = ExtResource("modelo")
 nombre = "Vampiro tirador"
 vida = 50.0
 dano = 8.0

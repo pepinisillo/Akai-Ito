@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modelos/enemigos/jinete.gd" id="1"]
+
+[node name="JineteColosal" type="Node3D"]
+script = ExtResource("1")
+escala = 2.65
+adornado = true
+nucleo = Vector3(0, 1.92, 0.3)

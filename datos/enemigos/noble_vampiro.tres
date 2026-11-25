@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" path="res://datos/clases/datos_jefe.gd" id="1_adts7"]
 
+[ext_resource type="PackedScene" path="res://modelos/enemigos/noble_vampiro.tscn" id="modelo"]
+
 [resource]
 script = ExtResource("1_adts7")
+modelo = ExtResource("modelo")
 nombre = "Noble vampiro"
 vida = 3000.0
 dano = 20.0

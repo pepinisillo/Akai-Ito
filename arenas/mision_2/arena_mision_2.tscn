@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="PackedScene" path="res://entidades/jugador/jugador.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://entidades/companero/companero.tscn" id="2"]
@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://entidades/maquina_expendedora/maquina_expendedora.tscn" id="tienda_maquina"]
 [ext_resource type="Resource" path="res://datos/tiendas/tienda_mision_2.tres" id="tienda_datos"]
 
+[ext_resource type="Script" path="res://arenas/decorado.gd" id="decorado"]
+
 [sub_resource type="ProceduralSkyMaterial" id="cielo_noche"]
 sky_top_color = Color(0.02, 0.03, 0.08, 1)
 sky_horizon_color = Color(0.1, 0.07, 0.14, 1)
@@ -39,6 +41,9 @@ tonemap_mode = 2
 fog_enabled = true
 fog_light_color = Color(0.12, 0.06, 0.1, 1)
 fog_density = 0.012
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.05
 
 [sub_resource type="StandardMaterial3D" id="grava"]
 albedo_color = Color(0.36, 0.36, 0.38, 1)
@@ -388,6 +393,12 @@ material = SubResource("roca")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.55, 16)
 size = Vector3(2, 1.1, 1.6)
 material = SubResource("roca")
+
+
+[node name="Decorado" type="Node3D" parent="."]
+script = ExtResource("decorado")
+semilla = 22
+tema = "templo"
 
 [node name="Linternas" type="Node3D" parent="."]
 

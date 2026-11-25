@@ -11,6 +11,8 @@ Hay dos formas; la primera tiene prioridad:
 
 Si no hay ninguno, se ven las formas provisionales.
 
+Los enemigos ya tienen modelos propios en `modelos/enemigos/`, generados por código con `componentes/mallas.gd` (superficies de revolución, tubos, láminas, extrusiones y rocas) y con sus animaciones `reposo` y `caminar`. Un `.glb` en la carpeta local los reemplaza.
+
 | Entidad | `<id>` | Recurso de datos |
 | --- | --- | --- |
 | Compañero | `mika`, `yuu` (campo `id`) | `datos/companero/*.tres` |
@@ -51,3 +53,7 @@ Los nombres de las acciones en Blender se copian tal cual. Si falta una, se usa 
 Los avisos de ataque (destello, temblor, inclinación) se aplican al nodo `Modelo` y funcionan con cualquier modelo.
 
 El arma del compañero sigue saliendo del nodo `Mira`, a la altura del pecho, aunque el modelo tenga su propia arma.
+
+## Decorado de las arenas
+
+`arenas/decorado.gd` viste las arenas sin tocar su colisión ni su navegación: material procedural de ruinas (`shaders/ruina.gdshader`) según el nombre de cada pieza CSG, escombros, losas, papeles, hierba, charcos, enredaderas, cables, polvo en el aire y luces que parpadean. Los árboles y rocas de CSG se vuelven invisibles (siguen chocando) y se dibujan con modelos generados. La misma `semilla` da siempre el mismo decorado.

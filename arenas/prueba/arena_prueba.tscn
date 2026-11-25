@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://entidades/jugador/jugador.tscn" id="1_jugador"]
 [ext_resource type="NavigationMesh" path="res://arenas/prueba/navegacion_prueba.tres" id="3_navegacion"]
@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://entidades/maquina_expendedora/maquina_expendedora.tscn" id="tienda_maquina"]
 [ext_resource type="Resource" path="res://datos/tiendas/tienda.tres" id="tienda_datos"]
 
+[ext_resource type="Script" path="res://arenas/decorado.gd" id="decorado"]
+
 [sub_resource type="ProceduralSkyMaterial" id="material_cielo"]
 sky_top_color = Color(0.32, 0.36, 0.38, 1)
 sky_horizon_color = Color(0.58, 0.6, 0.58, 1)
@@ -30,6 +32,7 @@ background_mode = 2
 sky = SubResource("cielo")
 ambient_light_source = 3
 tonemap_mode = 2
+glow_enabled = true
 
 [sub_resource type="StandardMaterial3D" id="gris_ruina"]
 albedo_color = Color(0.46, 0.46, 0.45, 1)
@@ -157,6 +160,12 @@ material = SubResource("verde_apagado")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.55, -14)
 size = Vector3(3, 1.1, 0.6)
 material = SubResource("verde_apagado")
+
+
+[node name="Decorado" type="Node3D" parent="."]
+script = ExtResource("decorado")
+semilla = 33
+tema = "estacion"
 
 [node name="Jugador" parent="." instance=ExtResource("1_jugador")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 8)

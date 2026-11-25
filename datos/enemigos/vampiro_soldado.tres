@@ -2,7 +2,10 @@
 
 [ext_resource type="Script" path="res://datos/clases/datos_enemigo.gd" id="1_datos"]
 
+[ext_resource type="PackedScene" path="res://modelos/enemigos/vampiro_soldado.tscn" id="modelo"]
+
 [resource]
 script = ExtResource("1_datos")
+modelo = ExtResource("modelo")
 nombre = "Vampiro soldado"
 probabilidad_vial = 0.25
