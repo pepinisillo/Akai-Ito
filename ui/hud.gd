@@ -29,6 +29,12 @@ const TONO_DESCONTROL := 0.2
 @onready var _posesion: ProgressBar = $Posesion
 @onready var _habilidad: Label = $Habilidad
 @onready var _tono_demonio: ColorRect = $TonoDemonio
+@onready var _accion: Control = $Accion
+@onready var _accion_texto: Label = $Accion/Texto
+@onready var _accion_progreso: ProgressBar = $Accion/Progreso
+@onready var _companero: Control = $Companero
+@onready var _companero_nombre: Label = $Companero/Nombre
+@onready var _companero_vida: ProgressBar = $Companero/Vida
 
 var _anuncio_restante := 0.0
 
@@ -40,6 +46,9 @@ func _ready() -> void:
 	_destello_dano.color.a = 0.0
 	_anuncio.modulate.a = 0.0
 	_tono_demonio.color.a = 0.0
+	_accion.visible = false
+	_companero.visible = false
+	Eventos.companero_vida.connect(mostrar_companero)
 	_oleada_titulo.text = ""
 	_oleada_detalle.text = ""
 	Eventos.cuenta_atras_oleada.connect(_al_contar_oleada)
@@ -130,8 +139,35 @@ func mostrar_dano(_cantidad: float, _es_critico: bool) -> void:
 	_destello_dano.color.a = OPACIDAD_DANO
 
 
-func mostrar_derribado() -> void:
+func mostrar_derribado(visible_ := true) -> void:
+	_derribado.text = "Derribado"
+	_derribado.visible = visible_
+
+
+func mostrar_derrota() -> void:
+	_derribado.text = "Derrota"
 	_derribado.visible = true
+	ocultar_accion()
+
+
+## Indicación con barra de progreso (levantar al compañero, ser levantado).
+func mostrar_accion(texto: String, progreso: float) -> void:
+	_accion.visible = true
+	_accion_texto.text = texto
+	_accion_progreso.value = clampf(progreso, 0.0, 1.0)
+	_accion_progreso.visible = progreso > 0.0
+
+
+func ocultar_accion() -> void:
+	_accion.visible = false
+
+
+func mostrar_companero(nombre: String, actual: float, maxima: float, derribado: bool) -> void:
+	_companero.visible = true
+	_companero_nombre.text = "%s · Derribado" % nombre if derribado else nombre
+	_companero_nombre.modulate = Color(1, 0.4, 0.35) if derribado else Color(0.45, 1, 0.6)
+	_companero_vida.max_value = maxima
+	_companero_vida.value = actual
 
 
 func mostrar_municion(en_cargador: int, en_reserva: int) -> void:

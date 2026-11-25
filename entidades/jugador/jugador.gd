@@ -8,6 +8,12 @@ extends CharacterBody3D
 ## Durante el descontrol, el demonio deja de acercarse a esta distancia del enemigo.
 const DISTANCIA_DEMONIO := 3.0
 
+## Altura de la cápsula y distancia para levantar al compañero cuando está derribado.
+const ALTURA_DERRIBADO := 0.7
+const DISTANCIA_LEVANTAR := 2.2
+## Segundos entre la derrota (los dos derribados) y el reinicio de la arena.
+const ESPERA_DERROTA := 3.0
+
 ## Capa 6 (recogibles) y distancia máxima para recoger mirando un objeto.
 const MASCARA_RECOGIBLES := 0b100000
 const ALCANCE_RECOGER := 3.5
@@ -32,6 +38,10 @@ var _esperar_soltar_gatillo := false
 var _botin_apuntado: BotinArma
 ## Enemigo hacia el que tira el demonio durante el descontrol.
 var _objetivo_demonio: Node3D
+## Sin vida: no se mueve ni dispara hasta que el compañero lo levanta.
+var derribado := false
+var _derrotado := false
+var _progreso_levantar := 0.0
 
 
 func _ready() -> void:
@@ -47,6 +57,7 @@ func _ready() -> void:
 	_habilidad.medidor_cambiado.connect(_hud.mostrar_posesion)
 	_arma.recarga_iniciada.connect(_al_recargar)
 	_hud.mostrar_posesion(_habilidad.medidor, _habilidad.datos.medidor_maximo)
+	Eventos.companero_derribado.connect(_al_caer_companero)
 	_capturar_mouse(true)
 
 
@@ -86,9 +97,15 @@ func _cambiar_a(ranura: int) -> void:
 	_actualizar_tarjeta()
 
 
-## Punto de entrada del daño de enemigos cuerpo a cuerpo.
+## Punto de entrada del daño de los enemigos.
 func recibir_dano(cantidad: float) -> void:
-	_salud.recibir_dano(cantidad)
+	if not derribado:
+		_salud.recibir_dano(cantidad)
+
+
+## Los enemigos ignoran a los aliados derribados.
+func puede_ser_objetivo() -> bool:
+	return not derribado
 
 
 ## Punto de entrada de la curación (efecto Sangre, viales).
@@ -96,12 +113,67 @@ func curar(cantidad: float) -> void:
 	_salud.curar(cantidad)
 
 
-## Provisional hasta el paso 8 (derribo y compañero): la arena se reinicia.
+## Lo llama el compañero al terminar de levantarlo.
+func levantar(fraccion_vida: float) -> void:
+	if not derribado:
+		return
+	derribado = false
+	_salud.revivir(_salud.vida_maxima * fraccion_vida)
+	_hud.mostrar_derribado(false)
+	Eventos.jugador_levantado.emit()
+
+
 func _al_ser_derribado() -> void:
-	_hud.mostrar_derribado()
-	set_physics_process(false)
-	await get_tree().create_timer(2.0).timeout
+	derribado = true
+	_arma.apuntando = false
+	_camara.zoom_objetivo = 1.0
+	_hud.mostrar_derribado(true)
+	Eventos.jugador_derribado.emit()
+	var companero := _companero()
+	if companero == null or companero.esta_derribado():
+		_derrota()
+
+
+func _al_caer_companero() -> void:
+	if derribado:
+		_derrota()
+
+
+## Los dos derribados: la arena se reinicia.
+func _derrota() -> void:
+	if _derrotado:
+		return
+	_derrotado = true
+	_hud.mostrar_derrota()
+	await get_tree().create_timer(ESPERA_DERROTA).timeout
 	get_tree().reload_current_scene()
+
+
+func _companero() -> Node3D:
+	return get_tree().get_first_node_in_group("companero") as Node3D
+
+
+## Mantener «interactuar» junto al compañero derribado lo levanta.
+## Devuelve true mientras el jugador está junto a él (la tecla no recoge botín).
+func _revisar_levantar_companero(delta: float) -> bool:
+	var companero := _companero()
+	if companero == null or not companero.esta_derribado() \
+			or global_position.distance_to(companero.global_position) > DISTANCIA_LEVANTAR:
+		_progreso_levantar = 0.0
+		_hud.ocultar_accion()
+		return false
+	if Input.is_action_pressed("interactuar"):
+		_progreso_levantar += delta
+	else:
+		_progreso_levantar = 0.0
+	var duracion: float = companero.datos.tiempo_para_ser_levantado
+	_hud.mostrar_accion("Mantén [%s] para levantar a %s" % [_tecla("interactuar"), companero.datos.nombre],
+		_progreso_levantar / duracion)
+	if _progreso_levantar >= duracion:
+		_progreso_levantar = 0.0
+		companero.levantar()
+		_hud.ocultar_accion()
+	return true
 
 
 func _physics_process(delta: float) -> void:
@@ -109,6 +181,15 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravedad * delta
 
 	_actualizar_agachado(delta)
+
+	if derribado:
+		velocity.x = move_toward(velocity.x, 0.0, datos.aceleracion_suelo * delta)
+		velocity.z = move_toward(velocity.z, 0.0, datos.aceleracion_suelo * delta)
+		move_and_slide()
+		var companero := _companero()
+		if companero and not _derrotado:
+			_hud.mostrar_accion("%s viene a levantarte" % companero.datos.nombre, companero.progreso_ayuda())
+		return
 
 	if Input.is_action_just_pressed("saltar") and is_on_floor() and not _agachado:
 		velocity.y = datos.velocidad_salto
@@ -125,7 +206,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_controlar_arma()
 	_buscar_botin()
-	if _botin_apuntado and Input.is_action_just_pressed("interactuar"):
+	if not _revisar_levantar_companero(delta) and _botin_apuntado \
+			and Input.is_action_just_pressed("interactuar"):
 		_recoger(_botin_apuntado)
 
 
@@ -261,6 +343,8 @@ func _actualizar_agachado(delta: float) -> void:
 		_agachado = false
 
 	var altura_objetivo := datos.altura_agachado if _agachado else datos.altura_de_pie
+	if derribado:
+		altura_objetivo = ALTURA_DERRIBADO
 	_altura_actual = lerpf(_altura_actual, altura_objetivo, datos.rapidez_agacharse * delta)
 	_aplicar_altura()
 

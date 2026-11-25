@@ -61,6 +61,14 @@ func recibir_dano(cantidad: float, es_critico := false) -> void:
 		murio.emit()
 
 
+## Vuelve a la vida con la cantidad indicada (al levantar a un aliado derribado).
+func revivir(cantidad: float) -> void:
+	muerto = false
+	actual = clampf(cantidad, 1.0, vida_maxima)
+	_continuo_restante = 0.0
+	cambio.emit(actual, vida_maxima)
+
+
 func curar(cantidad: float) -> void:
 	if muerto or cantidad <= 0.0:
 		return

@@ -1,0 +1,105 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://entidades/companero/companero.gd" id="1_script"]
+[ext_resource type="Resource" path="res://datos/companero/mika.tres" id="2_datos"]
+[ext_resource type="Script" path="res://componentes/salud.gd" id="3_salud"]
+[ext_resource type="PackedScene" path="res://entidades/armas/arma.tscn" id="4_arma"]
+[ext_resource type="Resource" path="res://datos/companero/arma_companero.tres" id="5_arma_datos"]
+
+[sub_resource type="CapsuleShape3D" id="forma_cuerpo"]
+radius = 0.38
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="abrigo"]
+albedo_color = Color(0.72, 0.76, 0.86, 1)
+
+[sub_resource type="CapsuleMesh" id="malla_cuerpo"]
+material = SubResource("abrigo")
+radius = 0.34
+height = 1.4
+
+[sub_resource type="StandardMaterial3D" id="piel"]
+albedo_color = Color(0.95, 0.92, 0.9, 1)
+
+[sub_resource type="SphereMesh" id="malla_cabeza"]
+material = SubResource("piel")
+radius = 0.21
+height = 0.42
+
+[sub_resource type="StandardMaterial3D" id="ojos"]
+shading_mode = 0
+albedo_color = Color(0.85, 0.08, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="malla_ojos"]
+material = SubResource("ojos")
+size = Vector3(0.26, 0.045, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="aliado"]
+shading_mode = 0
+albedo_color = Color(0.35, 0.95, 0.5, 1)
+
+[sub_resource type="PrismMesh" id="malla_marca"]
+material = SubResource("aliado")
+size = Vector3(0.18, 0.18, 0.04)
+
+[node name="Companero" type="CharacterBody3D" groups=["companero", "aliados"]]
+collision_layer = 4
+collision_mask = 11
+script = ExtResource("1_script")
+datos = ExtResource("2_datos")
+
+[node name="Colision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("forma_cuerpo")
+
+[node name="Salud" type="Node" parent="."]
+script = ExtResource("3_salud")
+
+[node name="Navegador" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8
+radius = 0.38
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="Cuerpo" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("malla_cuerpo")
+
+[node name="Cabeza" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("malla_cabeza")
+
+[node name="Ojos" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.64, -0.18)
+mesh = SubResource("malla_ojos")
+
+[node name="Marca" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 2.15, 0)
+cast_shadow = 0
+mesh = SubResource("malla_marca")
+
+[node name="Mira" type="Node3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="Arma" parent="Modelo/Mira" instance=ExtResource("4_arma")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.15, -0.2)
+datos = ExtResource("5_arma_datos")
+
+[node name="Nombre" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+visibility_range_end = 40.0
+billboard = 1
+modulate = Color(0.45, 1, 0.6, 1)
+font_size = 36
+outline_size = 10
+text = "Mika"
+
+[node name="Indicacion" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.4, 0.35, 1)
+font_size = 32
+outline_size = 10
+text = "Derribado"

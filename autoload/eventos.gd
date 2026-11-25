@@ -15,3 +15,9 @@ signal arena_superada
 signal habilidad_usada(nombre: String)
 signal descontrol_iniciado
 signal descontrol_terminado
+
+signal jugador_derribado
+signal jugador_levantado
+signal companero_derribado
+signal companero_levantado
+signal companero_vida(nombre: String, actual: float, maxima: float, derribado: bool)

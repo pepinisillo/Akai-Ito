@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DatosCompanero" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_companero.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+nombre = "Mika"
+id = "mika"
+vida = 150.0
+velocidad = 5.0
+velocidad_correr = 8.0
+aceleracion = 30.0
+velocidad_giro = 540.0
+posicion_relativa = Vector3(1.6, 0, 2.2)
+margen_seguir = 1.2
+distancia_correr = 7.0
+alcance = 25.0
+tiempo_reaccion = 0.5
+tiempo_levantar_jugador = 3.0
+tiempo_para_ser_levantado = 2.0
+vida_al_levantar = 0.5

@@ -13,6 +13,8 @@ const INTERVALO_RUTA := 0.2
 const DURACION_DESTELLO_GOLPE := 0.08
 ## Capa 1 (mundo): lo único que tapa la vista.
 const MASCARA_VISION := 0b1
+## Cada cuánto se vuelve a elegir al aliado más cercano como objetivo.
+const INTERVALO_OBJETIVO := 0.5
 ## Alturas de referencia sobre los pies del objetivo.
 const ALTURA_PECHO_OBJETIVO := 1.2
 const ALTURA_CABEZA_OBJETIVO := 1.6
@@ -30,6 +32,7 @@ var _gravedad: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _zonas: Array[ZonaGolpe] = []
 var _mallas: Array[GeometryInstance3D] = []
 var _temporizador_ruta := 0.0
+var _temporizador_objetivo := 0.0
 var _destello_restante := 0.0
 var _objetivo: Node3D
 
@@ -57,7 +60,10 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravedad * delta
 
-	_objetivo = _buscar_objetivo()
+	_temporizador_objetivo -= delta
+	if _temporizador_objetivo <= 0.0 or not _objetivo_valido(_objetivo):
+		_temporizador_objetivo = INTERVALO_OBJETIVO
+		_objetivo = _buscar_objetivo()
 	var deseada := _decidir(delta)
 	var horizontal := Vector2(velocity.x, velocity.z).move_toward(
 		Vector2(deseada.x, deseada.z), datos.aceleracion * delta)
@@ -81,8 +87,23 @@ func _antes_de_morir() -> void:
 	pass
 
 
+## El aliado (jugador o compañero) más cercano que siga en pie.
 func _buscar_objetivo() -> Node3D:
-	return get_tree().get_first_node_in_group("jugador") as Node3D
+	var mejor: Node3D = null
+	var mejor_distancia := INF
+	for aliado: Node3D in get_tree().get_nodes_in_group("aliados"):
+		if not _objetivo_valido(aliado):
+			continue
+		var distancia := global_position.distance_squared_to(aliado.global_position)
+		if distancia < mejor_distancia:
+			mejor = aliado
+			mejor_distancia = distancia
+	return mejor
+
+
+func _objetivo_valido(aliado: Node3D) -> bool:
+	return is_instance_valid(aliado) and aliado.is_inside_tree() \
+		and (not aliado.has_method("puede_ser_objetivo") or aliado.puede_ser_objetivo())
 
 
 func _distancia_a(punto: Vector3) -> float:

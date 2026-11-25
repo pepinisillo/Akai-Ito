@@ -31,6 +31,8 @@ const BAJADA_CAMBIO := 0.25
 var excluir: Array[RID] = []
 ## Quien dispara: recibe la curación del efecto Sangre si tiene curar().
 var tirador: Node
+## Nodo desde el que salen las balas, hacia su -Z. Sin asignar: la cámara activa.
+var mira: Node3D
 var apuntando := false
 ## Lo fija el tirador (por ejemplo, el modo demonio). Multiplica el daño de cada bala.
 var multiplicador_dano := 1.0
@@ -126,12 +128,12 @@ func _disparar() -> void:
 	en_cargador -= 1
 	_espera = 1.0 / datos.disparos_por_segundo
 
-	var camara := get_viewport().get_camera_3d()
+	var origen: Node3D = mira if mira else get_viewport().get_camera_3d()
 	var espacio := get_world_3d().direct_space_state
 	var dispersion := datos.dispersion_grados * (DISPERSION_APUNTANDO if apuntando else 1.0)
 	for i in datos.perdigones:
-		var direccion := _direccion_con_dispersion(camara.global_basis, dispersion)
-		_lanzar_bala(espacio, camara.global_position, direccion)
+		var direccion := _direccion_con_dispersion(origen.global_basis, dispersion)
+		_lanzar_bala(espacio, origen.global_position, direccion)
 
 	_destello_restante = DURACION_DESTELLO
 	_destello.rotation.z = randf() * TAU

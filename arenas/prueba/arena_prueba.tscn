@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://datos/recogibles/dinero.tres" id="10_dinero"]
 [ext_resource type="Script" path="res://arenas/gestor_oleadas.gd" id="11_oleadas"]
 [ext_resource type="Resource" path="res://datos/oleadas/prueba.tres" id="12_datos_oleadas"]
+[ext_resource type="PackedScene" path="res://entidades/companero/companero.tscn" id="13_companero"]
 
 [sub_resource type="ProceduralSkyMaterial" id="material_cielo"]
 sky_top_color = Color(0.32, 0.36, 0.38, 1)
@@ -152,6 +153,9 @@ material = SubResource("verde_apagado")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 8)
 
 
+
+[node name="Companero" parent="." instance=ExtResource("13_companero")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.05, 10.2)
 
 [node name="GestorBotin" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
