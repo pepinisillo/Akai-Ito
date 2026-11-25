@@ -96,6 +96,8 @@ res://
 ├── autoload/                    # Scripts globales (Proyecto → Autoload)
 │   ├── eventos.gd               # Señales globales: enemigo_muerto, arma_recogida, jugador_derribado…
 │   ├── partida.gd               # Estado de la partida: personaje elegido, dinero, nivel
+│   ├── opciones.gd              # Sensibilidad, volumen, pantalla completa, controles táctiles
+│   ├── sonido.gd                # Efectos y voces
 │   └── dialogos.gd              # Carga el JSON de la misión y reparte líneas y reacciones (paso 9)
 ├── componentes/                 # Piezas reutilizables
 │   ├── salud.gd / salud.tscn    # Vida, daño recibido, señal "murio": jugador, enemigos, compañero, objetivos
@@ -163,6 +165,8 @@ res://
 │   ├── tarjeta_arma.tscn + .gd        # Estadísticas de un arma, con flechas verdes y rojas al comparar
 │   ├── inventario.tscn + .gd          # Las 4 ranuras
 │   ├── arbol_habilidades.tscn + .gd   # Árbol de mejoras (Tab), pausa el juego
+│   ├── controles_tactiles.tscn + .gd  # Palanca y botones para pantalla táctil
+│   ├── joystick_virtual.gd            # Palanca que pulsa las acciones de movimiento
 │   ├── numero_dano.tscn + .gd         # Número flotante al golpear
 │   ├── chat_flotante.tscn + .gd       # Mensajes tipo celular (paso 9)
 │   ├── burbuja_mundo.tscn + .gd       # Frase sobre la cabeza del compañero (paso 9)
@@ -205,7 +209,7 @@ Cada paso termina jugable y con su propio commit.
 14. **Nivel y árbol de habilidades:** experiencia por enemigo, un punto por nivel, árbol de 6 mejoras en dos ramas (Cuerpo y Armas) con requisitos, abierto con Tab; progreso guardado en `user://partida.json` y botón para reiniciarlo en el menú.
 15. **Misión 2:** patio de templo de noche con 12 linternas que atraen Jinetes mientras siguen encendidas y se apagan a balazos; el Jinete colosal (pisotón anunciado con un anillo y esquivable saltando, embestida, crías) solo aparece con todas apagadas y las oleadas superadas. Menú con selector de personaje.
 16. **Voces:** `herramientas/generar_voces.py` genera un WAV por línea con Piper (un modelo genérico por personaje, nunca voces de actores reales), salta las pistas sin escribir y anota la ruta en el campo `audio`. El juego reproduce la voz en escenas, mensajes y reacciones. La carpeta `voces/` no forma parte del repositorio.
-17. **Android** (opcional): botones táctiles y ajustes de rendimiento.
+17. **Android:** palanca virtual, botones táctiles con sus acciones y giro de cámara arrastrando en la mitad derecha; aparecen en dispositivos táctiles o al activarlos en Opciones. Exportar requiere instalar en el editor la plantilla de exportación de Android y configurar el SDK.
 
 ## Riesgos
 

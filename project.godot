@@ -20,6 +20,7 @@ Eventos="*res://autoload/eventos.gd"
 Partida="*res://autoload/partida.gd"
 Dialogos="*res://autoload/dialogos.gd"
 Sonido="*res://autoload/sonido.gd"
+Opciones="*res://autoload/opciones.gd"
 
 [display]
 

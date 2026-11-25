@@ -5,6 +5,11 @@ extends CharacterBody3D
 ## El cuerpo gira en horizontal (izquierda y derecha) y el nodo Cabeza gira en
 ## vertical (arriba y abajo). Separar los dos giros evita que la cámara se ladee.
 
+## Con controles táctiles, arrastrar el dedo a la derecha de esta fracción del
+## ancho de la pantalla gira la cámara, con este multiplicador de sensibilidad.
+const INICIO_ZONA_MIRAR := 0.45
+const SENSIBILIDAD_TACTIL := 1.6
+
 ## Durante el descontrol, el demonio deja de acercarse a esta distancia del enemigo.
 const DISTANCIA_DEMONIO := 3.0
 
@@ -76,13 +81,19 @@ func _ready() -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
+	if evento is InputEventScreenDrag and ControlesTactiles.activos():
+		if evento.position.x > get_viewport().get_visible_rect().size.x * INICIO_ZONA_MIRAR:
+			_girar_camara(evento.relative * SENSIBILIDAD_TACTIL)
+		return
 	if evento.is_action_pressed("pausa"):
 		_capturar_mouse(false)
 	elif evento is InputEventMouseButton and evento.pressed and not _mouse_capturado() \
 			and evento.button_index == MOUSE_BUTTON_LEFT:
 		_capturar_mouse(true)
 		_esperar_soltar_gatillo = true
-	elif evento is InputEventMouseMotion and _mouse_capturado():
+	elif evento is InputEventMouseMotion and _mouse_capturado() \
+			and evento.device != InputEvent.DEVICE_ID_EMULATION:
+		# El mouse simulado a partir de toques se ignora: el arrastre táctil ya gira la cámara.
 		_girar_camara(evento.relative)
 	else:
 		_leer_cambio_de_arma(evento)
@@ -324,7 +335,7 @@ func recoger_recogible(tipo: DatosRecogible.Tipo, cantidad: float) -> bool:
 
 func _girar_camara(desplazamiento: Vector2) -> void:
 	# Con zoom, el mouse gira más despacio para apuntar con precisión.
-	var sensibilidad := datos.sensibilidad_mouse / _camara.zoom_actual() * _control()
+	var sensibilidad := datos.sensibilidad_mouse * Opciones.sensibilidad / _camara.zoom_actual() * _control()
 	rotate_y(-desplazamiento.x * sensibilidad)
 	_cabeza.rotate_x(-desplazamiento.y * sensibilidad)
 	var limite := deg_to_rad(datos.angulo_vertical_max)

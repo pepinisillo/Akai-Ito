@@ -1,0 +1,214 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/controles_tactiles.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/joystick_virtual.gd" id="2_joystick"]
+
+[sub_resource type="Gradient" id="degradado"]
+offsets = PackedFloat32Array(0, 0.68, 0.72, 1)
+colors = PackedColorArray(1, 1, 1, 0.18, 1, 1, 1, 0.18, 1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="circulo"]
+gradient = SubResource("degradado")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="CircleShape2D" id="forma"]
+radius = 64.0
+
+[node name="ControlesTactiles" type="CanvasLayer"]
+layer = 4
+script = ExtResource("1_script")
+
+[node name="Palanca" type="Control" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = -440.0
+offset_right = 300.0
+offset_bottom = -200.0
+grow_vertical = 0
+script = ExtResource("2_joystick")
+radio = 100.0
+
+[node name="AbajoDerecha" type="Control" parent="."]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="ArribaDerecha" type="Control" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Disparar" type="TouchScreenButton" parent="AbajoDerecha"]
+position = Vector2(-290, -410)
+scale = Vector2(1.25, 1.25)
+texture_normal = SubResource("circulo")
+shape = SubResource("forma")
+passby_press = true
+action = "disparar"
+
+[node name="Texto" type="Label" parent="AbajoDerecha/Disparar"]
+offset_right = 128.0
+offset_bottom = 128.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Disparo"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Apuntar" type="TouchScreenButton" parent="AbajoDerecha"]
+position = Vector2(-427.6, -307.6)
+scale = Vector2(0.9, 0.9)
+texture_normal = SubResource("circulo")
+shape = SubResource("forma")
+passby_press = false
+action = "apuntar"
+
+[node name="Texto" type="Label" parent="AbajoDerecha/Apuntar"]
+offset_right = 128.0
+offset_bottom = 128.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Apuntar"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Saltar" type="TouchScreenButton" parent="AbajoDerecha"]
+position = Vector2(-227.6, -557.6)
+scale = Vector2(0.9, 0.9)
+texture_normal = SubResource("circulo")
+shape = SubResource("forma")
+passby_press = false
+action = "saltar"
+
+[node name="Texto" type="Label" parent="AbajoDerecha/Saltar"]
+offset_right = 128.0
+offset_bottom = 128.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Salto"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Recargar" type="TouchScreenButton" parent="AbajoDerecha"]
+position = Vector2(-381.2, -471.2)
+scale = Vector2(0.8, 0.8)
+texture_normal = SubResource("circulo")
+shape = SubResource("forma")
+passby_press = false
+action = "recargar"
+
+[node name="Texto" type="Label" parent="AbajoDerecha/Recargar"]
+offset_right = 128.0
+offset_bottom = 128.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Recarga"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Habilidad" type="TouchScreenButton" parent="AbajoDerecha"]
+position = Vector2(-557.6, -417.6)
+scale = Vector2(0.9, 0.9)
+texture_normal = SubResource("circulo")
+shape = SubResource("forma")
+passby_press = false
+action = "habilidad"
+
+[node name="Texto" type="Label" parent="AbajoDerecha/Habilidad"]
+offset_right = 128.0
+offset_bottom = 128.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Habilidad"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Interactuar" type="TouchScreenButton" parent="AbajoDerecha"]
+position = Vector2(-551.2, -561.2)
+scale = Vector2(0.8, 0.8)
+texture_normal = SubResource("circulo")
+shape = SubResource("forma")
+passby_press = false
+action = "interactuar"
+
+[node name="Texto" type="Label" parent="AbajoDerecha/Interactuar"]
+offset_right = 128.0
+offset_bottom = 128.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Usar"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ArmaSiguiente" type="TouchScreenButton" parent="AbajoDerecha"]
+position = Vector2(-378, -608)
+scale = Vector2(0.75, 0.75)
+texture_normal = SubResource("circulo")
+shape = SubResource("forma")
+passby_press = false
+action = "arma_siguiente"
+
+[node name="Texto" type="Label" parent="AbajoDerecha/ArmaSiguiente"]
+offset_right = 128.0
+offset_bottom = 128.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Arma"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pausa" type="TouchScreenButton" parent="ArribaDerecha"]
+position = Vector2(-158.4, 136.6)
+scale = Vector2(0.6, 0.6)
+texture_normal = SubResource("circulo")
+shape = SubResource("forma")
+passby_press = false
+action = "pausa"
+
+[node name="Texto" type="Label" parent="ArribaDerecha/Pausa"]
+offset_right = 128.0
+offset_bottom = 128.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Pausa"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Arbol" type="TouchScreenButton" parent="ArribaDerecha"]
+position = Vector2(-268.4, 136.6)
+scale = Vector2(0.6, 0.6)
+texture_normal = SubResource("circulo")
+shape = SubResource("forma")
+passby_press = false
+action = "arbol_habilidades"
+
+[node name="Texto" type="Label" parent="ArribaDerecha/Arbol"]
+offset_right = 128.0
+offset_bottom = 128.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Árbol"
+horizontal_alignment = 1
+vertical_alignment = 1
