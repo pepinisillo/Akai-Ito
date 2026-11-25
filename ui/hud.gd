@@ -1,6 +1,6 @@
 class_name Hud
 extends CanvasLayer
-## Interfaz en pantalla: mira, vida, munición y avisos.
+## Interfaz en pantalla: mira, vida, munición, inventario, tarjeta de botín y avisos.
 
 const COLOR_NORMAL := Color(1, 1, 1)
 const COLOR_VACIO := Color(0.9, 0.25, 0.2)
@@ -15,37 +15,15 @@ const DESVANECER_DANO := 1.5
 @onready var _texto_vida: Label = $Vida/Texto
 @onready var _destello_dano: ColorRect = $DestelloDano
 @onready var _derribado: Label = $Derribado
-@onready var _botin: Control = $Botin
-@onready var _botin_nombre: Label = $Botin/Nombre
-@onready var _botin_estadisticas: Label = $Botin/Estadisticas
-@onready var _botin_indicacion: Label = $Botin/Indicacion
+@onready var _tarjeta: TarjetaArma = $Tarjeta
+@onready var _inventario: InventarioHud = $Inventario
 
 
 func _ready() -> void:
 	_aviso.visible = false
 	_derribado.visible = false
-	_botin.visible = false
+	_tarjeta.visible = false
 	_destello_dano.color.a = 0.0
-	_botin_indicacion.text = "[%s] Cambiar por esta arma" % _tecla_de("interactuar")
-
-
-## Muestra el arma que se está mirando en el suelo, o la oculta con null.
-func mostrar_botin(datos: DatosArma) -> void:
-	_botin.visible = datos != null
-	if datos == null:
-		return
-	var rareza := datos.rareza.nombre if datos.rareza else "Común"
-	_botin_nombre.text = "%s  (%s)" % [datos.nombre, rareza]
-	_botin_nombre.modulate = datos.color()
-	_botin_estadisticas.text = datos.resumen()
-
-
-## Nombre de la primera tecla asignada a una acción del Mapa de entrada.
-func _tecla_de(accion: String) -> String:
-	for evento in InputMap.action_get_events(accion):
-		if evento is InputEventKey:
-			return evento.as_text_physical_keycode()
-	return accion
 
 
 func _process(delta: float) -> void:
@@ -78,3 +56,26 @@ func mostrar_recarga(_duracion: float) -> void:
 
 func ocultar_recarga() -> void:
 	_aviso.visible = false
+
+
+func mostrar_inventario(armas: Array[DatosArma], activa: int) -> void:
+	_inventario.mostrar(armas, activa)
+
+
+## Tarjeta del arma que se mira en el suelo, comparada con la equipada. null la oculta.
+func mostrar_botin(datos: DatosArma, equipada: DatosArma = null, hay_espacio := true) -> void:
+	_tarjeta.visible = datos != null
+	if datos == null:
+		return
+	var tecla := _tecla_de("interactuar")
+	var indicacion := "[%s] Recoger" % tecla if hay_espacio \
+		else "[%s] Cambiar por %s" % [tecla, equipada.nombre]
+	_tarjeta.mostrar(datos, equipada, indicacion)
+
+
+## Nombre de la primera tecla asignada a una acción del Mapa de entrada.
+func _tecla_de(accion: String) -> String:
+	for evento in InputMap.action_get_events(accion):
+		if evento is InputEventKey:
+			return evento.as_text_physical_keycode()
+	return accion

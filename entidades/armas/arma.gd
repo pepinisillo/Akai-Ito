@@ -20,6 +20,9 @@ const DURACION_DESTELLO := 0.05
 const DISPERSION_APUNTANDO := 0.5
 ## Extremo trasero del modelo respecto al nodo Arma, en metros.
 const FONDO_MODELO := 0.15
+## Segundos sin poder disparar tras cambiar de arma; el modelo sube desde abajo.
+const TIEMPO_CAMBIO := 0.25
+const BAJADA_CAMBIO := 0.25
 
 @export var datos: DatosArma
 @export var escena_impacto: PackedScene
@@ -51,6 +54,8 @@ func _ready() -> void:
 	_material_cuerpo = _cuerpo.mesh.material
 	_destello.visible = false
 	equipar(datos)
+	_espera = 0.0
+	_modelo.position = _posicion_reposo
 
 
 func _physics_process(delta: float) -> void:
@@ -66,16 +71,18 @@ func _physics_process(delta: float) -> void:
 	_animar_modelo(delta)
 
 
-## Cambia el arma activa: munición llena y modelo con el tamaño y color nuevos.
-func equipar(nuevos: DatosArma) -> void:
+## Cambia el arma activa. Sin munición indicada (-1), cargador y reserva quedan llenos.
+## Una recarga en curso se cancela.
+func equipar(nuevos: DatosArma, cargador := -1, reserva := -1) -> void:
 	datos = nuevos
-	en_cargador = datos.cargador
-	en_reserva = datos.reserva_maxima
-	_espera = 0.0
+	en_cargador = cargador if cargador >= 0 else datos.cargador
+	en_reserva = reserva if reserva >= 0 else datos.reserva_maxima
+	_espera = TIEMPO_CAMBIO
 	if _recargando:
 		_recargando = false
 		recarga_terminada.emit()
 	_actualizar_modelo()
+	_modelo.position.y = _posicion_reposo.y - BAJADA_CAMBIO
 	municion_cambiada.emit(en_cargador, en_reserva)
 
 

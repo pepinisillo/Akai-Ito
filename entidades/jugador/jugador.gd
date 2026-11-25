@@ -16,6 +16,7 @@ const ALCANCE_RECOGER := 3.5
 @onready var _arma: Arma = $Cabeza/Camara/Arma
 @onready var _hud: Hud = $Hud
 @onready var _salud: Salud = $Salud
+@onready var _inventario: InventarioArmas = $Inventario
 @onready var _colision: CollisionShape3D = $Colision
 @onready var _detector_techo: ShapeCast3D = $DetectorTecho
 
@@ -31,6 +32,8 @@ func _ready() -> void:
 	_altura_actual = datos.altura_de_pie
 	_aplicar_altura()
 	_conectar_arma()
+	_inventario.cambio.connect(_hud.mostrar_inventario)
+	_inventario.iniciar(_arma.datos)
 	_salud.cambio.connect(_hud.mostrar_vida)
 	_salud.dano_recibido.connect(_hud.mostrar_dano)
 	_salud.murio.connect(_al_ser_derribado)
@@ -41,11 +44,37 @@ func _ready() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento.is_action_pressed("pausa"):
 		_capturar_mouse(false)
-	elif evento is InputEventMouseButton and evento.pressed and not _mouse_capturado():
+	elif evento is InputEventMouseButton and evento.pressed and not _mouse_capturado() \
+			and evento.button_index == MOUSE_BUTTON_LEFT:
 		_capturar_mouse(true)
 		_esperar_soltar_gatillo = true
 	elif evento is InputEventMouseMotion and _mouse_capturado():
 		_girar_camara(evento.relative)
+	else:
+		_leer_cambio_de_arma(evento)
+
+
+## La rueda del mouse solo genera eventos sueltos, por eso el cambio de arma se
+## lee aquí y no consultando Input en _physics_process.
+func _leer_cambio_de_arma(evento: InputEvent) -> void:
+	for i in InventarioArmas.RANURAS:
+		if evento.is_action_pressed("arma_%d" % (i + 1)):
+			_cambiar_a(i)
+			return
+	if evento.is_action_pressed("arma_siguiente"):
+		_cambiar_a(_inventario.vecina(1))
+	elif evento.is_action_pressed("arma_anterior"):
+		_cambiar_a(_inventario.vecina(-1))
+
+
+func _cambiar_a(ranura: int) -> void:
+	if not _inventario.puede_seleccionar(ranura):
+		return
+	_inventario.guardar_municion(_arma.en_cargador, _arma.en_reserva)
+	_inventario.seleccionar(ranura)
+	var municion := _inventario.municion_activa()
+	_arma.equipar(_inventario.arma_activa(), municion.x, municion.y)
+	_actualizar_tarjeta()
 
 
 ## Punto de entrada del daño de enemigos cuerpo a cuerpo.
@@ -120,16 +149,30 @@ func _buscar_botin() -> void:
 		encontrado = (resultado.collider as Node).get_parent() as BotinArma
 	if encontrado != _botin_apuntado:
 		_botin_apuntado = encontrado
-		_hud.mostrar_botin(encontrado.datos if encontrado else null)
+		_actualizar_tarjeta()
 
 
-## Intercambio: el arma del suelo pasa a la mano y la de la mano queda en el suelo.
+func _actualizar_tarjeta() -> void:
+	if _botin_apuntado:
+		_hud.mostrar_botin(_botin_apuntado.datos, _arma.datos, _inventario.hay_espacio())
+	else:
+		_hud.mostrar_botin(null)
+
+
+## Con ranura libre, el arma se guarda y desaparece del suelo. Con el inventario
+## lleno, reemplaza a la activa y la activa queda en el suelo.
 func _recoger(botin: BotinArma) -> void:
-	var anterior := _arma.datos
-	_arma.equipar(botin.datos)
-	botin.cambiar_datos(anterior)
-	Eventos.arma_recogida.emit(_arma.datos)
-	_hud.mostrar_botin(botin.datos)
+	var recogida := botin.datos
+	if _inventario.hay_espacio():
+		_inventario.agregar(recogida)
+		botin.queue_free()
+		_botin_apuntado = null
+	else:
+		var anterior := _inventario.reemplazar_activa(recogida)
+		_arma.equipar(recogida)
+		botin.cambiar_datos(anterior)
+	Eventos.arma_recogida.emit(recogida)
+	_actualizar_tarjeta()
 
 
 func _girar_camara(desplazamiento: Vector2) -> void:

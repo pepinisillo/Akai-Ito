@@ -1,6 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://ui/tarjeta_arma.tscn" id="2_tarjeta"]
+[ext_resource type="Script" path="res://ui/inventario.gd" id="3_inventario"]
 
 [sub_resource type="StyleBoxFlat" id="fondo_vida"]
 bg_color = Color(0.08, 0.08, 0.08, 0.85)
@@ -59,43 +61,34 @@ text = "100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Botin" type="VBoxContainer" parent="."]
-anchors_preset = 8
+[node name="Tarjeta" parent="." instance=ExtResource("2_tarjeta")]
+anchors_preset = 4
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -320.0
-offset_top = 40.0
-offset_right = 320.0
-offset_bottom = 160.0
-grow_horizontal = 2
+offset_left = 60.0
+offset_top = -60.0
+offset_right = 440.0
+offset_bottom = 140.0
+grow_vertical = 2
+
+[node name="Inventario" type="HBoxContainer" parent="."]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -520.0
+offset_top = -172.0
+offset_right = -36.0
+offset_bottom = -108.0
+grow_horizontal = 0
+grow_vertical = 0
 mouse_filter = 2
-
-[node name="Nombre" type="Label" parent="Botin"]
-layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 26
-text = "Arma"
-horizontal_alignment = 1
-
-[node name="Estadisticas" type="Label" parent="Botin"]
-layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 18
-text = "Daño 12"
-horizontal_alignment = 1
-
-[node name="Indicacion" type="Label" parent="Botin"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 18
-text = "[E] Cambiar por esta arma"
-horizontal_alignment = 1
+theme_override_constants/separation = 8
+alignment = 2
+script = ExtResource("3_inventario")
 
 [node name="Derribado" type="Label" parent="."]
 anchors_preset = 8

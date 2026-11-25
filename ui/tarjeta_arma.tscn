@@ -1,0 +1,70 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/tarjeta_arma.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="fondo"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.05, 0.06, 0.88)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="TarjetaArma" type="PanelContainer"]
+custom_minimum_size = Vector2(380, 0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("fondo")
+script = ExtResource("1_script")
+
+[node name="Contenido" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Nombre" type="Label" parent="Contenido"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 24
+text = "Arma"
+autowrap_mode = 3
+
+[node name="Subtitulo" type="Label" parent="Contenido"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 14
+text = "Común"
+
+[node name="Separador" type="HSeparator" parent="Contenido"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Filas" type="GridContainer" parent="Contenido"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 16
+columns = 3
+
+[node name="Efecto" type="Label" parent="Contenido"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 15
+text = "Efecto"
+autowrap_mode = 3
+
+[node name="Indicacion" type="Label" parent="Contenido"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 17
+text = "[E] Recoger"

@@ -62,13 +62,14 @@ func dano_por_segundo() -> float:
 
 ## Resumen de una o dos líneas para el HUD.
 func resumen() -> String:
-	var dano_texto := _num(dano) + (" ×%d" % perdigones if perdigones > 1 else "")
+	var dano_texto := formato(dano) + (" ×%d" % perdigones if perdigones > 1 else "")
 	var texto := "Daño %s  ·  %s/s  ·  Cargador %d  ·  Recarga %s s" % [
-		dano_texto, _num(disparos_por_segundo, 1), cargador, _num(tiempo_recarga, 1)]
+		dano_texto, formato(disparos_por_segundo, 1), cargador, formato(tiempo_recarga, 1)]
 	if efecto:
 		texto += "\n" + efecto.descripcion
 	return texto
 
 
-static func _num(valor: float, decimales := 0) -> String:
+## Número con coma decimal, como se escribe en español.
+static func formato(valor: float, decimales := 0) -> String:
 	return String.num(valor, decimales).replace(".", ",")
