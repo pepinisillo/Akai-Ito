@@ -9,6 +9,8 @@ extends RefCounted
 ## el largo total (para colocar la boca); también, por separado, la malla sin
 ## piezas móviles, el cargador y la corredera de bombeo o el cerrojo.
 
+## Pomo de la palanca del cerrojo del francotirador, en reposo.
+const POMO_CERROJO := Vector3(0.07, -0.03, -0.065)
 const TIPOS := ["pistola", "subfusil", "escopeta", "rifle_asalto", "francotirador"]
 
 static var _cache := {}
@@ -214,7 +216,7 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 			# Guardamanos largo y biela del cerrojo
 			piezas.append(_lado(PackedVector2Array([Vector2(largo_cuerpo, -0.04), Vector2(largo_cuerpo + 0.25, -0.032), Vector2(largo_cuerpo + 0.25, 0.012),
 				Vector2(largo_cuerpo, 0.02)]), 0.05, polimero))
-			movil.append([Mallas.tubo(PackedVector3Array([Vector3(0.02, 0.01, -0.07), Vector3(0.06, -0.01, -0.07), Vector3(0.07, -0.03, -0.065)]),
+			movil.append([Mallas.tubo(PackedVector3Array([Vector3(0.02, 0.01, -0.07), Vector3(0.06, -0.01, -0.07), POMO_CERROJO]),
 				PackedFloat32Array([0.006, 0.006, 0.012]), 6, acento), Transform3D()])
 			piezas.append(_lado(PackedVector2Array([Vector2(0.05, -0.035), Vector2(0.1, -0.035), Vector2(0.08, -0.14), Vector2(0.035, -0.135)]), 0.032, polimero))
 			del_cargador.append(_lado(PackedVector2Array([Vector2(0.15, -0.035), Vector2(0.2, -0.035), Vector2(0.2, -0.09 if cargador != "cargador_ampliado" else -0.12),
@@ -321,6 +323,8 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 ##   repuesto: cartucho que trae la izquierda en la escopeta (las demás
 ##   sacan y meten su propio cargador);
 ##   cartuchos: la escopeta carga cartucho a cartucho;
+##   agarre: centro de la empuñadura; pomo: pomo de la palanca del cerrojo
+##   (francotirador), para llevar ahí la mano derecha;
 ##   elevacion: cuánto se sube y acerca el arma al recargar para que se vea
 ##   la boca del cargador.
 static func manos(datos: DatosArma) -> Dictionary:
@@ -350,7 +354,7 @@ static func manos(datos: DatosArma) -> Dictionary:
 			apoyo = Vector3(0, a.y, -a.x)
 		var cartuchos := tipo == "escopeta"
 		_cache[clave] = {"derecha": derecha, "izquierda": izquierda, "apoyo": apoyo, "pozo": Vector3(0, pozo.y, -pozo.x),
-			"repuesto": _cartucho() if cartuchos else null, "cartuchos": cartuchos,
+			"repuesto": _cartucho() if cartuchos else null, "cartuchos": cartuchos, "agarre": centro, "pomo": POMO_CERROJO,
 			"elevacion": {"pistola": Vector3(-0.06, 0.1, 0.03), "francotirador": Vector3(-0.07, 0.1, -0.1)}.get(tipo, Vector3(-0.1, 0.13, 0.0))}
 	return _cache[clave]
 

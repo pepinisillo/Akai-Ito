@@ -55,6 +55,7 @@ var _recarga_restante := 0.0
 var _recarga_total := 1.0
 var _manos := {}
 var _mano_izquierda: MeshInstance3D
+var _mano_derecha: MeshInstance3D
 var _repuesto: MeshInstance3D
 var _cargador: MeshInstance3D
 var _movil: MeshInstance3D
@@ -239,9 +240,9 @@ func _actualizar_modelo() -> void:
 	($Modelo/Empunadura as Node3D).visible = false
 	if con_manos:
 		_manos = ModeloArma.manos(datos)
-		var derecha := _malla_hija(_modelo, "Manos")
-		derecha.mesh = _manos["derecha"]
-		derecha.position = _cuerpo.position
+		_mano_derecha = _malla_hija(_modelo, "Manos")
+		_mano_derecha.mesh = _manos["derecha"]
+		_mano_derecha.position = _cuerpo.position
 		_mano_izquierda = _malla_hija(_modelo, "ManoIzquierda")
 		_mano_izquierda.mesh = _manos["izquierda"]
 		_repuesto = _malla_hija(_mano_izquierda, "Repuesto")
@@ -304,6 +305,7 @@ func _animar_manos() -> void:
 	var reposo: Vector3 = (apoyo as Vector3) + fondo if apoyo != null else abajo
 	_cargador.position = fondo
 	_cargador.visible = true
+	_mano_derecha.position = fondo
 	_repuesto.visible = false
 	if not _recargando:
 		_mano_izquierda.visible = apoyo != null
@@ -335,7 +337,8 @@ func _animar_manos() -> void:
 
 
 ## Bombeo de la escopeta (corredera y mano hacia atrás y adelante) y cerrojo
-## del francotirador (sube la palanca, va atrás, vuelve y baja).
+## del francotirador: la mano derecha suelta la empuñadura, toma el pomo,
+## sube la palanca, la lleva atrás, la devuelve, la baja y vuelve.
 func _animar_accion(fondo: Vector3) -> void:
 	if _movil == null:
 		return
@@ -347,8 +350,18 @@ func _animar_accion(fondo: Vector3) -> void:
 		_movil.position += atras
 		_mano_izquierda.position += atras
 	elif _tipo == "francotirador":
-		_movil.rotation.z = deg_to_rad(65.0) * (smoothstep(0.05, 0.25, q) - smoothstep(0.8, 0.95, q))
-		_movil.position.z += 0.07 * (smoothstep(0.25, 0.45, q) - smoothstep(0.55, 0.78, q))
+		var giro := deg_to_rad(65.0) * (smoothstep(0.15, 0.3, q) - smoothstep(0.68, 0.8, q))
+		var atras := 0.07 * (smoothstep(0.3, 0.45, q) - smoothstep(0.53, 0.68, q))
+		_movil.rotation.z = giro
+		_movil.position.z += atras
+		# Dónde queda el pomo: la palanca gira alrededor del eje del cañón.
+		var pomo: Vector3 = _manos["pomo"]
+		var pomo_ahora := Vector3(pomo.x * cos(giro) - pomo.y * sin(giro), pomo.x * sin(giro) + pomo.y * cos(giro), pomo.z + atras)
+		# Los dedos rodean la empuñadura por la derecha; el desfase los pone
+		# sobre el pomo.
+		var hasta_pomo: Vector3 = pomo_ahora - _manos["agarre"] + Vector3(-0.03, -0.025, 0.0)
+		var tomado := smoothstep(0.0, 0.14, q) - smoothstep(0.82, 1.0, q)
+		_mano_derecha.position = fondo + hasta_pomo * tomado
 
 
 ## Interpolación suave entre claves [tiempo, posición].
