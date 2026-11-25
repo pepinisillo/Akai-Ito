@@ -19,6 +19,12 @@ func _ready() -> void:
 	%BotonPrueba.pressed.connect(_jugar.bind(ARENA_PRUEBA))
 	_mostrar_personaje()
 	%BotonReiniciar.pressed.connect(_reiniciar_progreso)
+	%BotonOpciones.pressed.connect(func() -> void:
+		$Contenido.visible = false
+		$PanelOpciones.mostrar())
+	$PanelOpciones.cerrado.connect(func() -> void:
+		$Contenido.visible = true
+		%BotonOpciones.grab_focus())
 	%BotonSalir.pressed.connect(get_tree().quit)
 	_mostrar_progreso()
 	_boton_mision.grab_focus()

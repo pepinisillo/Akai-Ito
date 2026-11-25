@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/tarjeta_arma.tscn" id="2_tarjeta"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://ui/escena_conversacion.tscn" id="5_escena"]
 [ext_resource type="PackedScene" path="res://ui/arbol_habilidades.tscn" id="6_arbol"]
 [ext_resource type="PackedScene" path="res://ui/controles_tactiles.tscn" id="7_tactiles"]
+[ext_resource type="PackedScene" path="res://ui/menu_pausa.tscn" id="8_pausa"]
 
 [sub_resource type="StyleBoxFlat" id="fondo_vida"]
 bg_color = Color(0.08, 0.08, 0.08, 0.85)
@@ -530,3 +531,5 @@ script = ExtResource("4_chat")
 [node name="ArbolHabilidades" parent="." instance=ExtResource("6_arbol")]
 
 [node name="ControlesTactiles" parent="." instance=ExtResource("7_tactiles")]
+
+[node name="MenuPausa" parent="." instance=ExtResource("8_pausa")]

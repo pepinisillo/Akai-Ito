@@ -166,6 +166,8 @@ res://
 │   ├── inventario.tscn + .gd          # Las 4 ranuras
 │   ├── arbol_habilidades.tscn + .gd   # Árbol de mejoras (Tab), pausa el juego
 │   ├── controles_tactiles.tscn + .gd  # Palanca y botones para pantalla táctil
+│   ├── menu_pausa.tscn + .gd          # Pausa (Esc)
+│   ├── panel_opciones.tscn + .gd      # Opciones, desde la pausa y desde el inicio
 │   ├── joystick_virtual.gd            # Palanca que pulsa las acciones de movimiento
 │   ├── numero_dano.tscn + .gd         # Número flotante al golpear
 │   ├── chat_flotante.tscn + .gd       # Mensajes tipo celular (paso 9)
@@ -210,6 +212,8 @@ Cada paso termina jugable y con su propio commit.
 15. **Misión 2:** patio de templo de noche con 12 linternas que atraen Jinetes mientras siguen encendidas y se apagan a balazos; el Jinete colosal (pisotón anunciado con un anillo y esquivable saltando, embestida, crías) solo aparece con todas apagadas y las oleadas superadas. Menú con selector de personaje.
 16. **Voces:** `herramientas/generar_voces.py` genera un WAV por línea con Piper (un modelo genérico por personaje, nunca voces de actores reales), salta las pistas sin escribir y anota la ruta en el campo `audio`. El juego reproduce la voz en escenas, mensajes y reacciones. La carpeta `voces/` no forma parte del repositorio.
 17. **Android:** palanca virtual, botones táctiles con sus acciones y giro de cámara arrastrando en la mitad derecha; aparecen en dispositivos táctiles o al activarlos en Opciones. Exportar requiere instalar en el editor la plantilla de exportación de Android y configurar el SDK.
+
+18. **Menú de pausa y opciones:** Esc abre la pausa (continuar, opciones, volver al menú, salir). Opciones de sensibilidad, volumen, pantalla completa y controles táctiles, guardadas en `user://opciones.cfg` y accesibles también desde el menú de inicio.
 
 ## Riesgos
 

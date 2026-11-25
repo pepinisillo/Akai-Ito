@@ -12,6 +12,20 @@ Estado: en desarrollo. El plan está en [`docs/plan.md`](docs/plan.md).
 
 El proyecto se abre desde el gestor de proyectos de Godot, con la opción **Importar** y seleccionando `project.godot`.
 
+## Controles
+
+| Acción | Tecla |
+| --- | --- |
+| Moverse / correr / saltar / agacharse | WASD / Shift / Espacio / C |
+| Disparar / apuntar / recargar | Clic izquierdo / clic derecho / R |
+| Habilidad especial | Q |
+| Recoger arma / levantar al compañero | E |
+| Cambiar de arma | 1–4 o rueda del mouse |
+| Árbol de habilidades | Tab |
+| Pausa y opciones | Esc |
+
+En pantallas táctiles aparecen una palanca y botones en pantalla.
+
 ## Licencia
 
 Código bajo licencia [MIT](LICENSE).

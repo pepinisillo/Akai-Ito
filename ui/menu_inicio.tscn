@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/menu_inicio.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://ui/panel_opciones.tscn" id="2_opciones"]
 
 [sub_resource type="StyleBoxFlat" id="boton"]
 content_margin_left = 24.0
@@ -145,6 +146,17 @@ theme_override_styles/focus = SubResource("boton_activo")
 theme_override_styles/pressed = SubResource("boton_activo")
 text = "Arena de prueba"
 
+[node name="BotonOpciones" type="Button" parent="Contenido"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_activo")
+theme_override_styles/focus = SubResource("boton_activo")
+theme_override_styles/pressed = SubResource("boton_activo")
+text = "Opciones"
+
 [node name="BotonReiniciar" type="Button" parent="Contenido"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -184,3 +196,7 @@ theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
 theme_override_font_sizes/font_size = 14
 text = "Fan juego no oficial y sin fines de lucro."
 horizontal_alignment = 1
+
+[node name="PanelOpciones" parent="." instance=ExtResource("2_opciones")]
+visible = false
+layout_mode = 1

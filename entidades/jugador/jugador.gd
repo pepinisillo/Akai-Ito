@@ -85,9 +85,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 		if evento.position.x > get_viewport().get_visible_rect().size.x * INICIO_ZONA_MIRAR:
 			_girar_camara(evento.relative * SENSIBILIDAD_TACTIL)
 		return
-	if evento.is_action_pressed("pausa"):
-		_capturar_mouse(false)
-	elif evento is InputEventMouseButton and evento.pressed and not _mouse_capturado() \
+	if evento is InputEventMouseButton and evento.pressed and not _mouse_capturado() \
 			and evento.button_index == MOUSE_BUTTON_LEFT:
 		_capturar_mouse(true)
 		_esperar_soltar_gatillo = true
