@@ -3,3 +3,6 @@
 
 # Plantilla de exportación de Android
 /android/
+
+# Ejecutables exportados
+/exportar/

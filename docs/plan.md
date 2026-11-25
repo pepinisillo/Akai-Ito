@@ -225,5 +225,5 @@ Cada paso termina jugable y con su propio commit.
 
 - Modelos y animaciones propios para personajes, enemigos y armas (hoy son formas básicas).
 - Retratos e íconos dibujados para los diálogos (hoy son paneles con la inicial).
-- Presets de exportación para Linux, Windows y Android, una vez instaladas las plantillas.
+- Exportar ejecutables: los presets de Linux, Windows y Android están en `export_presets.cfg`; faltan las plantillas de exportación de Godot 4.7.2 y, para Android, el SDK y una clave de firma.
 - Más misiones y, cuando la historia de Yuu y Mika esté terminada, otros personajes jugables.
