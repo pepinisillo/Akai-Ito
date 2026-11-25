@@ -89,6 +89,14 @@ theme_override_font_sizes/font_size = 28
 text = "Owari no Seraph"
 horizontal_alignment = 1
 
+[node name="Progreso" type="Label" parent="Contenido"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.8, 0.3, 1)
+theme_override_font_sizes/font_size = 18
+text = "Nivel 1"
+horizontal_alignment = 1
+
 [node name="Espacio" type="Control" parent="Contenido"]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
@@ -125,6 +133,17 @@ theme_override_styles/hover = SubResource("boton_activo")
 theme_override_styles/focus = SubResource("boton_activo")
 theme_override_styles/pressed = SubResource("boton_activo")
 text = "Arena de prueba"
+
+[node name="BotonReiniciar" type="Button" parent="Contenido"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_activo")
+theme_override_styles/focus = SubResource("boton_activo")
+theme_override_styles/pressed = SubResource("boton_activo")
+text = "Reiniciar progreso"
 
 [node name="BotonSalir" type="Button" parent="Contenido"]
 unique_name_in_owner = true

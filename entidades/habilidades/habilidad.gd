@@ -20,6 +20,8 @@ enum Estado { LISTA, ACTIVA, ENFRIAMIENTO, DESCONTROL }
 
 ## Personaje que usa la habilidad. Lo asigna el jugador.
 var cuerpo: CharacterBody3D
+## Multiplica lo que sube el medidor con cada uso (mejoras). Lo fija el jugador.
+var multiplicador_medidor := 1.0
 var medidor := 0.0
 var estado := Estado.LISTA
 var _restante := 0.0
@@ -49,7 +51,7 @@ func usar() -> bool:
 	_cambiar_estado(Estado.ACTIVA, _duracion_activa())
 	_al_usar()
 	Eventos.habilidad_usada.emit(datos.nombre)
-	sumar_medidor(datos.medidor_por_uso)
+	sumar_medidor(datos.medidor_por_uso * multiplicador_medidor)
 	return true
 
 

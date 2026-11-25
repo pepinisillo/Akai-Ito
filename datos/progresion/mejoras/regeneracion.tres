@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DatosMejora" format=3]
+
+[ext_resource type="Resource" path="res://datos/progresion/mejoras/agilidad.tres" id="1_dbck8"]
+[ext_resource type="Script" path="res://datos/clases/datos_mejora.gd" id="2_g6tq8"]
+
+[resource]
+script = ExtResource("2_g6tq8")
+id = "regeneracion"
+nombre = "Regeneración"
+descripcion = "Recupera %s de vida por segundo tras unos segundos sin recibir daño"
+efecto = 2
+valor_por_rango = 2.0
+requisito = ExtResource("1_dbck8")
+fila = 2
+es_porcentaje = false

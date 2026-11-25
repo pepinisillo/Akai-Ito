@@ -36,6 +36,8 @@ var mira: Node3D
 var apuntando := false
 ## Lo fija el tirador (por ejemplo, el modo demonio). Multiplica el daño de cada bala.
 var multiplicador_dano := 1.0
+## Lo fija el tirador (mejoras). Multiplica el tiempo de recarga.
+var multiplicador_recarga := 1.0
 var en_cargador: int
 var en_reserva: int
 
@@ -106,7 +108,7 @@ func recargar() -> void:
 	if _recargando or en_cargador >= datos.cargador or en_reserva <= 0:
 		return
 	_recargando = true
-	_recarga_restante = datos.tiempo_recarga
+	_recarga_restante = datos.tiempo_recarga * multiplicador_recarga
 	if tirador and tirador.is_in_group("jugador"):
 		Sonido.reproducir("recarga")
 	recarga_iniciada.emit(datos.tiempo_recarga)

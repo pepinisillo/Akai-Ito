@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DatosMejora" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_mejora.gd" id="1_p0jfk"]
+
+[resource]
+script = ExtResource("1_p0jfk")
+id = "vitalidad"
+nombre = "Vitalidad"
+descripcion = "+%s de vida máxima"
+valor_por_rango = 15.0
+rangos = 3
+es_porcentaje = false

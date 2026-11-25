@@ -7,6 +7,7 @@ script = ExtResource("1_pq7ht")
 nombre = "Vampiro tirador"
 vida = 50.0
 dano = 8.0
+experiencia = 12
 probabilidad_municion = 0.5
 probabilidad_vial = 0.25
 dinero_minimo = 4

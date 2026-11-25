@@ -125,6 +125,7 @@ res://
 │   ├── enemigos/*.tres
 │   ├── habilidades/asuramaru.tres
 │   ├── oleadas/*.tres
+│   ├── progresion/progresion.tres + mejoras/*.tres   # Curva de niveles y árbol de habilidades
 │   └── dialogos/ejemplo.json
 ├── sistemas/
 │   ├── generador_armas.gd       # generar(catalogo, nivel) -> DatosArma: tipo, partes, rareza y efecto al azar
@@ -157,6 +158,7 @@ res://
 │   ├── hud.tscn + hud.gd              # Vida, munición, posesión, oleada
 │   ├── tarjeta_arma.tscn + .gd        # Estadísticas de un arma, con flechas verdes y rojas al comparar
 │   ├── inventario.tscn + .gd          # Las 4 ranuras
+│   ├── arbol_habilidades.tscn + .gd   # Árbol de mejoras (Tab), pausa el juego
 │   ├── numero_dano.tscn + .gd         # Número flotante al golpear
 │   ├── chat_flotante.tscn + .gd       # Mensajes tipo celular (paso 9)
 │   ├── burbuja_mundo.tscn + .gd       # Frase sobre la cabeza del compañero (paso 9)
@@ -194,7 +196,7 @@ Cada paso termina jugable y con su propio commit.
 11. **Jefe:** Jinete grande y noble vampiro con fases y ataques anunciados con destello.
 12. **Misión 1 completa:** menú de inicio, arena propia, objetivo de defensa que los enemigos prefieren atacar (si cae, derrota), 3 oleadas, jefe y asedio final con cuenta atrás hasta la llegada del transporte; escena de inicio, reacciones y escena final, y vuelta al menú.
 13. **Mika jugable:** espada vampírica (embestida que atraviesa, daña y cura), sed que sube sola y baja con viales, frenesí al máximo; Yuu de compañero con la misma escena y otros datos; elección de personaje en el menú.
-14. **Nivel y árbol de habilidades** pequeño.
+14. **Nivel y árbol de habilidades:** experiencia por enemigo, un punto por nivel, árbol de 6 mejoras en dos ramas (Cuerpo y Armas) con requisitos, abierto con Tab; progreso guardado en `user://partida.json` y botón para reiniciarlo en el menú.
 15. **Misión 2.**
 16. **Voces** (opcional): script que recorre los JSON y genera el audio con Piper.
 17. **Android** (opcional): botones táctiles y ajustes de rendimiento.

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DatosMejora" format=3]
+
+[ext_resource type="Resource" path="res://datos/progresion/mejoras/vitalidad.tres" id="1_mmbul"]
+[ext_resource type="Script" path="res://datos/clases/datos_mejora.gd" id="2_7lcde"]
+
+[resource]
+script = ExtResource("2_7lcde")
+id = "agilidad"
+nombre = "Agilidad"
+descripcion = "+%s de velocidad"
+efecto = 1
+valor_por_rango = 0.05
+rangos = 2
+requisito = ExtResource("1_mmbul")
+fila = 1

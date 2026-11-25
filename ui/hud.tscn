@@ -1,10 +1,11 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/tarjeta_arma.tscn" id="2_tarjeta"]
 [ext_resource type="Script" path="res://ui/inventario.gd" id="3_inventario"]
 [ext_resource type="Script" path="res://ui/chat_flotante.gd" id="4_chat"]
 [ext_resource type="PackedScene" path="res://ui/escena_conversacion.tscn" id="5_escena"]
+[ext_resource type="PackedScene" path="res://ui/arbol_habilidades.tscn" id="6_arbol"]
 
 [sub_resource type="StyleBoxFlat" id="fondo_vida"]
 bg_color = Color(0.08, 0.08, 0.08, 0.85)
@@ -45,6 +46,12 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="relleno_experiencia"]
+bg_color = Color(0.95, 0.8, 0.3, 1)
+
+[sub_resource type="StyleBoxFlat" id="fondo_experiencia"]
+bg_color = Color(0, 0, 0, 0.6)
 
 [sub_resource type="StyleBoxFlat" id="relleno_vida"]
 bg_color = Color(0.86, 0.3, 0.26, 1)
@@ -115,6 +122,35 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 14
 text = "Posesión"
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Experiencia" type="ProgressBar" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/background = SubResource("fondo_experiencia")
+theme_override_styles/fill = SubResource("relleno_experiencia")
+show_percentage = false
+
+[node name="Nivel" type="Label" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 344.0
+offset_top = -76.0
+offset_right = 600.0
+offset_bottom = -40.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.8, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+text = "Nivel 1"
 vertical_alignment = 1
 
 [node name="Vida" type="ProgressBar" parent="."]
@@ -473,3 +509,5 @@ alignment = 2
 script = ExtResource("4_chat")
 
 [node name="EscenaConversacion" parent="." instance=ExtResource("5_escena")]
+
+[node name="ArbolHabilidades" parent="." instance=ExtResource("6_arbol")]

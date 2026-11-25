@@ -10,6 +10,9 @@ extends Resource
 ## Altura de los ojos sobre los pies, para comprobar si ve al objetivo.
 @export var altura_ojos := 1.6
 
+## Experiencia que da al morir.
+@export var experiencia := 10
+
 @export_group("Botín")
 ## Probabilidad (0 a 1) de soltar un arma al morir.
 @export_range(0.0, 1.0) var probabilidad_arma := 0.5

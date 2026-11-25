@@ -8,6 +8,7 @@ nombre = "Noble vampiro"
 vida = 3000.0
 dano = 20.0
 altura_ojos = 2.0
+experiencia = 300
 probabilidad_arma = 1.0
 nivel = 2
 probabilidad_municion = 1.0

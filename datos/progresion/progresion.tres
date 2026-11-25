@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DatosProgresion" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_progresion.gd" id="1"]
+[ext_resource type="Script" path="res://datos/clases/datos_mejora.gd" id="1_3jpdg"]
+[ext_resource type="Resource" path="res://datos/progresion/mejoras/vitalidad.tres" id="2_633cl"]
+[ext_resource type="Resource" path="res://datos/progresion/mejoras/agilidad.tres" id="3_vidix"]
+[ext_resource type="Resource" path="res://datos/progresion/mejoras/regeneracion.tres" id="4_5n6o2"]
+[ext_resource type="Resource" path="res://datos/progresion/mejoras/punteria.tres" id="5_w6ua5"]
+[ext_resource type="Resource" path="res://datos/progresion/mejoras/mano_rapida.tres" id="6_n1ifj"]
+[ext_resource type="Resource" path="res://datos/progresion/mejoras/voluntad.tres" id="7_m6a8p"]
+
+[resource]
+script = ExtResource("1")
+mejoras = Array[ExtResource("1_3jpdg")]([ExtResource("2_633cl"), ExtResource("3_vidix"), ExtResource("4_5n6o2"), ExtResource("5_w6ua5"), ExtResource("6_n1ifj"), ExtResource("7_m6a8p")])

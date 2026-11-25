@@ -61,6 +61,15 @@ func recibir_dano(cantidad: float, es_critico := false) -> void:
 		murio.emit()
 
 
+## Cambia la vida máxima sumando la diferencia a la actual (mejoras de vida).
+func cambiar_maximo(nuevo: float) -> void:
+	var diferencia := nuevo - vida_maxima
+	vida_maxima = nuevo
+	if not muerto:
+		actual = clampf(actual + diferencia, 1.0, vida_maxima)
+	cambio.emit(actual, vida_maxima)
+
+
 ## Vuelve a la vida con la cantidad indicada (al levantar a un aliado derribado).
 func revivir(cantidad: float) -> void:
 	muerto = false

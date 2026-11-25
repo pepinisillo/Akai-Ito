@@ -43,6 +43,8 @@ const ESCENA_NUMERO := preload("res://ui/numero_dano.tscn")
 @onready var _objetivo: Control = $Objetivo
 @onready var _objetivo_nombre: Label = $Objetivo/Nombre
 @onready var _objetivo_vida: ProgressBar = $Objetivo/Vida
+@onready var _experiencia: ProgressBar = $Experiencia
+@onready var _nivel: Label = $Nivel
 
 var _anuncio_restante := 0.0
 
@@ -68,6 +70,12 @@ func _ready() -> void:
 	Eventos.objetivo_en_peligro.connect(anunciar.bind("¡Protege la cortina!"))
 	Eventos.asedio_iniciado.connect(func(_d: float) -> void: anunciar("¡Aguanta hasta que llegue el transporte!"))
 	Eventos.temporizador_mision.connect(_al_contar_transporte)
+	Partida.experiencia_cambiada.connect(mostrar_experiencia)
+	Partida.nivel_subido.connect(func(n: int) -> void:
+		anunciar("¡Nivel %d!  [%s] Árbol de habilidades" % [n, _tecla_de("arbol_habilidades")]))
+	Partida.mejoras_cambiadas.connect(func() -> void:
+		mostrar_experiencia(Partida.experiencia, Partida.experiencia_necesaria(), Partida.nivel))
+	mostrar_experiencia(Partida.experiencia, Partida.experiencia_necesaria(), Partida.nivel)
 	Dialogos.mensaje.connect(func(habla: String, texto: String) -> void:
 		_chat.agregar(Dialogos.nombre_de(habla), Dialogos.color_de(habla), texto))
 	_oleada_titulo.text = ""
@@ -121,6 +129,12 @@ func mostrar_habilidad(datos: DatosHabilidad, estado: Habilidad.Estado, restante
 			# Pulso: el tono sube y baja dos veces por segundo.
 			tono = TONO_DESCONTROL * (0.75 + 0.25 * sin(Time.get_ticks_msec() / 1000.0 * TAU * 2.0))
 	_tono_demonio.color.a = tono
+
+
+func mostrar_experiencia(experiencia: int, necesaria: int, nivel: int) -> void:
+	_experiencia.max_value = necesaria
+	_experiencia.value = experiencia
+	_nivel.text = "Nivel %d" % nivel + ("  ·  %d punto(s)" % Partida.puntos if Partida.puntos > 0 else "")
 
 
 func mostrar_dinero(total: int) -> void:

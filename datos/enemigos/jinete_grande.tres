@@ -7,6 +7,7 @@ script = ExtResource("1_05f05")
 nombre = "Jinete grande"
 vida = 400.0
 dano = 30.0
+experiencia = 40
 probabilidad_arma = 0.6
 probabilidad_municion = 0.5
 probabilidad_vial = 0.3

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DatosMejora" format=3]
+
+[ext_resource type="Resource" path="res://datos/progresion/mejoras/punteria.tres" id="1_1giq7"]
+[ext_resource type="Script" path="res://datos/clases/datos_mejora.gd" id="2_14kk0"]
+
+[resource]
+script = ExtResource("2_14kk0")
+id = "mano_rapida"
+nombre = "Mano rápida"
+descripcion = "Recarga un %s más rápido"
+efecto = 4
+rangos = 2
+requisito = ExtResource("1_1giq7")
+rama = 1
+fila = 1

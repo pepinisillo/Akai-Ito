@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DatosMejora" format=3]
+
+[ext_resource type="Resource" path="res://datos/progresion/mejoras/mano_rapida.tres" id="1_ep6ku"]
+[ext_resource type="Script" path="res://datos/clases/datos_mejora.gd" id="2_1hhnc"]
+
+[resource]
+script = ExtResource("2_1hhnc")
+id = "voluntad"
+nombre = "Voluntad"
+descripcion = "La habilidad sube el medidor un %s menos"
+efecto = 5
+valor_por_rango = 0.2
+requisito = ExtResource("1_ep6ku")
+rama = 1
+fila = 2

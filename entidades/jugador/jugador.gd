@@ -43,6 +43,9 @@ var _objetivo_demonio: Node3D
 var derribado := false
 var _derrotado := false
 var _progreso_levantar := 0.0
+## Vida máxima sin mejoras, tomada del nodo Salud al empezar.
+var _vida_base: float
+var _sin_dano := 0.0
 
 
 func _ready() -> void:
@@ -51,6 +54,8 @@ func _ready() -> void:
 	_conectar_arma()
 	_inventario.cambio.connect(_hud.mostrar_inventario)
 	_inventario.iniciar(_arma.datos)
+	_vida_base = _salud.vida_maxima
+	_salud.dano_recibido.connect(func(_c: float, _crit: bool) -> void: _sin_dano = 0.0)
 	_salud.cambio.connect(_hud.mostrar_vida)
 	_salud.dano_recibido.connect(_hud.mostrar_dano)
 	_salud.murio.connect(_al_ser_derribado)
@@ -63,6 +68,8 @@ func _ready() -> void:
 	_habilidad.medidor_cambiado.connect(_hud.mostrar_posesion)
 	_arma.recarga_iniciada.connect(_al_recargar)
 	_hud.mostrar_posesion(_habilidad.medidor, _habilidad.datos.medidor_maximo)
+	Partida.mejoras_cambiadas.connect(_aplicar_mejoras)
+	_aplicar_mejoras()
 	Eventos.companero_derribado.connect(_al_caer_companero)
 	Eventos.objetivo_destruido.connect(_derrota)
 	_capturar_mouse(true)
@@ -203,7 +210,8 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("habilidad"):
 		_habilidad.usar()
-	_arma.multiplicador_dano = _habilidad.multiplicador_dano()
+	_arma.multiplicador_dano = _habilidad.multiplicador_dano() * (1.0 + Partida.bonificacion(DatosMejora.Efecto.DANO))
+	_regenerar(delta)
 	_objetivo_demonio = _enemigo_mas_cercano() if _habilidad.en_descontrol() else null
 	if _objetivo_demonio:
 		_guiar_demonio(delta)
@@ -332,7 +340,8 @@ func _mover_en_horizontal(delta: float) -> void:
 		hacia.y = 0.0
 		if hacia.length() > DISTANCIA_DEMONIO:
 			direccion = (direccion + hacia.normalized() * (1.0 - _control())).limit_length(1.0)
-	var objetivo := Vector2(direccion.x, direccion.z) * _velocidad_deseada() * _habilidad.multiplicador_velocidad()
+	var objetivo := Vector2(direccion.x, direccion.z) * _velocidad_deseada() * _habilidad.multiplicador_velocidad() \
+		* (1.0 + Partida.bonificacion(DatosMejora.Efecto.VELOCIDAD))
 	var aceleracion := datos.aceleracion_suelo if is_on_floor() else datos.aceleracion_aire
 
 	var horizontal := Vector2(velocity.x, velocity.z).move_toward(objetivo, aceleracion * delta)
@@ -367,6 +376,21 @@ func _aplicar_altura() -> void:
 	capsula.height = _altura_actual
 	_colision.position.y = _altura_actual / 2.0
 	_cabeza.position.y = _altura_actual - datos.margen_cabeza
+
+
+## Aplica las mejoras compradas: vida máxima, recarga y medidor. El daño y la
+## velocidad se consultan en cada cuadro.
+func _aplicar_mejoras() -> void:
+	_salud.cambiar_maximo(_vida_base + Partida.bonificacion(DatosMejora.Efecto.VIDA_MAXIMA))
+	_arma.multiplicador_recarga = 1.0 / (1.0 + Partida.bonificacion(DatosMejora.Efecto.RECARGA))
+	_habilidad.multiplicador_medidor = maxf(1.0 - Partida.bonificacion(DatosMejora.Efecto.MEDIDOR), 0.0)
+
+
+func _regenerar(delta: float) -> void:
+	_sin_dano += delta
+	var por_segundo := Partida.bonificacion(DatosMejora.Efecto.REGENERACION)
+	if por_segundo > 0.0 and _sin_dano >= Partida.PROGRESION.retraso_regeneracion:
+		_salud.curar(por_segundo * delta)
 
 
 ## Fracción del control que tiene el jugador: 1 normalmente, menos en descontrol.

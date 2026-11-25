@@ -8,6 +8,7 @@ nombre = "Jinete pequeño"
 vida = 30.0
 dano = 6.0
 altura_ojos = 0.7
+experiencia = 6
 probabilidad_arma = 0.15
 probabilidad_municion = 0.3
 probabilidad_vial = 0.1

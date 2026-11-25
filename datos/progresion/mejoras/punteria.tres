@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DatosMejora" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_mejora.gd" id="1_wr0ds"]
+
+[resource]
+script = ExtResource("1_wr0ds")
+id = "punteria"
+nombre = "Puntería"
+descripcion = "+%s de daño con armas"
+efecto = 3
+valor_por_rango = 0.06
+rangos = 3
+rama = 1

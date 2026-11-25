@@ -1,23 +1,8 @@
-[gd_resource type="Resource" script_class="DatosEnemigo" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DatosEnemigo" format=3]
 
 [ext_resource type="Script" path="res://datos/clases/datos_enemigo.gd" id="1_datos"]
 
 [resource]
 script = ExtResource("1_datos")
 nombre = "Vampiro soldado"
-vida = 60.0
-dano = 10.0
-multiplicador_punto_debil = 2.0
-altura_ojos = 1.6
-probabilidad_arma = 0.5
-nivel = 1
-probabilidad_municion = 0.45
 probabilidad_vial = 0.25
-dinero_minimo = 3
-dinero_maximo = 8
-velocidad = 4.5
-aceleracion = 25.0
-velocidad_giro = 540.0
-alcance_ataque = 1.6
-preparacion_ataque = 0.4
-enfriamiento_ataque = 1.0
