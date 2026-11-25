@@ -300,10 +300,18 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 
 # --- Manos en primera persona -------------------------------------------------
 
-## Manos con guante que sostienen el arma (solo las ve el jugador). La derecha
-## rodea la empuñadura; en las armas largas, la izquierda sujeta el guardamanos.
-## Mismos ejes que el arma; las mangas salen hacia la cámara (+Z).
-static func manos(datos: DatosArma) -> Mesh:
+## Manos en primera persona. La derecha va unida a la empuñadura; la izquierda
+## es una malla aparte, con el centro del agarre en el origen, para poder
+## moverla al recargar. Devuelve un diccionario:
+##   derecha, izquierda: mallas;
+##   apoyo: dónde sujeta la izquierda el guardamanos (null en la pistola, que
+##   la esconde fuera de la recarga);
+##   pozo: boca del cargador, o la ventana de carga en la escopeta;
+##   repuesto: cargador o cartucho que trae la izquierda;
+##   cartuchos: la escopeta carga cartucho a cartucho;
+##   elevacion: cuánto se sube y acerca el arma al recargar para que se vea
+##   la boca del cargador.
+static func manos(datos: DatosArma) -> Dictionary:
 	var tipo := _nombre_de(datos.tipo, "pistola")
 	var clave := "manos|" + tipo
 	if not _cache.has(clave):
@@ -313,18 +321,45 @@ static func manos(datos: DatosArma) -> Mesh:
 		var agarres := {"pistola": Vector2(0.025, -0.08), "subfusil": Vector2(0.072, -0.09), "rifle_asalto": Vector2(0.045, -0.095),
 			"escopeta": Vector2(0.037, -0.085), "francotirador": Vector2(0.067, -0.088)}
 		var g: Vector2 = agarres.get(tipo, Vector2(0.03, -0.08))
-		var piezas := []
 		var centro := Vector3(0, g.y, -g.x)
 		var eje := Vector3(0, 1, -0.22).normalized()
-		piezas.append_array(_mano(centro, eje, Vector3(0.55, 0, 0.83).normalized(), 0.02, guante, manga, Vector3(0.16, -0.24, 0.42), 1.0))
+		var derecha := Mallas.unir(_mano(centro, eje, Vector3(0.55, 0, 0.83).normalized(), 0.02, guante, manga,
+			Vector3(0.16, -0.24, 0.42), 1.0))
+		var izquierda := Mallas.unir(_mano(Vector3.ZERO, Vector3(0, 0, -1), Vector3(-0.75, -0.66, 0).normalized(), 0.026,
+			guante, manga, Vector3(-0.3, -0.3, 0.2), -1.0))
 		var apoyos := {"subfusil": Vector2(0.27, -0.04), "rifle_asalto": Vector2(0.46, -0.035), "escopeta": Vector2(0.3, -0.03),
 			"francotirador": Vector2(0.45, -0.04)}
+		var pozos := {"pistola": Vector2(0.015, -0.15), "subfusil": Vector2(0.185, -0.19), "rifle_asalto": Vector2(0.23, -0.18),
+			"escopeta": Vector2(0.15, -0.06), "francotirador": Vector2(0.175, -0.105)}
+		var pozo: Vector2 = pozos.get(tipo, Vector2(0.1, -0.12))
+		var apoyo: Variant = null
 		if apoyos.has(tipo):
 			var a: Vector2 = apoyos[tipo]
-			piezas.append_array(_mano(Vector3(0, a.y, -a.x), Vector3(0, 0, -1), Vector3(-0.75, -0.66, 0).normalized(), 0.026,
-				guante, manga, Vector3(-0.3, -0.3, 0.2), -1.0))
-		_cache[clave] = Mallas.unir(piezas)
+			apoyo = Vector3(0, a.y, -a.x)
+		var cartuchos := tipo == "escopeta"
+		_cache[clave] = {"derecha": derecha, "izquierda": izquierda, "apoyo": apoyo, "pozo": Vector3(0, pozo.y, -pozo.x),
+			"repuesto": _cartucho() if cartuchos else _cargador_suelto(tipo), "cartuchos": cartuchos,
+			"elevacion": Vector3(-0.06, 0.1, 0.03) if tipo == "pistola" else Vector3(-0.1, 0.13, 0.0)}
 	return _cache[clave]
+
+
+## Cargador suelto que la mano izquierda mete al recargar; su parte de arriba
+## queda a la altura del origen.
+static func _cargador_suelto(tipo: String) -> Mesh:
+	var polimero := Mallas.material_foto("metal_placa", Color(0.13, 0.13, 0.14), 7.0, 0.1, false, 0.6)
+	var metal := Mallas.material_foto("metal_placa", Color(0.42, 0.43, 0.46), 9.0, 0.85)
+	var alto := 0.11 if tipo == "pistola" else 0.14
+	var ancho := 0.026 if tipo == "pistola" else 0.032
+	var piezas := [_caja(Vector3(0, -alto * 0.5, 0), Vector3(0.024, alto, ancho), polimero),
+		_caja(Vector3(0, -alto - 0.005, 0), Vector3(0.028, 0.01, ancho + 0.006), metal),
+		_caja(Vector3(0, -0.004, 0), Vector3(0.018, 0.008, ancho - 0.006), _mat(Color(0.75, 0.6, 0.3), 0.3, 0.9))]
+	return Mallas.unir(piezas)
+
+
+## Cartucho de escopeta: tubo rojo con culote de latón, a lo largo de Z.
+static func _cartucho() -> Mesh:
+	return Mallas.unir([_cilindro(-0.03, 0.018, 0.011, _mat(Color(0.55, 0.06, 0.05), 0.5), 0.0, 0.0, 10),
+		_cilindro(-0.032, -0.018, 0.0115, _mat(Color(0.8, 0.62, 0.3), 0.25, 0.9), 0.0, 0.0, 10)])
 
 
 ## Una mano que rodea un cilindro de eje «eje» y radio «radio» en «centro».

@@ -271,31 +271,67 @@ func _material_piel() -> Material:
 	return m
 
 
+## Pelo hecho de mechones finos que nacen en la coronilla y siguen la forma
+## del cráneo: flequillo sobre la frente, laterales por encima de las orejas
+## y nuca. El del noble es largo y cae por detrás hasta los hombros.
 func _malla_pelo() -> Mesh:
-	var mat := Mallas.material(_pelo, 0.2)
+	var mat := Mallas.material(_pelo, 0.25)
+	var claro := Mallas.material(_pelo.lightened(0.12), 0.3)
+	var noble := variante == Variante.NOBLE
 	var partes := [
-		[Mallas.torno(PackedVector2Array([Vector2(0.122, 0.17), Vector2(0.118, 0.2), Vector2(0.1, 0.24),
-			Vector2(0.06, 0.272), Vector2(0.0, 0.282)]), 14, Vector2(0.92, 1.05), mat), Transform3D()],
-		# Nuca y laterales (media vuelta trasera, +Z)
-		[Mallas.torno(PackedVector2Array([Vector2(0.104, 0.04), Vector2(0.12, 0.1), Vector2(0.124, 0.17), Vector2(0.122, 0.19)]),
-			12, Vector2(0.92, 1.05), mat, false, -0.02, 0.52), Transform3D()],
+		# Casquete que tapa el cuero cabelludo entre los mechones
+		[Mallas.torno(PackedVector2Array([Vector2(0.118, 0.16), Vector2(0.116, 0.2), Vector2(0.098, 0.236),
+			Vector2(0.06, 0.262), Vector2(0.0, 0.27)]), 14, Vector2(0.9, 1.04), mat), Transform3D()],
+		[Mallas.torno(PackedVector2Array([Vector2(0.1, 0.03), Vector2(0.116, 0.1), Vector2(0.12, 0.16), Vector2(0.118, 0.19)]),
+			12, Vector2(0.9, 1.04), mat, false, -0.02, 0.52), Transform3D()],
 	]
-	# Mechones peinados hacia atrás
 	var azar := RandomNumberGenerator.new()
-	azar.seed = 17 + variante
-	var largo := 0.2 if variante == Variante.NOBLE else 0.14
-	for i in 11:
-		var a := lerpf(-PI * 0.95, -PI * 0.05, i / 10.0) + azar.randf_range(-0.1, 0.1)
-		var base := Vector3(cos(a) * 0.1, 0.24, sin(a) * 0.1)
-		var punta := base + Vector3(cos(a) * 0.04, -0.02, 0.0) + Vector3(0, azar.randf_range(-0.06, 0.0), largo)
-		partes.append([Mallas.tubo(PackedVector3Array([base, (base + punta) * 0.5 + Vector3(0, 0.03, 0), punta]),
-			PackedFloat32Array([0.04, 0.028, 0.0]), 6, mat), Transform3D()])
-	# Flequillo
-	for i in 4:
-		var x := lerpf(-0.07, 0.07, i / 3.0)
-		partes.append([Mallas.tubo(PackedVector3Array([Vector3(x, 0.25, -0.07), Vector3(x * 1.2, 0.22, -0.11), Vector3(x * 1.4 + 0.02, 0.17, -0.112)]),
-			PackedFloat32Array([0.026, 0.018, 0.0]), 6, mat), Transform3D()])
+	azar.seed = 31 + variante
+	var cantidad := 80 if noble else 62
+	for n in cantidad:
+		# Ángulo alrededor de la cabeza: −PI/2 es la frente (−Z), PI/2 la nuca.
+		var a := azar.randf() * TAU
+		var frente := maxf(0.0, -sin(a))
+		var nuca := maxf(0.0, sin(a))
+		var fin := lerpf(0.13, 0.19, frente)
+		if noble:
+			fin = lerpf(fin, -0.2, pow(nuca, 0.7))
+			fin = lerpf(fin, 0.19, frente)
+		else:
+			fin = lerpf(fin, 0.05, nuca)
+		fin += azar.randf_range(-0.02, 0.02)
+		var inicio := azar.randf_range(0.235, 0.262)
+		# El flequillo se peina hacia un lado.
+		var giro := azar.randf_range(-0.2, 0.2) + 0.6 * frente
+		var puntos := PackedVector3Array()
+		var radios := PackedFloat32Array()
+		var tramos := 7
+		for k in tramos:
+			var t := k / float(tramos - 1)
+			var y := lerpf(inicio, fin, t)
+			var separacion := 0.013 + sin(t * PI) * 0.01 + t * t * 0.008
+			puntos.append(_sobre_craneo(a + giro * t, y, separacion))
+			radios.append(lerpf(0.017, 0.012, t) if k < tramos - 1 else 0.0)
+		partes.append([Mallas.tubo(puntos, radios, 5, claro if n % 5 == 0 else mat), Transform3D()])
 	return Mallas.unir(partes)
+
+
+## Punto a «separacion» de la superficie del cráneo, en el ángulo «a» y a la
+## altura «y». Por debajo de la nuca baja recto (pelo largo).
+func _sobre_craneo(a: float, y: float, separacion: float) -> Vector3:
+	var perfil := [Vector2(0.06, 0.012), Vector2(0.095, 0.055), Vector2(0.11, 0.12), Vector2(0.108, 0.18),
+		Vector2(0.085, 0.23), Vector2(0.04, 0.255), Vector2(0.0, 0.262)]
+	var r := 0.1
+	if y >= perfil[0].y:
+		for i in perfil.size() - 1:
+			if y <= perfil[i + 1].y:
+				r = lerpf(perfil[i].x, perfil[i + 1].x, inverse_lerp(perfil[i].y, perfil[i + 1].y, y))
+				break
+	# Detrás y por debajo de la mandíbula, el pelo no se mete hacia el cuello.
+	if sin(a) > 0.0:
+		r = maxf(r, 0.1 * sin(a))
+	r += separacion
+	return Vector3(cos(a) * r * 0.86, y, sin(a) * r)
 
 
 func _malla_capucha() -> Mesh:

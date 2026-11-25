@@ -52,6 +52,10 @@ var en_reserva: int
 var _espera := 0.0
 var _recargando := false
 var _recarga_restante := 0.0
+var _recarga_total := 1.0
+var _manos := {}
+var _mano_izquierda: MeshInstance3D
+var _repuesto: MeshInstance3D
 var _destello_restante := 0.0
 var _posicion_reposo: Vector3
 
@@ -75,6 +79,7 @@ func _physics_process(delta: float) -> void:
 	_destello_restante -= delta
 	_destello.visible = _destello_restante > 0.0
 	_animar_modelo(delta)
+	_animar_manos()
 
 
 ## Cambia el arma activa. Sin munición indicada (-1), cargador y reserva quedan llenos.
@@ -109,6 +114,7 @@ func recargar() -> void:
 		return
 	_recargando = true
 	_recarga_restante = datos.tiempo_recarga * multiplicador_recarga
+	_recarga_total = maxf(_recarga_restante, 0.01)
 	if tirador and tirador.is_in_group("jugador"):
 		Sonido.reproducir("recarga")
 	recarga_iniciada.emit(datos.tiempo_recarga)
@@ -222,20 +228,94 @@ func _actualizar_modelo() -> void:
 	_franja.visible = false
 	($Modelo/Empunadura as Node3D).visible = false
 	if con_manos:
-		var manos := _modelo.get_node_or_null("Manos") as MeshInstance3D
-		if manos == null:
-			manos = MeshInstance3D.new()
-			manos.name = "Manos"
-			manos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_modelo.add_child(manos)
-		manos.mesh = ModeloArma.manos(datos)
-		manos.position = _cuerpo.position
+		_manos = ModeloArma.manos(datos)
+		var derecha := _malla_hija(_modelo, "Manos")
+		derecha.mesh = _manos["derecha"]
+		derecha.position = _cuerpo.position
+		_mano_izquierda = _malla_hija(_modelo, "ManoIzquierda")
+		_mano_izquierda.mesh = _manos["izquierda"]
+		_repuesto = _malla_hija(_mano_izquierda, "Repuesto")
+		_repuesto.mesh = _manos["repuesto"]
 	_boca.position.z = FONDO_MODELO - largo - 0.01
 
 
-## El modelo vuelve a su sitio tras el culatazo y baja durante la recarga.
+func _malla_hija(padre: Node3D, nombre: String) -> MeshInstance3D:
+	var malla := padre.get_node_or_null(nombre) as MeshInstance3D
+	if malla == null:
+		malla = MeshInstance3D.new()
+		malla.name = nombre
+		malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		padre.add_child(malla)
+	return malla
+
+
+## El modelo vuelve a su sitio tras el culatazo. Al recargar, con manos, se
+## ladea para mostrar la boca del cargador; sin manos, solo baja el cañón.
 func _animar_modelo(delta: float) -> void:
 	var suavizado := 1.0 - exp(-14.0 * delta)
-	var inclinacion := deg_to_rad(-35.0) if _recargando else 0.0
-	_modelo.position = _modelo.position.lerp(_posicion_reposo, suavizado)
+	var inclinacion := 0.0
+	var ladeo := 0.0
+	var reposo := _posicion_reposo
+	if _recargando:
+		inclinacion = deg_to_rad(4.0 if con_manos else -35.0)
+		if con_manos:
+			ladeo = deg_to_rad(35.0)
+			reposo += _manos.get("elevacion", Vector3.ZERO)
+	_modelo.position = _modelo.position.lerp(reposo, suavizado)
 	_modelo.rotation.x = lerpf(_modelo.rotation.x, inclinacion, suavizado)
+	_modelo.rotation.z = lerpf(_modelo.rotation.z, ladeo, suavizado)
+
+
+## Mano izquierda durante la recarga, por tramos según el avance (0 a 1):
+## va a la boca del cargador, baja fuera de la vista, vuelve con un cargador
+## nuevo, lo mete con un golpe y regresa al guardamanos. La escopeta, en
+## cambio, mete tres cartuchos uno tras otro.
+func _animar_manos() -> void:
+	if _mano_izquierda == null:
+		return
+	var fondo := Vector3(0.0, 0.0, FONDO_MODELO)
+	var pozo: Vector3 = _manos["pozo"] + fondo
+	var apoyo: Variant = _manos["apoyo"]
+	var abajo := pozo + Vector3(-0.1, -0.34, 0.12)
+	var reposo: Vector3 = (apoyo as Vector3) + fondo if apoyo != null else abajo
+	if not _recargando:
+		_mano_izquierda.visible = apoyo != null
+		_mano_izquierda.position = reposo
+		_repuesto.visible = false
+		return
+	_mano_izquierda.visible = true
+	var p := clampf(1.0 - _recarga_restante / _recarga_total, 0.0, 1.0)
+	var claves: Array
+	var con_repuesto := false
+	if _manos["cartuchos"]:
+		var ventana := pozo + Vector3(-0.025, -0.03, 0.0)
+		var cerca := ventana + Vector3(-0.05, -0.12, 0.06)
+		if p < 0.1 or p > 0.9:
+			claves = [[0.0, reposo], [0.1, cerca], [0.9, cerca], [1.0, reposo]]
+		else:
+			# Tres idas y vueltas a la ventana de carga
+			var q := fmod((p - 0.1) / 0.8 * 3.0, 1.0)
+			con_repuesto = q < 0.55
+			_mano_izquierda.position = _entre([[0.0, cerca], [0.55, ventana], [1.0, cerca]], q)
+			_repuesto.visible = con_repuesto
+			_repuesto.position = Vector3(0, 0.03, -0.01)
+			return
+	else:
+		var debajo := pozo + Vector3(0.0, -0.06, 0.0)
+		claves = [[0.0, reposo], [0.15, debajo], [0.4, abajo], [0.7, debajo], [0.76, debajo + Vector3(0, 0.015, 0)],
+			[0.84, debajo], [1.0, reposo]]
+		con_repuesto = p >= 0.4 and p < 0.76
+	_mano_izquierda.position = _entre(claves, p)
+	_repuesto.visible = con_repuesto
+	_repuesto.position = Vector3(0.0, 0.06, 0.0)
+
+
+## Interpolación suave entre claves [tiempo, posición].
+static func _entre(claves: Array, t: float) -> Vector3:
+	for i in claves.size() - 1:
+		var a: Array = claves[i]
+		var b: Array = claves[i + 1]
+		if t <= b[0]:
+			var u := smoothstep(0.0, 1.0, inverse_lerp(a[0], b[0], t))
+			return (a[1] as Vector3).lerp(b[1], u)
+	return claves[-1][1]
