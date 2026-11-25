@@ -56,6 +56,12 @@ var _recarga_total := 1.0
 var _manos := {}
 var _mano_izquierda: MeshInstance3D
 var _repuesto: MeshInstance3D
+var _cargador: MeshInstance3D
+var _movil: MeshInstance3D
+var _tipo := ""
+## Bombeo o cerrojo tras cada disparo (escopeta y francotirador, con manos).
+var _accion_restante := 0.0
+var _accion_total := 1.0
 var _destello_restante := 0.0
 var _posicion_reposo: Vector3
 
@@ -70,6 +76,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_espera = maxf(_espera - delta, 0.0)
+	_accion_restante = maxf(_accion_restante - delta, 0.0)
 
 	if _recargando:
 		_recarga_restante -= delta
@@ -137,6 +144,9 @@ func agregar_reserva(fraccion: float) -> void:
 func _disparar() -> void:
 	en_cargador -= 1
 	_espera = 1.0 / datos.disparos_por_segundo
+	if _movil and en_cargador > 0:
+		_accion_total = _espera
+		_accion_restante = _espera
 
 	var origen: Node3D = mira if mira else get_viewport().get_camera_3d()
 	var espacio := get_world_3d().direct_space_state
@@ -236,6 +246,18 @@ func _actualizar_modelo() -> void:
 		_mano_izquierda.mesh = _manos["izquierda"]
 		_repuesto = _malla_hija(_mano_izquierda, "Repuesto")
 		_repuesto.mesh = _manos["repuesto"]
+		# Con manos, el cargador y la corredera o el cerrojo van aparte para moverlos.
+		_cuerpo.mesh = resultado[2]
+		_cargador = _malla_hija(_modelo, "Cargador")
+		_cargador.mesh = resultado[3]
+		_movil = _malla_hija(_modelo, "Movil")
+		_movil.mesh = resultado[4]
+		_movil.position = _cuerpo.position
+		_movil.rotation = Vector3.ZERO
+		if resultado[4] == null:
+			_movil = null
+		_tipo = datos.tipo.resource_path.get_file().get_basename() if datos.tipo else ""
+		_accion_restante = 0.0
 	_boca.position.z = FONDO_MODELO - largo - 0.01
 
 
@@ -267,9 +289,10 @@ func _animar_modelo(delta: float) -> void:
 
 
 ## Mano izquierda durante la recarga, por tramos según el avance (0 a 1):
-## va a la boca del cargador, baja fuera de la vista, vuelve con un cargador
-## nuevo, lo mete con un golpe y regresa al guardamanos. La escopeta, en
-## cambio, mete tres cartuchos uno tras otro.
+## saca el cargador y lo baja fuera de la vista, vuelve con uno nuevo, lo mete
+## con un golpe y regresa al guardamanos. La escopeta, en cambio, mete tres
+## cartuchos uno tras otro. Fuera de la recarga, la escopeta bombea y el
+## francotirador acciona el cerrojo después de cada disparo.
 func _animar_manos() -> void:
 	if _mano_izquierda == null:
 		return
@@ -277,37 +300,55 @@ func _animar_manos() -> void:
 	var pozo: Vector3 = _manos["pozo"] + fondo
 	var apoyo: Variant = _manos["apoyo"]
 	var abajo := pozo + Vector3(-0.1, -0.34, 0.12)
+	var debajo := pozo + Vector3(0.0, -0.06, 0.0)
 	var reposo: Vector3 = (apoyo as Vector3) + fondo if apoyo != null else abajo
+	_cargador.position = fondo
+	_cargador.visible = true
+	_repuesto.visible = false
 	if not _recargando:
 		_mano_izquierda.visible = apoyo != null
 		_mano_izquierda.position = reposo
-		_repuesto.visible = false
+		_animar_accion(fondo)
 		return
 	_mano_izquierda.visible = true
+	if _movil:
+		_movil.position = fondo
+		_movil.rotation = Vector3.ZERO
 	var p := clampf(1.0 - _recarga_restante / _recarga_total, 0.0, 1.0)
-	var claves: Array
-	var con_repuesto := false
 	if _manos["cartuchos"]:
 		var ventana := pozo + Vector3(-0.025, -0.03, 0.0)
 		var cerca := ventana + Vector3(-0.05, -0.12, 0.06)
 		if p < 0.1 or p > 0.9:
-			claves = [[0.0, reposo], [0.1, cerca], [0.9, cerca], [1.0, reposo]]
-		else:
-			# Tres idas y vueltas a la ventana de carga
-			var q := fmod((p - 0.1) / 0.8 * 3.0, 1.0)
-			con_repuesto = q < 0.55
-			_mano_izquierda.position = _entre([[0.0, cerca], [0.55, ventana], [1.0, cerca]], q)
-			_repuesto.visible = con_repuesto
-			_repuesto.position = Vector3(0, 0.03, -0.01)
+			_mano_izquierda.position = _entre([[0.0, reposo], [0.1, cerca], [0.9, cerca], [1.0, reposo]], p)
 			return
-	else:
-		var debajo := pozo + Vector3(0.0, -0.06, 0.0)
-		claves = [[0.0, reposo], [0.15, debajo], [0.4, abajo], [0.7, debajo], [0.76, debajo + Vector3(0, 0.015, 0)],
-			[0.84, debajo], [1.0, reposo]]
-		con_repuesto = p >= 0.4 and p < 0.76
-	_mano_izquierda.position = _entre(claves, p)
-	_repuesto.visible = con_repuesto
-	_repuesto.position = Vector3(0.0, 0.06, 0.0)
+		# Tres idas y vueltas a la ventana de carga
+		var q := fmod((p - 0.1) / 0.8 * 3.0, 1.0)
+		_mano_izquierda.position = _entre([[0.0, cerca], [0.55, ventana], [1.0, cerca]], q)
+		_repuesto.visible = q < 0.55
+		_repuesto.position = Vector3(0, 0.03, -0.01)
+		return
+	_mano_izquierda.position = _entre([[0.0, reposo], [0.15, debajo], [0.4, abajo], [0.7, debajo],
+		[0.76, debajo + Vector3(0, 0.015, 0)], [0.84, debajo], [1.0, reposo]], p)
+	# El cargador sale con la mano y entra con ella.
+	if p >= 0.15 and p < 0.7:
+		_cargador.position = fondo + _mano_izquierda.position - debajo
+
+
+## Bombeo de la escopeta (corredera y mano hacia atrás y adelante) y cerrojo
+## del francotirador (sube la palanca, va atrás, vuelve y baja).
+func _animar_accion(fondo: Vector3) -> void:
+	if _movil == null:
+		return
+	var q := 1.0 - _accion_restante / _accion_total if _accion_restante > 0.0 else 1.0
+	_movil.position = fondo
+	_movil.rotation = Vector3.ZERO
+	if _tipo == "escopeta":
+		var atras := Vector3(0, 0, 0.09 * sin(PI * smoothstep(0.1, 0.7, q)))
+		_movil.position += atras
+		_mano_izquierda.position += atras
+	elif _tipo == "francotirador":
+		_movil.rotation.z = deg_to_rad(65.0) * (smoothstep(0.05, 0.25, q) - smoothstep(0.8, 0.95, q))
+		_movil.position.z += 0.07 * (smoothstep(0.25, 0.45, q) - smoothstep(0.55, 0.78, q))
 
 
 ## Interpolación suave entre claves [tiempo, posición].

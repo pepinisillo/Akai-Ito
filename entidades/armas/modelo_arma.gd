@@ -6,7 +6,8 @@ extends RefCounted
 ##
 ## Ejes: la parte trasera del arma está en z = 0 y la boca hacia −Z; y = 0 es la
 ## línea del cañón y la empuñadura queda debajo. «construir» devuelve la malla y
-## el largo total (para colocar la boca).
+## el largo total (para colocar la boca); también, por separado, la malla sin
+## piezas móviles, el cargador y la corredera de bombeo o el cerrojo.
 
 const TIPOS := ["pistola", "subfusil", "escopeta", "rifle_asalto", "francotirador"]
 
@@ -102,6 +103,10 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 
 	var s := largo_base / 0.3 if tipo == "pistola" else 1.0
 	var piezas := []
+	# Piezas que se mueven aparte: el cargador (se saca al recargar) y la
+	# corredera de bombeo o el cerrojo (se accionan tras cada disparo).
+	var del_cargador := []
+	var movil := []
 	var largo_cuerpo := 0.0
 	var radio_canon := 0.011
 	var largo_canon := 0.0
@@ -127,10 +132,13 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 			# Cachas con textura y base del cargador
 			piezas.append(_lado(PackedVector2Array([Vector2(0.008, -0.04), Vector2(0.045, -0.04), Vector2(0.034, -0.115), Vector2(-0.004, -0.115)]),
 				0.034, goma))
-			piezas.append(_lado(PackedVector2Array([Vector2(-0.014, -0.13), Vector2(0.042, -0.13), Vector2(0.044, -0.138), Vector2(-0.016, -0.138)]),
+			# Cargador: cuerpo escondido dentro de la empuñadura y base que asoma
+			del_cargador.append(_lado(PackedVector2Array([Vector2(0.006, -0.035), Vector2(0.042, -0.035), Vector2(0.03, -0.13), Vector2(-0.008, -0.13)]),
+				0.022, metal))
+			del_cargador.append(_lado(PackedVector2Array([Vector2(-0.014, -0.13), Vector2(0.042, -0.13), Vector2(0.044, -0.138), Vector2(-0.016, -0.138)]),
 				0.033, brillo if cargador == "cargador_rapido" else metal))
 			if cargador == "cargador_ampliado":
-				piezas.append(_lado(PackedVector2Array([Vector2(-0.012, -0.138), Vector2(0.04, -0.138), Vector2(0.036, -0.18), Vector2(-0.01, -0.18)]),
+				del_cargador.append(_lado(PackedVector2Array([Vector2(-0.012, -0.138), Vector2(0.04, -0.138), Vector2(0.036, -0.18), Vector2(-0.01, -0.18)]),
 					0.028, polimero))
 			largo_canon = 0.012
 			radio_canon = 0.008
@@ -142,10 +150,10 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 				Vector2(largo_cuerpo - 0.02, 0.03), Vector2(0.02, 0.03), Vector2(0.0, 0.02)]), 0.042, metal))
 			piezas.append(_lado(PackedVector2Array([Vector2(0.05, -0.035), Vector2(0.1, -0.035), Vector2(0.09, -0.14), Vector2(0.045, -0.14)]), 0.034, polimero))
 			var largo_cargador := 0.2 if cargador == "cargador_ampliado" else 0.14
-			piezas.append(_lado(PackedVector2Array([Vector2(0.16, -0.035), Vector2(0.19, -0.035), Vector2(0.2, -0.035 - largo_cargador),
+			del_cargador.append(_lado(PackedVector2Array([Vector2(0.16, -0.035), Vector2(0.19, -0.035), Vector2(0.2, -0.035 - largo_cargador),
 				Vector2(0.17, -0.035 - largo_cargador)]), 0.026, polimero))
 			if cargador == "cargador_rapido":
-				piezas.append(_lado(PackedVector2Array([Vector2(0.16, -0.035), Vector2(0.19, -0.035), Vector2(0.2, -0.175), Vector2(0.17, -0.175)]), 0.026, polimero, 0.028))
+				del_cargador.append(_lado(PackedVector2Array([Vector2(0.16, -0.035), Vector2(0.19, -0.035), Vector2(0.2, -0.175), Vector2(0.17, -0.175)]), 0.026, polimero, 0.028))
 			piezas.append(_caja(Vector3(0, -0.04, -0.13), Vector3(0.03, 0.02, 0.05), polimero))
 			# Guardamonte
 			piezas.append([Mallas.tubo(PackedVector3Array([Vector3(0, -0.035, -0.105), Vector3(0, -0.065, -0.115), Vector3(0, -0.07, -0.145), Vector3(0, -0.035, -0.16)]),
@@ -175,10 +183,10 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 			for k in range(6, -1, -1):
 				var t := k / 6.0
 				curva.append(Vector2(0.18 + t * t * 0.05 + t * 0.02, -0.045 - t * largo_c))
-			piezas.append(_lado(curva, 0.026, polimero))
+			del_cargador.append(_lado(curva, 0.026, polimero))
 			if cargador == "cargador_rapido":
-				piezas.append(_lado(curva, 0.026, polimero, 0.028))
-				piezas.append(_caja(Vector3(0.014, -0.11, -0.17), Vector3(0.03, 0.012, 0.045), brillo))
+				del_cargador.append(_lado(curva, 0.026, polimero, 0.028))
+				del_cargador.append(_caja(Vector3(0.014, -0.11, -0.17), Vector3(0.03, 0.012, 0.045), brillo))
 			largo_canon = 0.12
 			f_mira = 0.12
 		"escopeta":
@@ -194,7 +202,7 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 			var estrias := PackedVector2Array()
 			for k in 9:
 				estrias.append(Vector2(0.022 if k % 2 == 0 else 0.019, k * 0.018))
-			piezas.append(_torno(estrias, largo_cuerpo + 0.05, polimero, -0.028))
+			movil.append(_torno(estrias, largo_cuerpo + 0.05, polimero, -0.028))
 			if cargador == "cargador_rapido":
 				for k in 4:
 					piezas.append(_cilindro(0.06 + k * 0.025, 0.06 + k * 0.025 + 0.018, 0.01, brillo, -0.01, 0.03, 8))
@@ -206,10 +214,10 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 			# Guardamanos largo y biela del cerrojo
 			piezas.append(_lado(PackedVector2Array([Vector2(largo_cuerpo, -0.04), Vector2(largo_cuerpo + 0.25, -0.032), Vector2(largo_cuerpo + 0.25, 0.012),
 				Vector2(largo_cuerpo, 0.02)]), 0.05, polimero))
-			piezas.append([Mallas.tubo(PackedVector3Array([Vector3(0.02, 0.01, -0.07), Vector3(0.06, -0.01, -0.07), Vector3(0.07, -0.03, -0.065)]),
+			movil.append([Mallas.tubo(PackedVector3Array([Vector3(0.02, 0.01, -0.07), Vector3(0.06, -0.01, -0.07), Vector3(0.07, -0.03, -0.065)]),
 				PackedFloat32Array([0.006, 0.006, 0.012]), 6, acento), Transform3D()])
 			piezas.append(_lado(PackedVector2Array([Vector2(0.05, -0.035), Vector2(0.1, -0.035), Vector2(0.08, -0.14), Vector2(0.035, -0.135)]), 0.032, polimero))
-			piezas.append(_lado(PackedVector2Array([Vector2(0.15, -0.035), Vector2(0.2, -0.035), Vector2(0.2, -0.09 if cargador != "cargador_ampliado" else -0.12),
+			del_cargador.append(_lado(PackedVector2Array([Vector2(0.15, -0.035), Vector2(0.2, -0.035), Vector2(0.2, -0.09 if cargador != "cargador_ampliado" else -0.12),
 				Vector2(0.15, -0.09 if cargador != "cargador_ampliado" else -0.12)]), 0.03, polimero))
 			# Bípode plegado
 			for lado in [-1.0, 1.0]:
@@ -295,7 +303,10 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 		piezas.append(_caja(Vector3(ancho * 0.5 * lado, 0.0 if tipo != "pistola" else 0.02, -largo_cuerpo * 0.5),
 			Vector3(0.003, 0.006, largo_cuerpo * 0.55), brillo))
 
-	return [Mallas.unir(piezas), f_canon]
+	# [malla completa, largo, malla sin piezas móviles, cargador, corredera o cerrojo]
+	return [Mallas.unir(piezas + del_cargador + movil), f_canon, Mallas.unir(piezas),
+		Mallas.unir(del_cargador) if not del_cargador.is_empty() else null,
+		Mallas.unir(movil) if not movil.is_empty() else null]
 
 
 # --- Manos en primera persona -------------------------------------------------
@@ -307,7 +318,8 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 ##   apoyo: dónde sujeta la izquierda el guardamanos (null en la pistola, que
 ##   la esconde fuera de la recarga);
 ##   pozo: boca del cargador, o la ventana de carga en la escopeta;
-##   repuesto: cargador o cartucho que trae la izquierda;
+##   repuesto: cartucho que trae la izquierda en la escopeta (las demás
+##   sacan y meten su propio cargador);
 ##   cartuchos: la escopeta carga cartucho a cartucho;
 ##   elevacion: cuánto se sube y acerca el arma al recargar para que se vea
 ##   la boca del cargador.
@@ -338,22 +350,9 @@ static func manos(datos: DatosArma) -> Dictionary:
 			apoyo = Vector3(0, a.y, -a.x)
 		var cartuchos := tipo == "escopeta"
 		_cache[clave] = {"derecha": derecha, "izquierda": izquierda, "apoyo": apoyo, "pozo": Vector3(0, pozo.y, -pozo.x),
-			"repuesto": _cartucho() if cartuchos else _cargador_suelto(tipo), "cartuchos": cartuchos,
-			"elevacion": Vector3(-0.06, 0.1, 0.03) if tipo == "pistola" else Vector3(-0.1, 0.13, 0.0)}
+			"repuesto": _cartucho() if cartuchos else null, "cartuchos": cartuchos,
+			"elevacion": {"pistola": Vector3(-0.06, 0.1, 0.03), "francotirador": Vector3(-0.07, 0.1, -0.1)}.get(tipo, Vector3(-0.1, 0.13, 0.0))}
 	return _cache[clave]
-
-
-## Cargador suelto que la mano izquierda mete al recargar; su parte de arriba
-## queda a la altura del origen.
-static func _cargador_suelto(tipo: String) -> Mesh:
-	var polimero := Mallas.material_foto("metal_placa", Color(0.13, 0.13, 0.14), 7.0, 0.1, false, 0.6)
-	var metal := Mallas.material_foto("metal_placa", Color(0.42, 0.43, 0.46), 9.0, 0.85)
-	var alto := 0.11 if tipo == "pistola" else 0.14
-	var ancho := 0.026 if tipo == "pistola" else 0.032
-	var piezas := [_caja(Vector3(0, -alto * 0.5, 0), Vector3(0.024, alto, ancho), polimero),
-		_caja(Vector3(0, -alto - 0.005, 0), Vector3(0.028, 0.01, ancho + 0.006), metal),
-		_caja(Vector3(0, -0.004, 0), Vector3(0.018, 0.008, ancho - 0.006), _mat(Color(0.75, 0.6, 0.3), 0.3, 0.9))]
-	return Mallas.unir(piezas)
 
 
 ## Cartucho de escopeta: tubo rojo con culote de latón, a lo largo de Z.
