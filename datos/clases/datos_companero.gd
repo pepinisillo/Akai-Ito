@@ -9,6 +9,10 @@ extends Resource
 ## Aspecto provisional: color del abrigo y si tiene ojos rojos (vampiro).
 @export var color_abrigo := Color(0.72, 0.76, 0.86)
 @export var ojos_rojos := true
+## Modelo 3D (escena o .glb) que reemplaza a las formas provisionales.
+## Vacío: se busca «res://modelos/locales/<id>.glb»; si tampoco existe,
+## se usan las formas provisionales. Ver docs/modelos.md.
+@export var modelo: PackedScene
 
 @export_group("Seguir")
 @export var velocidad := 5.0

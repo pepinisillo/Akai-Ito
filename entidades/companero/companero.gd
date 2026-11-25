@@ -19,6 +19,10 @@ const ALTURA_OJOS := 1.55
 const ALTURA_PECHO_ENEMIGO := 1.0
 const BAJADA_ARRODILLADO := 0.55
 const DISTANCIA_AYUDAR := 1.6
+const CARPETA_MODELOS := "res://modelos/locales/"
+## Velocidad horizontal a partir de la cual se considera que camina.
+const VELOCIDAD_CAMINAR := 0.5
+const MEZCLA_ANIMACION := 0.2
 
 @export var datos: DatosCompanero
 ## Datos que se usan si el jugador eligió al mismo personaje que «datos»
@@ -40,12 +44,15 @@ var _tiempo_en_objetivo := 0.0
 var _temporizador_ruta := 0.0
 var _temporizador_objetivo := 0.0
 var _progreso_ayuda := 0.0
+## AnimationPlayer del modelo externo, si lo hay.
+var _animador: AnimationPlayer
 
 
 func _ready() -> void:
 	if datos_alternativos and Partida.personaje == datos.id:
 		datos = datos_alternativos
 	_aplicar_aspecto()
+	_cargar_modelo()
 	_salud.configurar(datos.vida)
 	_salud.cambio.connect(func(_a: float, _m: float) -> void: _emitir_vida())
 	_salud.murio.connect(_al_quedar_sin_vida)
@@ -77,8 +84,11 @@ func _physics_process(delta: float) -> void:
 	velocity.z = horizontal.y
 	move_and_slide()
 
-	var altura := -BAJADA_ARRODILLADO if estado == Estado.DERRIBADO else 0.0
+	# Con animación propia de derribo, el modelo no se hunde: la animación lo arrodilla.
+	var hundir := estado == Estado.DERRIBADO and not _tiene_animacion("derribado")
+	var altura := -BAJADA_ARRODILLADO if hundir else 0.0
 	_modelo.position.y = lerpf(_modelo.position.y, altura, 1.0 - exp(-10.0 * delta))
+	_animar()
 
 
 ## Punto de entrada del daño de los enemigos.
@@ -210,6 +220,60 @@ func _aplicar_aspecto() -> void:
 	abrigo.albedo_color = datos.color_abrigo
 	($Modelo/Cuerpo as MeshInstance3D).material_override = abrigo
 	$Modelo/Ojos.visible = datos.ojos_rojos
+
+
+## Cambia las formas provisionales por un modelo externo, si existe.
+func _cargar_modelo() -> void:
+	var escena := datos.modelo
+	var ruta := CARPETA_MODELOS + datos.id + ".glb"
+	if escena == null and ResourceLoader.exists(ruta):
+		escena = load(ruta) as PackedScene
+	if escena == null:
+		return
+	var instancia := escena.instantiate() as Node3D
+	if instancia == null:
+		push_warning("El modelo de %s no es un Node3D." % datos.id)
+		return
+	instancia.name = "Externo"
+	_modelo.add_child(instancia)
+	for forma in ["Cuerpo", "Cabeza", "Ojos"]:
+		_modelo.get_node(forma).visible = false
+	var animadores := instancia.find_children("*", "AnimationPlayer", true, false)
+	if not animadores.is_empty():
+		_animador = animadores[0] as AnimationPlayer
+
+
+## Nombre de la animación que corresponde al estado y la velocidad.
+## Si el modelo no tiene esa animación, se usa la siguiente de la lista.
+func _animacion_deseada() -> Array[String]:
+	var rapidez := Vector2(velocity.x, velocity.z).length()
+	match estado:
+		Estado.DERRIBADO:
+			return ["derribado", "reposo"]
+		Estado.AYUDAR:
+			if rapidez < VELOCIDAD_CAMINAR:
+				return ["ayudar", "reposo"]
+	if rapidez > (datos.velocidad + datos.velocidad_correr) * 0.5:
+		return ["correr", "caminar", "reposo"]
+	if rapidez > VELOCIDAD_CAMINAR:
+		return ["caminar", "reposo"]
+	if _enemigo != null:
+		return ["disparar", "reposo"]
+	return ["reposo"]
+
+
+func _animar() -> void:
+	if _animador == null:
+		return
+	for nombre in _animacion_deseada():
+		if _animador.has_animation(nombre):
+			if _animador.current_animation != nombre:
+				_animador.play(nombre, MEZCLA_ANIMACION)
+			return
+
+
+func _tiene_animacion(nombre: String) -> bool:
+	return _animador != null and _animador.has_animation(nombre)
 
 
 func _emitir_vida() -> void:
