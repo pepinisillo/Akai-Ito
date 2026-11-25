@@ -215,6 +215,10 @@ Cada paso termina jugable y con su propio commit.
 
 18. **Menú de pausa y opciones:** Esc abre la pausa (continuar, opciones, volver al menú, salir). Opciones de sensibilidad, volumen, pantalla completa y controles táctiles, guardadas en `user://opciones.cfg` y accesibles también desde el menú de inicio.
 
+19. **Exportación:** presets de Linux, Windows y Android en `export_presets.cfg` e ícono propio del juego.
+
+20. **Resumen de misión:** al superar una misión, pantalla con tiempo, enemigos derrotados, daño, críticos, dinero ganado y derribos. El mejor tiempo de cada misión se guarda por personaje y el menú lo muestra con una marca.
+
 ## Riesgos
 
 - **IA de enemigos demasiado compleja:** cada enemigo es una máquina de estados pequeña (perseguir, atacar, cubrirse) en su propio script, sin árboles de comportamiento.

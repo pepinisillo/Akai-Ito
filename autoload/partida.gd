@@ -18,6 +18,8 @@ var experiencia := 0
 var puntos := 0
 ## Rango comprado de cada mejora, por id.
 var rangos: Dictionary = {}
+## Misiones superadas: { "mision_1": { "yuu": mejor tiempo en segundos } }.
+var misiones: Dictionary = {}
 
 
 func _ready() -> void:
@@ -80,6 +82,24 @@ func bonificacion(efecto: DatosMejora.Efecto) -> float:
 	return total
 
 
+## Anota una misión superada con el personaje actual. Devuelve true si el
+## tiempo es el mejor hasta ahora con ese personaje.
+func registrar_mision(mision: String, segundos: float) -> bool:
+	var tiempos: Dictionary = misiones.get(mision, {})
+	var anterior: float = tiempos.get(personaje, INF)
+	var record := segundos < anterior
+	if record:
+		tiempos[personaje] = snappedf(segundos, 0.1)
+	misiones[mision] = tiempos
+	guardar()
+	return record
+
+
+## Mejor tiempo de una misión con un personaje, o -1 si no la ha superado.
+func mejor_tiempo(mision: String, id_personaje := personaje) -> float:
+	return misiones.get(mision, {}).get(id_personaje, -1.0)
+
+
 ## Vuelve al principio: nivel 1, sin mejoras ni dinero.
 func reiniciar() -> void:
 	dinero = 0
@@ -87,6 +107,7 @@ func reiniciar() -> void:
 	experiencia = 0
 	puntos = 0
 	rangos.clear()
+	misiones.clear()
 	guardar()
 	dinero_cambiado.emit(dinero)
 	experiencia_cambiada.emit(experiencia, experiencia_necesaria(), nivel)
@@ -98,7 +119,7 @@ func guardar() -> void:
 	if archivo:
 		archivo.store_string(JSON.stringify({
 			"dinero": dinero, "nivel": nivel, "experiencia": experiencia,
-			"puntos": puntos, "rangos": rangos}, "\t"))
+			"puntos": puntos, "rangos": rangos, "misiones": misiones}, "\t"))
 
 
 func cargar() -> void:
@@ -114,3 +135,12 @@ func cargar() -> void:
 	rangos.clear()
 	for clave in datos.get("rangos", {}):
 		rangos[clave] = int(datos["rangos"][clave])
+	misiones.clear()
+	var guardadas: Variant = datos.get("misiones", {})
+	if guardadas is Dictionary:
+		for mision in guardadas:
+			if guardadas[mision] is Dictionary:
+				var tiempos := {}
+				for id in guardadas[mision]:
+					tiempos[id] = float(guardadas[mision][id])
+				misiones[mision] = tiempos

@@ -42,6 +42,7 @@ func _reiniciar_progreso() -> void:
 	Partida.reiniciar()
 	%BotonReiniciar.text = "Progreso reiniciado"
 	_mostrar_progreso()
+	_mostrar_personaje()
 
 
 func _cambiar_personaje() -> void:
@@ -52,6 +53,14 @@ func _cambiar_personaje() -> void:
 
 func _mostrar_personaje() -> void:
 	%BotonPersonaje.text = "Personaje: %s" % PERSONAJES.get(Partida.personaje, Partida.personaje)
+	_mostrar_mision(%BotonMision1, "Misión 1", "mision_1")
+	_mostrar_mision(%BotonMision2, "Misión 2", "mision_2")
+
+
+## Marca la misión superada con el personaje elegido y su mejor tiempo.
+func _mostrar_mision(boton: Button, titulo: String, mision: String) -> void:
+	var mejor := Partida.mejor_tiempo(mision)
+	boton.text = titulo if mejor < 0.0 else "%s  ✓ %s" % [titulo, ResumenMision.formato_tiempo(mejor)]
 
 
 func _jugar(escena: String) -> void:
