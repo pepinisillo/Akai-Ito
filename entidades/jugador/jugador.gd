@@ -8,17 +8,23 @@ extends CharacterBody3D
 @export var datos: DatosMovimiento
 
 @onready var _cabeza: Node3D = $Cabeza
+@onready var _camara: CamaraJugador = $Cabeza/Camara
+@onready var _arma: Arma = $Cabeza/Camara/Arma
+@onready var _hud: Hud = $Hud
 @onready var _colision: CollisionShape3D = $Colision
 @onready var _detector_techo: ShapeCast3D = $DetectorTecho
 
 var _gravedad: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _agachado := false
 var _altura_actual: float
+## Evita que el clic que vuelve a capturar el mouse dispare el arma.
+var _esperar_soltar_gatillo := false
 
 
 func _ready() -> void:
 	_altura_actual = datos.altura_de_pie
 	_aplicar_altura()
+	_conectar_arma()
 	_capturar_mouse(true)
 
 
@@ -27,6 +33,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_capturar_mouse(false)
 	elif evento is InputEventMouseButton and evento.pressed and not _mouse_capturado():
 		_capturar_mouse(true)
+		_esperar_soltar_gatillo = true
 	elif evento is InputEventMouseMotion and _mouse_capturado():
 		_girar_camara(evento.relative)
 
@@ -42,6 +49,26 @@ func _physics_process(delta: float) -> void:
 
 	_mover_en_horizontal(delta)
 	move_and_slide()
+	_controlar_arma()
+
+
+func _conectar_arma() -> void:
+	_arma.excluir = [get_rid()]
+	_arma.disparo_realizado.connect(_camara.aplicar_disparo)
+	_arma.municion_cambiada.connect(_hud.mostrar_municion)
+	_arma.recarga_iniciada.connect(_hud.mostrar_recarga)
+	_arma.recarga_terminada.connect(_hud.ocultar_recarga)
+	_hud.mostrar_municion(_arma.en_cargador, _arma.en_reserva)
+
+
+func _controlar_arma() -> void:
+	if not Input.is_action_pressed("disparar"):
+		_esperar_soltar_gatillo = false
+	elif not _esperar_soltar_gatillo:
+		_arma.apretar_gatillo(Input.is_action_just_pressed("disparar"))
+
+	if Input.is_action_just_pressed("recargar"):
+		_arma.recargar()
 
 
 func _girar_camara(desplazamiento: Vector2) -> void:

@@ -1,0 +1,55 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://entidades/armas/arma.gd" id="1_script"]
+[ext_resource type="Resource" path="res://datos/armas/pistola_inicial.tres" id="2_datos"]
+[ext_resource type="PackedScene" path="res://entidades/armas/impacto.tscn" id="3_impacto"]
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.18, 0.18, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="cuerpo"]
+material = SubResource("metal")
+size = Vector3(0.07, 0.09, 0.3)
+
+[sub_resource type="BoxMesh" id="empunadura"]
+material = SubResource("metal")
+size = Vector3(0.06, 0.15, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="fuego"]
+shading_mode = 0
+albedo_color = Color(1, 0.78, 0.35, 1)
+
+[sub_resource type="QuadMesh" id="fogonazo"]
+material = SubResource("fuego")
+size = Vector2(0.14, 0.14)
+
+[node name="Arma" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, -0.2, -0.42)
+script = ExtResource("1_script")
+datos = ExtResource("2_datos")
+escena_impacto = ExtResource("3_impacto")
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="Cuerpo" type="MeshInstance3D" parent="Modelo"]
+cast_shadow = 0
+mesh = SubResource("cuerpo")
+
+[node name="Empunadura" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, -0.1, 0.09)
+cast_shadow = 0
+mesh = SubResource("empunadura")
+
+[node name="Boca" type="Marker3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.17)
+
+[node name="Destello" type="Node3D" parent="Modelo/Boca"]
+
+[node name="Fogonazo" type="MeshInstance3D" parent="Modelo/Boca/Destello"]
+cast_shadow = 0
+mesh = SubResource("fogonazo")
+
+[node name="Luz" type="OmniLight3D" parent="Modelo/Boca/Destello"]
+light_color = Color(1, 0.75, 0.4, 1)
+light_energy = 2.5
+omni_range = 4.0

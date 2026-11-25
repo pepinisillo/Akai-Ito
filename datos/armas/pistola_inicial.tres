@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosArma" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_arma.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+nombre = "Pistola inicial"
+dano = 12.0
+disparos_por_segundo = 4.0
+perdigones = 1
+dispersion_grados = 0.6
+alcance = 40.0
+automatica = false
+cargador = 12
+reserva_maxima = 72
+tiempo_recarga = 1.3
+retroceso_vertical = 1.6
+retroceso_horizontal = 0.5
+recuperacion_retroceso = 9.0
+sacudida = 0.25
