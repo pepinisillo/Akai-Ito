@@ -171,7 +171,9 @@ res://
 │   ├── contorno.gdshader              # Contorno negro de pantalla, por diferencias de profundidad
 │   └── barra_vida.gdshader            # Barra de vida flotante de los enemigos
 ├── sonidos/                           # Efectos generados por herramientas/generar_sonidos.py
-└── herramientas/generar_sonidos.py    # Sintetiza los efectos con ruido y ondas (sin bancos externos)
+└── herramientas/
+    ├── generar_sonidos.py             # Sintetiza los efectos con ruido y ondas (sin bancos externos)
+    └── generar_voces.py               # Voces de los diálogos con Piper
 ```
 
 ### Decisiones técnicas
@@ -202,7 +204,7 @@ Cada paso termina jugable y con su propio commit.
 13. **Mika jugable:** espada vampírica (embestida que atraviesa, daña y cura), sed que sube sola y baja con viales, frenesí al máximo; Yuu de compañero con la misma escena y otros datos; elección de personaje en el menú.
 14. **Nivel y árbol de habilidades:** experiencia por enemigo, un punto por nivel, árbol de 6 mejoras en dos ramas (Cuerpo y Armas) con requisitos, abierto con Tab; progreso guardado en `user://partida.json` y botón para reiniciarlo en el menú.
 15. **Misión 2:** patio de templo de noche con 12 linternas que atraen Jinetes mientras siguen encendidas y se apagan a balazos; el Jinete colosal (pisotón anunciado con un anillo y esquivable saltando, embestida, crías) solo aparece con todas apagadas y las oleadas superadas. Menú con selector de personaje.
-16. **Voces** (opcional): script que recorre los JSON y genera el audio con Piper.
+16. **Voces:** `herramientas/generar_voces.py` genera un WAV por línea con Piper (un modelo genérico por personaje, nunca voces de actores reales), salta las pistas sin escribir y anota la ruta en el campo `audio`. El juego reproduce la voz en escenas, mensajes y reacciones. La carpeta `voces/` no forma parte del repositorio.
 17. **Android** (opcional): botones táctiles y ajustes de rendimiento.
 
 ## Riesgos

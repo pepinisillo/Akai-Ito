@@ -9,6 +9,8 @@ extends Node
 ## Busca datos/dialogos/<misión>_<personaje>.json y, si no existe, usa el ejemplo.
 
 signal mensaje(habla: String, texto: String)
+## Ruta del audio de una línea flotante o de reacción, si tiene voz grabada.
+signal voz(ruta: String)
 signal escena_iniciada(lineas: Array, personajes: Dictionary)
 signal escena_terminada(id: String)
 
@@ -139,12 +141,17 @@ func _sacar_de_bolsa(evento: String, cantidad: int) -> int:
 
 
 func _emitir(linea: Dictionary, retraso: float) -> void:
-	var habla: String = linea.get("habla", "")
-	var texto: String = linea.get("texto", "")
 	if retraso <= 0.0:
-		mensaje.emit(habla, texto)
+		_mostrar(linea)
 	else:
-		get_tree().create_timer(retraso).timeout.connect(mensaje.emit.bind(habla, texto))
+		get_tree().create_timer(retraso).timeout.connect(_mostrar.bind(linea))
+
+
+func _mostrar(linea: Dictionary) -> void:
+	mensaje.emit(linea.get("habla", ""), linea.get("texto", ""))
+	var audio: Variant = linea.get("audio")
+	if audio is String and audio != "":
+		voz.emit(audio)
 
 
 func _ahora() -> float:

@@ -78,12 +78,16 @@ func _mostrar_linea() -> void:
 	# La burbuja se inclina hacia el lado de quien habla.
 	_burbuja.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if habla == _izquierda else Control.SIZE_SHRINK_END
 	(_burbuja.get_theme_stylebox("panel") as StyleBoxFlat).border_color = Dialogos.color_de(habla)
+	var audio: Variant = linea.get("audio")
+	if audio is String and audio != "":
+		Sonido.reproducir_voz(audio)
 	_escribiendo = create_tween()
 	_escribiendo.tween_property(_texto, "visible_ratio", 1.0, _texto.text.length() * SEGUNDOS_POR_LETRA)
 
 
 func _terminar() -> void:
 	visible = false
+	Sonido.detener_voz()
 	get_tree().paused = false
 	# Que el clic usado para avanzar no se convierta en un disparo.
 	Input.action_release("disparar")

@@ -13,6 +13,7 @@ const REPRODUCTORES_3D := 16
 const VARIACION_TONO := 0.08
 
 var _sonidos: Dictionary = {}
+var _voz: AudioStreamPlayer
 var _planos: Array[AudioStreamPlayer] = []
 var _espaciales: Array[AudioStreamPlayer3D] = []
 var _siguiente_plano := 0
@@ -30,6 +31,9 @@ func _ready() -> void:
 		reproductor.max_distance = 60.0
 		add_child(reproductor)
 		_espaciales.append(reproductor)
+	_voz = AudioStreamPlayer.new()
+	add_child(_voz)
+	Dialogos.voz.connect(reproducir_voz)
 	Eventos.habilidad_usada.connect(func(_n: String) -> void: reproducir("habilidad"))
 	Eventos.descontrol_iniciado.connect(reproducir.bind("habilidad", 3.0, 0.7))
 
@@ -53,6 +57,18 @@ func reproducir_en(nombre: String, posicion: Vector3, volumen_db := 0.0) -> void
 	reproductor.global_position = posicion
 	_preparar(reproductor, sonido, volumen_db, 1.0)
 	reproductor.play()
+
+
+## Voz de una línea de diálogo. Corta la anterior para que no se pisen.
+func reproducir_voz(ruta: String) -> void:
+	if not ResourceLoader.exists(ruta):
+		return
+	_voz.stream = load(ruta)
+	_voz.play()
+
+
+func detener_voz() -> void:
+	_voz.stop()
 
 
 func _preparar(reproductor: Node, sonido: AudioStream, volumen_db: float, tono: float) -> void:
