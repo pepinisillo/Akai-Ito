@@ -68,6 +68,39 @@ static func _relieve() -> NoiseTexture2D:
 	return _relieve_fino
 
 
+static var _ruido_ruina: NoiseTexture2D
+
+
+## Material de ruinas con una textura fotográfica de «res://texturas/<nombre>/»
+## (ver shaders/ruina.gdshader). «tamano»: metros por repetición.
+static func material_textura(nombre: String, tamano := 2.0, tinte := Color.WHITE, musgo := 0.3,
+		suciedad := 0.0, humedad := 0.0) -> ShaderMaterial:
+	var clave := "tex|%s|%s|%s|%s|%s|%s" % [nombre, tamano, tinte.to_html(), musgo, suciedad, humedad]
+	if not _materiales.has(clave):
+		if _ruido_ruina == null:
+			var ruido := FastNoiseLite.new()
+			ruido.frequency = 0.02
+			ruido.fractal_octaves = 4
+			_ruido_ruina = NoiseTexture2D.new()
+			_ruido_ruina.seamless = true
+			_ruido_ruina.generate_mipmaps = true
+			_ruido_ruina.noise = ruido
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/ruina.gdshader")
+		var base := "res://texturas/%s/%s_" % [nombre, nombre]
+		m.set_shader_parameter("textura_color", load(base + "color.jpg"))
+		m.set_shader_parameter("textura_normal", load(base + "normal.jpg"))
+		m.set_shader_parameter("textura_rugosidad", load(base + "rugosidad.jpg"))
+		m.set_shader_parameter("tamano", tamano)
+		m.set_shader_parameter("tinte", tinte)
+		m.set_shader_parameter("musgo", musgo)
+		m.set_shader_parameter("suciedad", suciedad)
+		m.set_shader_parameter("humedad", humedad)
+		m.set_shader_parameter("ruido", _ruido_ruina)
+		_materiales[clave] = m
+	return _materiales[clave]
+
+
 ## Material que brilla con luz propia (ojos, venas, núcleos).
 static func material_brillante(color: Color, energia := 2.0) -> StandardMaterial3D:
 	var clave := "brillo|%s|%s" % [color.to_html(), energia]
@@ -263,6 +296,91 @@ static func roca(radio: float, semilla: int, rugosidad := 0.35, aplastar := 0.7,
 	st.generate_normals()
 	if mat:
 		st.set_material(mat)
+	return st.commit()
+
+
+static var _textura_hojas: ImageTexture
+
+
+## Ramillete de hojas dibujado por código (fondo transparente), para las copas.
+static func textura_hojas() -> ImageTexture:
+	if _textura_hojas == null:
+		var lado := 256
+		var imagen := Image.create(lado, lado, false, Image.FORMAT_RGBA8)
+		imagen.fill(Color(0, 0, 0, 0))
+		var azar := RandomNumberGenerator.new()
+		azar.seed = 31
+		# Tallos
+		for k in 6:
+			var desde := Vector2(lado * 0.5, lado * 0.95)
+			var hacia := Vector2(azar.randf_range(0.1, 0.9), azar.randf_range(0.1, 0.5)) * lado
+			for t in 120:
+				var p := desde.lerp(hacia, t / 120.0)
+				imagen.set_pixelv(Vector2i(p).clamp(Vector2i.ZERO, Vector2i(lado - 1, lado - 1)), Color(0.22, 0.16, 0.1))
+		# Hojas: elipses con nervio central, en tonos de verde distintos
+		for k in 70:
+			var centro := Vector2(azar.randf_range(0.12, 0.88), azar.randf_range(0.08, 0.85)) * lado
+			if centro.distance_to(Vector2(lado * 0.5, lado * 0.5)) > lado * 0.46:
+				continue
+			var largo := azar.randf_range(16.0, 30.0)
+			var ancho := largo * azar.randf_range(0.35, 0.5)
+			var angulo := azar.randf() * TAU
+			var eje := Vector2(cos(angulo), sin(angulo))
+			var tono := Color(0.16, 0.3, 0.1).lerp(Color(0.36, 0.48, 0.18), azar.randf())
+			tono = tono.lerp(Color(0.45, 0.32, 0.12), azar.randf() * 0.2 if azar.randf() < 0.2 else 0.0)
+			var caja := int(largo) + 1
+			for y in range(-caja, caja + 1):
+				for x in range(-caja, caja + 1):
+					var d := Vector2(x, y)
+					var u := d.dot(eje) / largo
+					var v := d.dot(eje.orthogonal()) / ancho
+					# Forma de hoja: más ancha cerca de la base, en punta al final
+					var limite := (1.0 - u * u) * (1.0 - 0.3 * u)
+					if absf(u) <= 1.0 and v * v <= limite:
+						var px := Vector2i(centro + d)
+						if px.x < 0 or px.y < 0 or px.x >= lado or px.y >= lado:
+							continue
+						var luz := 0.8 + 0.3 * (1.0 - absf(v)) - (0.25 if absf(v) < 0.08 else 0.0)
+						imagen.set_pixelv(px, Color(tono.r * luz, tono.g * luz, tono.b * luz, 1.0))
+		imagen.generate_mipmaps()
+		_textura_hojas = ImageTexture.create_from_image(imagen)
+	return _textura_hojas
+
+
+## Copa de árbol hecha con tarjetas de hojas repartidas en un elipsoide. Cada
+## vértice lleva una normal que apunta hacia fuera del centro de la copa: la
+## luz sombrea la copa como un volumen y no como tarjetas sueltas.
+static func copa(radio: float, semilla: int, tarjetas := 120) -> ArrayMesh:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = textura_hojas()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mat.alpha_scissor_threshold = 0.5
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 0.8
+	mat.backlight_enabled = true
+	mat.backlight = Color(0.25, 0.35, 0.1)
+	var azar := RandomNumberGenerator.new()
+	azar.seed = semilla
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in tarjetas:
+		var direccion := Vector3(azar.randf_range(-1, 1), azar.randf_range(-0.6, 1), azar.randf_range(-1, 1)).normalized()
+		var centro := direccion * radio * pow(azar.randf(), 0.4) * Vector3(1.0, 0.75, 1.0)
+		var tamano := radio * azar.randf_range(0.35, 0.55)
+		var giro := Basis(Vector3(azar.randf(), azar.randf(), azar.randf()).normalized(), azar.randf() * TAU)
+		var esquinas := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+		var vertices: Array[Vector3] = []
+		var normales: Array[Vector3] = []
+		for e: Vector2 in esquinas:
+			var v: Vector3 = centro + giro * Vector3(e.x, e.y, 0.0) * tamano * 0.5
+			vertices.append(v)
+			normales.append((v / Vector3(1.0, 0.75, 1.0)).normalized())
+		var uvs := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+		for k in [0, 2, 1, 0, 3, 2]:
+			st.set_normal(normales[k])
+			st.set_uv(uvs[k])
+			st.add_vertex(vertices[k])
+	st.set_material(mat)
 	return st.commit()
 
 

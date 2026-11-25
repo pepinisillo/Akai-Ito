@@ -456,13 +456,18 @@ func _arbol(copa: CSGSphere3D, raiz: Node) -> void:
 		var hasta := centro + Vector3(cos(a), _azar.randf_range(-0.1, 0.4), sin(a)) * radio * 0.7
 		partes.append([Mallas.tubo(PackedVector3Array([desde, desde.lerp(hasta, 0.5) + Vector3(0, 0.3, 0), hasta]),
 			PackedFloat32Array([tronco_radio * 0.45, tronco_radio * 0.3, 0.02]), 6, corteza), Transform3D()])
-	# Follaje: varias masas de hojas de caras planas
-	for k in 9:
-		var direccion := Vector3(_azar.randf_range(-1, 1), _azar.randf_range(-0.4, 0.8), _azar.randf_range(-1, 1)).normalized()
-		var p := centro + direccion * radio * _azar.randf_range(0.3, 0.75)
-		var tono := Color(0.2, 0.3, 0.17).lightened(_azar.randf_range(0.0, 0.15)).lerp(Color(0.32, 0.18, 0.14), _azar.randf() * 0.25)
-		var masa := Mallas.roca(radio * _azar.randf_range(0.45, 0.65), _azar.randi(), 0.3, 0.8, Mallas.material(tono))
-		partes.append([masa, Transform3D(Basis(Vector3.UP, _azar.randf() * TAU), p - Vector3(0, 0.1, 0))])
+	# Ramitas que se meten en la copa
+	for k in 10:
+		var a := _azar.randf() * TAU
+		var desde := centro + Vector3(cos(a), _azar.randf_range(-0.3, 0.2), sin(a)) * radio * 0.35
+		var hasta := desde + Vector3(cos(a), _azar.randf_range(0.0, 0.5), sin(a)) * radio * 0.5
+		partes.append([Mallas.tubo(PackedVector3Array([desde, hasta]), PackedFloat32Array([tronco_radio * 0.18, 0.01]), 4, corteza), Transform3D()])
+	# Follaje: copa principal y dos masas menores para romper la silueta
+	partes.append([Mallas.copa(radio * 0.95, _azar.randi(), 150), Transform3D(Basis(), centro)])
+	for k in 2:
+		var a := _azar.randf() * TAU
+		var p := centro + Vector3(cos(a), _azar.randf_range(-0.4, 0.1), sin(a)) * radio * 0.6
+		partes.append([Mallas.copa(radio * 0.55, _azar.randi(), 60), Transform3D(Basis(), p)])
 	var m := MeshInstance3D.new()
 	m.mesh = Mallas.unir(partes)
 	add_child(m)
