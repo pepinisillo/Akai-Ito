@@ -93,8 +93,16 @@ func mostrar_posesion(valor: float, maximo: float) -> void:
 	_posesion.value = valor
 
 
-func mostrar_habilidad(nombre: String, estado: HabilidadAsuramaru.Estado, restante: float, tecla: String) -> void:
-	var E := HabilidadAsuramaru.Estado
+func configurar_medidor(nombre: String, color: Color) -> void:
+	$Posesion/TextoPosesion.text = nombre
+	var relleno := (_posesion.get_theme_stylebox("fill") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	relleno.bg_color = color
+	_posesion.add_theme_stylebox_override("fill", relleno)
+
+
+func mostrar_habilidad(datos: DatosHabilidad, estado: Habilidad.Estado, restante: float, tecla: String) -> void:
+	var E := Habilidad.Estado
+	var nombre := datos.nombre
 	var tono := 0.0
 	match estado:
 		E.LISTA:
@@ -108,7 +116,7 @@ func mostrar_habilidad(nombre: String, estado: HabilidadAsuramaru.Estado, restan
 			_habilidad.text = "%s · %d s" % [nombre, ceili(restante)]
 			_habilidad.modulate = Color(0.6, 0.6, 0.6)
 		E.DESCONTROL:
-			_habilidad.text = "¡%s toma el control! %d s" % [nombre, ceili(restante)]
+			_habilidad.text = "%s %d s" % [datos.texto_descontrol, ceili(restante)]
 			_habilidad.modulate = Color(0.9, 0.3, 1.0)
 			# Pulso: el tono sube y baja dos veces por segundo.
 			tono = TONO_DESCONTROL * (0.75 + 0.25 * sin(Time.get_ticks_msec() / 1000.0 * TAU * 2.0))

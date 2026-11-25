@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://entidades/jugador/jugador.gd" id="1_script"]
 [ext_resource type="Resource" path="res://datos/jugador/movimiento_jugador.tres" id="2_datos"]
@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://entidades/jugador/inventario_armas.gd" id="7_inventario"]
 [ext_resource type="Script" path="res://entidades/habilidades/asuramaru.gd" id="8_asuramaru"]
 [ext_resource type="Resource" path="res://datos/habilidades/asuramaru.tres" id="9_datos_asuramaru"]
+[ext_resource type="Script" path="res://entidades/habilidades/espada_vampirica.gd" id="11_espada"]
+[ext_resource type="Resource" path="res://datos/habilidades/espada_vampirica.tres" id="12_datos_espada"]
 [ext_resource type="Shader" path="res://shaders/contorno.gdshader" id="10_contorno"]
 
 [sub_resource type="CapsuleShape3D" id="forma_cuerpo"]
@@ -41,9 +43,15 @@ script = ExtResource("6_salud")
 [node name="Inventario" type="Node" parent="."]
 script = ExtResource("7_inventario")
 
-[node name="Asuramaru" type="Node" parent="."]
+[node name="Habilidades" type="Node" parent="."]
+
+[node name="yuu" type="Node" parent="Habilidades"]
 script = ExtResource("8_asuramaru")
 datos = ExtResource("9_datos_asuramaru")
+
+[node name="mika" type="Node" parent="Habilidades"]
+script = ExtResource("11_espada")
+datos = ExtResource("12_datos_espada")
 
 [node name="Colision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

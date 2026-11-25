@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_datos")
 nombre = "Asuramaru"
+nombre_medidor = "Posesión"
+color_medidor = Color(0.45, 0.15, 0.6, 1)
+texto_descontrol = "¡Asuramaru toma el control!"
 duracion = 8.0
 enfriamiento = 15.0
 multiplicador_dano = 1.5

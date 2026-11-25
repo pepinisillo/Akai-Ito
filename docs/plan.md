@@ -135,7 +135,9 @@ res://
 │   ├── armas/arma.tscn + arma.gd                      # Disparo según un DatosArma: raycast, retroceso, recarga
 │   ├── armas/botin_arma.tscn + botin_arma.gd          # Arma en el suelo con brillo del color de su rareza
 │   ├── recogibles/recogible.tscn + recogible.gd       # Munición, vial de sangre, dinero
-│   ├── habilidades/asuramaru.gd                       # Modo demonio y medidor de posesión
+│   ├── habilidades/habilidad.gd                       # Base: medidor, estados y descontrol
+│   ├── habilidades/asuramaru.gd                       # Yuu: modo demonio; la posesión baja sola
+│   ├── habilidades/espada_vampirica.gd                # Mika: embestida que atraviesa; la sed sube sola
 │   ├── enemigos/enemigo.gd                            # Base: vida, zonas, barra, destello, navegación, muerte
 │   ├── enemigos/enemigo_cuerpo_a_cuerpo.gd            # Base: perseguir → preparar → golpear
 │   ├── enemigos/vampiro_soldado.tscn + .gd
@@ -191,7 +193,7 @@ Cada paso termina jugable y con su propio commit.
 10. **Aspecto y sensación:** contorno de pantalla, materiales toon, números de daño y sonidos propios generados por script.
 11. **Jefe:** Jinete grande y noble vampiro con fases y ataques anunciados con destello.
 12. **Misión 1 completa:** menú de inicio, arena propia, objetivo de defensa que los enemigos prefieren atacar (si cae, derrota), 3 oleadas, jefe y asedio final con cuenta atrás hasta la llegada del transporte; escena de inicio, reacciones y escena final, y vuelta al menú.
-13. **Mika jugable:** espada vampírica (embestida), medidor de sed y viales, con Yuu de compañero.
+13. **Mika jugable:** espada vampírica (embestida que atraviesa, daña y cura), sed que sube sola y baja con viales, frenesí al máximo; Yuu de compañero con la misma escena y otros datos; elección de personaje en el menú.
 14. **Nivel y árbol de habilidades** pequeño.
 15. **Misión 2.**
 16. **Voces** (opcional): script que recorre los JSON y genera el audio con Piper.

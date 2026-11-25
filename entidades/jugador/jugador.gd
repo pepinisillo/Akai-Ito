@@ -26,7 +26,8 @@ const ALCANCE_RECOGER := 3.5
 @onready var _hud: Hud = $Hud
 @onready var _salud: Salud = $Salud
 @onready var _inventario: InventarioArmas = $Inventario
-@onready var _habilidad: HabilidadAsuramaru = $Asuramaru
+## Una habilidad por personaje, con el id del personaje como nombre de nodo.
+@onready var _habilidad: Habilidad = $Habilidades.get_node(Partida.personaje)
 @onready var _colision: CollisionShape3D = $Colision
 @onready var _detector_techo: ShapeCast3D = $DetectorTecho
 
@@ -54,6 +55,11 @@ func _ready() -> void:
 	_salud.dano_recibido.connect(_hud.mostrar_dano)
 	_salud.murio.connect(_al_ser_derribado)
 	_hud.mostrar_vida(_salud.actual, _salud.vida_maxima)
+	for habilidad in $Habilidades.get_children():
+		if habilidad != _habilidad:
+			habilidad.process_mode = Node.PROCESS_MODE_DISABLED
+	_habilidad.cuerpo = self
+	_hud.configurar_medidor(_habilidad.datos.nombre_medidor, _habilidad.datos.color_medidor)
 	_habilidad.medidor_cambiado.connect(_hud.mostrar_posesion)
 	_arma.recarga_iniciada.connect(_al_recargar)
 	_hud.mostrar_posesion(_habilidad.medidor, _habilidad.datos.medidor_maximo)
@@ -201,9 +207,13 @@ func _physics_process(delta: float) -> void:
 	_objetivo_demonio = _enemigo_mas_cercano() if _habilidad.en_descontrol() else null
 	if _objetivo_demonio:
 		_guiar_demonio(delta)
-	_hud.mostrar_habilidad(_habilidad.datos.nombre, _habilidad.estado, _habilidad.restante(), _tecla("habilidad"))
+	_hud.mostrar_habilidad(_habilidad.datos, _habilidad.estado, _habilidad.restante(), _tecla("habilidad"))
 
 	_mover_en_horizontal(delta)
+	var forzada := _habilidad.velocidad_forzada()
+	if forzada != Vector3.ZERO:
+		velocity.x = forzada.x
+		velocity.z = forzada.z
 	move_and_slide()
 	_controlar_arma()
 	_buscar_botin()
@@ -282,7 +292,8 @@ func _recoger(botin: BotinArma) -> void:
 func puede_recoger(tipo: DatosRecogible.Tipo) -> bool:
 	match tipo:
 		DatosRecogible.Tipo.VIAL:
-			return not _salud.muerto and _salud.actual < _salud.vida_maxima
+			var calma_sed := _habilidad.datos.reduccion_por_vial > 0.0 and _habilidad.medidor > 0.0
+			return not _salud.muerto and (_salud.actual < _salud.vida_maxima or calma_sed)
 		DatosRecogible.Tipo.MUNICION:
 			return not _arma.reserva_llena() or _inventario.falta_municion()
 	return true
@@ -294,6 +305,7 @@ func recoger_recogible(tipo: DatosRecogible.Tipo, cantidad: float) -> bool:
 	match tipo:
 		DatosRecogible.Tipo.VIAL:
 			curar(cantidad)
+			_habilidad.reducir_medidor(_habilidad.datos.reduccion_por_vial)
 		DatosRecogible.Tipo.MUNICION:
 			_arma.agregar_reserva(cantidad)
 			_inventario.agregar_municion(cantidad)

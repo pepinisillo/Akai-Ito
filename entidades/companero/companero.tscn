@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://entidades/companero/companero.gd" id="1_script"]
 [ext_resource type="Resource" path="res://datos/companero/mika.tres" id="2_datos"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://entidades/armas/arma.tscn" id="4_arma"]
 [ext_resource type="Resource" path="res://datos/companero/arma_companero.tres" id="5_arma_datos"]
 [ext_resource type="PackedScene" path="res://ui/burbuja_mundo.tscn" id="6_burbuja"]
+[ext_resource type="Resource" path="res://datos/companero/yuu.tres" id="7_yuu"]
 
 [sub_resource type="CapsuleShape3D" id="forma_cuerpo"]
 radius = 0.38
@@ -52,6 +53,7 @@ collision_layer = 4
 collision_mask = 11
 script = ExtResource("1_script")
 datos = ExtResource("2_datos")
+datos_alternativos = ExtResource("7_yuu")
 
 [node name="Colision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

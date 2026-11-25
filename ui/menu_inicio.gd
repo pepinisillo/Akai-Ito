@@ -11,12 +11,13 @@ const ARENA_PRUEBA := "res://arenas/prueba/arena_prueba.tscn"
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = false
-	%BotonMision1.pressed.connect(_jugar.bind(MISION_1))
-	%BotonPrueba.pressed.connect(_jugar.bind(ARENA_PRUEBA))
+	%BotonMision1.pressed.connect(_jugar.bind(MISION_1, "yuu"))
+	%BotonMision1Mika.pressed.connect(_jugar.bind(MISION_1, "mika"))
+	%BotonPrueba.pressed.connect(_jugar.bind(ARENA_PRUEBA, "yuu"))
 	%BotonSalir.pressed.connect(get_tree().quit)
 	_boton_mision.grab_focus()
 
 
-func _jugar(escena: String) -> void:
-	Partida.personaje = "yuu"
+func _jugar(escena: String, personaje: String) -> void:
+	Partida.personaje = personaje
 	get_tree().change_scene_to_file(escena)

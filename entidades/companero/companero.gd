@@ -21,6 +21,9 @@ const BAJADA_ARRODILLADO := 0.55
 const DISTANCIA_AYUDAR := 1.6
 
 @export var datos: DatosCompanero
+## Datos que se usan si el jugador eligió al mismo personaje que «datos»
+## (jugando con Mika, el compañero es Yuu).
+@export var datos_alternativos: DatosCompanero
 
 @onready var _salud: Salud = $Salud
 @onready var _navegador: NavigationAgent3D = $Navegador
@@ -40,6 +43,9 @@ var _progreso_ayuda := 0.0
 
 
 func _ready() -> void:
+	if datos_alternativos and Partida.personaje == datos.id:
+		datos = datos_alternativos
+	_aplicar_aspecto()
 	_salud.configurar(datos.vida)
 	_salud.cambio.connect(func(_a: float, _m: float) -> void: _emitir_vida())
 	_salud.murio.connect(_al_quedar_sin_vida)
@@ -196,6 +202,14 @@ func _al_quedar_sin_vida() -> void:
 	_indicacion.visible = true
 	Eventos.companero_derribado.emit()
 	_emitir_vida()
+
+
+func _aplicar_aspecto() -> void:
+	($Nombre as Label3D).text = datos.nombre
+	var abrigo := ($Modelo/Cuerpo as MeshInstance3D).mesh.surface_get_material(0).duplicate() as StandardMaterial3D
+	abrigo.albedo_color = datos.color_abrigo
+	($Modelo/Cuerpo as MeshInstance3D).material_override = abrigo
+	$Modelo/Ojos.visible = datos.ojos_rojos
 
 
 func _emitir_vida() -> void:

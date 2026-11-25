@@ -3,6 +3,11 @@ extends Resource
 ## Habilidad especial con medidor (posesión del demonio o sed del vampiro).
 
 @export var nombre := "Habilidad"
+## Nombre y color del medidor en el HUD.
+@export var nombre_medidor := "Posesión"
+@export var color_medidor := Color(0.45, 0.15, 0.6)
+## Texto del HUD durante el descontrol.
+@export var texto_descontrol := "¡Pierdes el control!"
 
 @export_group("Uso")
 ## Segundos que dura activa.
@@ -19,6 +24,10 @@ extends Resource
 ## Cuánto baja por segundo, tras «retraso_bajada» segundos sin subir.
 @export var bajada_por_segundo := 2.5
 @export var retraso_bajada := 2.0
+## Cuánto sube solo por segundo (la sed). 0 = no sube solo.
+@export var subida_por_segundo := 0.0
+## Cuánto baja con cada vial de sangre recogido. 0 = los viales no lo cambian.
+@export var reduccion_por_vial := 0.0
 
 @export_group("Descontrol (medidor al máximo)")
 @export var duracion_descontrol := 5.0

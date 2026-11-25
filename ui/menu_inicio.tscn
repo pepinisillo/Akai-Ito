@@ -102,7 +102,18 @@ theme_override_styles/normal = SubResource("boton")
 theme_override_styles/hover = SubResource("boton_activo")
 theme_override_styles/focus = SubResource("boton_activo")
 theme_override_styles/pressed = SubResource("boton_activo")
-text = "Misión 1"
+text = "Misión 1 · Yuu"
+
+[node name="BotonMision1Mika" type="Button" parent="Contenido"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_activo")
+theme_override_styles/focus = SubResource("boton_activo")
+theme_override_styles/pressed = SubResource("boton_activo")
+text = "Misión 1 · Mika"
 
 [node name="BotonPrueba" type="Button" parent="Contenido"]
 unique_name_in_owner = true
