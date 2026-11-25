@@ -128,7 +128,8 @@ res://
 │   └── dialogos/ejemplo.json
 ├── sistemas/
 │   ├── generador_armas.gd       # generar(catalogo, nivel) -> DatosArma: tipo, partes, rareza y efecto al azar
-│   └── gestor_botin.gd          # Nodo de cada arena: suelta armas cuando muere un enemigo
+│   ├── gestor_botin.gd          # Nodo de cada arena: suelta armas cuando muere un enemigo
+│   └── director_arena.gd        # Carga los diálogos, abre las escenas de inicio y final, vuelve al menú
 ├── entidades/
 │   ├── jugador/jugador.tscn + jugador.gd              # CharacterBody3D, cámara, movimiento, inventario
 │   ├── armas/arma.tscn + arma.gd                      # Disparo según un DatosArma: raycast, retroceso, recarga
@@ -144,10 +145,10 @@ res://
 │   ├── enemigos/noble_vampiro.tscn + .gd              # Jefe: fases, avisos con destello, tajo, ráfaga, invocación
 │   ├── enemigos/proyectil_sangre.tscn + .gd           # Proyectil lento del jefe
 │   ├── companero/companero.tscn + companero.gd        # Compañero con IA (paso 8)
-│   └── objetivos/objetivo_defensa.tscn + .gd          # Objeto con vida que hay que proteger
+│   └── objetivos/objetivo_defensa.tscn + .gd          # Objeto con vida que hay que proteger (datos/objetivos/*.tres)
 ├── arenas/
 │   ├── prueba/arena_prueba.tscn                       # Caja gris: coberturas, puntos de aparición, 3 oleadas
-│   ├── mision_1/arena_mision_1.tscn
+│   ├── mision_1/arena_mision_1.tscn                   # Pasillo subterráneo, entresuelo, cortina a defender
 │   └── gestor_oleadas.gd                              # Lee un DatosOleada y hace aparecer enemigos
 ├── ui/
 │   ├── menu_inicio.tscn + .gd         # «Akai Ito», subtítulo «Owari no Seraph»
@@ -189,7 +190,7 @@ Cada paso termina jugable y con su propio commit.
 9. **Diálogos:** chat flotante, burbujas en el mundo, reacciones por evento sin repetición y escenas de conversación, leídos de JSON.
 10. **Aspecto y sensación:** contorno de pantalla, materiales toon, números de daño y sonidos propios generados por script.
 11. **Jefe:** Jinete grande y noble vampiro con fases y ataques anunciados con destello.
-12. **Misión 1 completa:** escena de inicio, objetivo de defensa con temporizador, reacciones y escena final.
+12. **Misión 1 completa:** menú de inicio, arena propia, objetivo de defensa que los enemigos prefieren atacar (si cae, derrota), 3 oleadas, jefe y asedio final con cuenta atrás hasta la llegada del transporte; escena de inicio, reacciones y escena final, y vuelta al menú.
 13. **Mika jugable:** espada vampírica (embestida), medidor de sed y viales, con Yuu de compañero.
 14. **Nivel y árbol de habilidades** pequeño.
 15. **Misión 2.**

@@ -1,0 +1,395 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="PackedScene" path="res://entidades/jugador/jugador.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://entidades/companero/companero.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://entidades/objetivos/objetivo_defensa.tscn" id="3"]
+[ext_resource type="Script" path="res://sistemas/director_arena.gd" id="4"]
+[ext_resource type="Script" path="res://sistemas/gestor_botin.gd" id="5"]
+[ext_resource type="Resource" path="res://datos/armas/catalogo_armas.tres" id="6"]
+[ext_resource type="PackedScene" path="res://entidades/armas/botin_arma.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://entidades/recogibles/recogible.tscn" id="8"]
+[ext_resource type="Resource" path="res://datos/recogibles/municion.tres" id="9"]
+[ext_resource type="Resource" path="res://datos/recogibles/vial_sangre.tres" id="10"]
+[ext_resource type="Resource" path="res://datos/recogibles/dinero.tres" id="11"]
+[ext_resource type="Script" path="res://arenas/gestor_oleadas.gd" id="12"]
+[ext_resource type="Resource" path="res://datos/oleadas/mision_1.tres" id="13"]
+[ext_resource type="NavigationMesh" path="res://arenas/mision_1/navegacion_mision_1.tres" id="14"]
+
+[sub_resource type="Environment" id="entorno"]
+background_mode = 1
+background_color = Color(0.03, 0.03, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.57, 0.6, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="gris_ruina"]
+albedo_color = Color(0.46, 0.46, 0.45, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="verde_apagado"]
+albedo_color = Color(0.36, 0.42, 0.36, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="gris_oscuro"]
+albedo_color = Color(0.3, 0.3, 0.31, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[node name="ArenaMision1" type="Node3D"]
+
+[node name="Entorno" type="WorldEnvironment" parent="."]
+environment = SubResource("entorno")
+
+[node name="Luz1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, -22)
+light_color = Color(0.75, 0.85, 1, 1)
+light_energy = 1.6
+shadow_enabled = true
+omni_range = 16.0
+
+[node name="Luz2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, -8)
+light_color = Color(0.75, 0.85, 1, 1)
+light_energy = 1.6
+shadow_enabled = true
+omni_range = 16.0
+
+[node name="Luz3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 6)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.6
+shadow_enabled = true
+omni_range = 16.0
+
+[node name="Luz4" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 20)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 1.6
+shadow_enabled = true
+omni_range = 16.0
+
+[node name="Luz5" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 5.2, -8)
+light_color = Color(0.75, 0.85, 1, 1)
+light_energy = 1.6
+shadow_enabled = true
+omni_range = 16.0
+
+[node name="Navegacion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("14")
+
+[node name="Geometria" type="CSGCombiner3D" parent="Navegacion"]
+use_collision = true
+collision_layer = 1
+collision_mask = 0
+
+[node name="Suelo" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+size = Vector3(26, 1, 62)
+material = SubResource("gris_ruina")
+
+[node name="Techo" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, 0)
+size = Vector3(26, 0.5, 62)
+material = SubResource("gris_oscuro")
+
+[node name="ParedEste" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 3, 0)
+size = Vector3(1, 6, 62)
+material = SubResource("gris_oscuro")
+
+[node name="ParedOeste" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 3, 0)
+size = Vector3(1, 6, 62)
+material = SubResource("gris_oscuro")
+
+[node name="ParedNorte" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -30.5)
+size = Vector3(26, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ParedSur" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 30.5)
+size = Vector3(26, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="MuroCortinaOeste" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3, 28.5)
+size = Vector3(8, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="MuroCortinaEste" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, 28.5)
+size = Vector3(8, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="Dintel" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.25, 28.5)
+size = Vector3(8, 1.5, 1)
+material = SubResource("gris_oscuro")
+
+[node name="TabiqueOesteS20" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 3, -20)
+size = Vector3(3, 6, 0.4)
+material = SubResource("gris_ruina")
+
+[node name="TabiqueEsteS20" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 3, -20)
+size = Vector3(3, 6, 0.4)
+material = SubResource("gris_ruina")
+
+[node name="TabiqueOesteS10" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 3, -10)
+size = Vector3(3, 6, 0.4)
+material = SubResource("gris_ruina")
+
+[node name="TabiqueOesteN0" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 3, 0)
+size = Vector3(3, 6, 0.4)
+material = SubResource("gris_ruina")
+
+[node name="TabiqueOesteN10" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 3, 10)
+size = Vector3(3, 6, 0.4)
+material = SubResource("gris_ruina")
+
+[node name="TabiqueEsteN10" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 3, 10)
+size = Vector3(3, 6, 0.4)
+material = SubResource("gris_ruina")
+
+[node name="TabiqueOesteN20" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 3, 20)
+size = Vector3(3, 6, 0.4)
+material = SubResource("gris_ruina")
+
+[node name="TabiqueEsteN20" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 3, 20)
+size = Vector3(3, 6, 0.4)
+material = SubResource("gris_ruina")
+
+[node name="ColumnaOeste1" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3, -24)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ColumnaEste1" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, -24)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ColumnaOeste2" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3, -16)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ColumnaEste2" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, -16)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ColumnaOeste3" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3, -8)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ColumnaEste3" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, -8)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ColumnaOeste4" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3, 0)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ColumnaEste4" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, 0)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ColumnaOeste5" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3, 8)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ColumnaEste5" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, 8)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ColumnaOeste6" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3, 16)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="ColumnaEste6" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, 16)
+size = Vector3(1, 6, 1)
+material = SubResource("gris_oscuro")
+
+[node name="Entresuelo" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 1.25, -8)
+size = Vector3(5, 2.5, 12)
+material = SubResource("gris_oscuro")
+
+[node name="Barandilla" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3.05, -8)
+size = Vector3(0.4, 1.1, 12)
+material = SubResource("verde_apagado")
+
+[node name="Rampa" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 0.9397, -0.3420, 0, 0.3420, 0.9397, 10.5, 1.062, 1.36)
+size = Vector3(3, 0.4, 7.4)
+material = SubResource("gris_ruina")
+
+[node name="Quiosco1" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -18)
+size = Vector3(3, 1.1, 1.5)
+material = SubResource("verde_apagado")
+
+[node name="Quiosco2" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.55, -6)
+size = Vector3(2, 1.1, 2)
+material = SubResource("verde_apagado")
+
+[node name="Quiosco3" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.55, 6)
+size = Vector3(2, 1.1, 2)
+material = SubResource("verde_apagado")
+
+[node name="Quiosco4" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 14)
+size = Vector3(3, 1.1, 1.2)
+material = SubResource("verde_apagado")
+
+[node name="Banco1" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.55, -12)
+size = Vector3(0.6, 1.1, 2.5)
+material = SubResource("verde_apagado")
+
+[node name="Banco2" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.55, 12)
+size = Vector3(0.6, 1.1, 2.5)
+material = SubResource("verde_apagado")
+
+[node name="Banco3" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.55, 8)
+size = Vector3(0.6, 1.1, 2.5)
+material = SubResource("verde_apagado")
+
+[node name="Mostrador" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.55, 22)
+size = Vector3(3, 1.1, 0.6)
+material = SubResource("verde_apagado")
+
+[node name="Cortina" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 27.4)
+
+[node name="Jugador" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 22)
+
+[node name="Companero" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.05, 24)
+
+[node name="Director" type="Node" parent="."]
+script = ExtResource("4")
+mision = "mision_1"
+
+[node name="GestorBotin" type="Node3D" parent="."]
+script = ExtResource("5")
+catalogo = ExtResource("6")
+escena_botin = ExtResource("7")
+escena_recogible = ExtResource("8")
+municion = ExtResource("9")
+vial = ExtResource("10")
+dinero = ExtResource("11")
+
+[node name="Coberturas" type="Node3D" parent="."]
+
+[node name="Quiosco1A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -19.35)
+
+[node name="Quiosco1B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -16.65)
+
+[node name="Quiosco2A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -7.6)
+
+[node name="Quiosco2B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -4.4)
+
+[node name="Quiosco3A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 4.4)
+
+[node name="Quiosco3B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 7.6)
+
+[node name="Quiosco4A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.8)
+
+[node name="Quiosco4B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15.2)
+
+[node name="Banco1A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0, -12)
+
+[node name="Banco1B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0, -12)
+
+[node name="Banco2A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0, 12)
+
+[node name="Banco2B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0, 12)
+
+[node name="Banco3A" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0, 8)
+
+[node name="Banco3B" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0, 8)
+
+[node name="MostradorA" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 21.1)
+
+[node name="MostradorB" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 22.9)
+
+[node name="Entresuelo1" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 2.5, -12)
+
+[node name="Entresuelo2" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 2.5, -8)
+
+[node name="Entresuelo3" type="Marker3D" parent="Coberturas" groups=["coberturas"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 2.5, -4)
+
+[node name="GestorOleadas" type="Node3D" parent="."]
+script = ExtResource("12")
+datos = ExtResource("13")
+
+[node name="PuntoJefe" type="Marker3D" parent="GestorOleadas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -22)
+
+[node name="PuntosAparicion" type="Node3D" parent="GestorOleadas"]
+
+[node name="Punto1" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.05, -27)
+
+[node name="Punto2" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -28)
+
+[node name="Punto3" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.05, -27)
+
+[node name="Punto4" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.05, -15)
+
+[node name="Punto5" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.05, 5)
+
+[node name="Punto6" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.55, -12)

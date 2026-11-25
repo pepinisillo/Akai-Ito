@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DatosObjetivo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_objetivo.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+nombre = "Cortina de metal"
+vida = 800.0
+factor_prioridad = 0.5
+umbral_peligro = 0.3

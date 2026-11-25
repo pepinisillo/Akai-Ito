@@ -5,10 +5,11 @@ extends Node3D
 ##
 ## Los puntos de aparición son los hijos del nodo PuntosAparicion. Se prefieren
 ## los que están lejos del jugador, para que nadie aparezca a su lado.
-## Si los datos tienen jefe, tras la última oleada aparece en el nodo PuntoJefe
-## y la arena se supera al derrotarlo.
+## Si los datos tienen jefe, tras la última oleada aparece en el nodo PuntoJefe.
+## Si además tienen asedio, al derrotar al jefe llegan enemigos sin parar hasta
+## que se acaba el tiempo. La arena se supera al terminar todo.
 
-enum Estado { ESPERA, EN_CURSO, ESPERA_JEFE, JEFE, TERMINADA }
+enum Estado { ESPERA, EN_CURSO, ESPERA_JEFE, JEFE, ASEDIO, TERMINADA }
 
 const DISTANCIA_MINIMA_APARICION := 10.0
 ## Desplazamiento al azar alrededor del punto, para que no aparezcan apilados.
@@ -27,6 +28,8 @@ var _tiempo_oleada := 0.0
 var _pendientes: Array[Dictionary] = []
 var _vivos: Array[Node] = []
 var jefe: Node3D
+## Segundos hasta la siguiente aparición de cada grupo del asedio.
+var _relojes_asedio: Array[float] = []
 
 
 func _ready() -> void:
@@ -52,6 +55,19 @@ func _physics_process(delta: float) -> void:
 				Eventos.cuenta_atras_jefe.emit(segundos_jefe)
 			if _espera <= 0.0:
 				_aparecer_jefe()
+		Estado.ASEDIO:
+			_espera -= delta
+			var segundos_asedio := ceili(_espera)
+			if segundos_asedio != _segundo_anunciado:
+				_segundo_anunciado = segundos_asedio
+				Eventos.temporizador_mision.emit(segundos_asedio)
+			for i in _relojes_asedio.size():
+				_relojes_asedio[i] -= delta
+				if _relojes_asedio[i] <= 0.0:
+					_relojes_asedio[i] = datos.grupos_asedio[i].intervalo
+					_aparecer(datos.grupos_asedio[i].escena)
+			if _espera <= 0.0:
+				_superar_arena()
 		Estado.EN_CURSO:
 			_tiempo_oleada += delta
 			while not _pendientes.is_empty() and _pendientes[0].tiempo <= _tiempo_oleada:
@@ -129,8 +145,21 @@ func _aparecer_jefe() -> void:
 	add_child(jefe)
 	var punto := get_node_or_null("PuntoJefe") as Node3D
 	jefe.global_position = punto.global_position if punto else _elegir_punto()
-	jefe.murio.connect(func(_j: Node) -> void: _superar_arena())
+	jefe.murio.connect(func(_j: Node) -> void: _tras_el_jefe())
 	Eventos.jefe_aparecido.emit(jefe)
+
+
+func _tras_el_jefe() -> void:
+	if datos.duracion_asedio <= 0.0:
+		_superar_arena()
+		return
+	_estado = Estado.ASEDIO
+	_espera = datos.duracion_asedio
+	_segundo_anunciado = -1
+	_relojes_asedio.clear()
+	for grupo in datos.grupos_asedio:
+		_relojes_asedio.append(grupo.retraso)
+	Eventos.asedio_iniciado.emit(datos.duracion_asedio)
 
 
 func _superar_arena() -> void:

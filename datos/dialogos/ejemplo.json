@@ -159,6 +159,18 @@
         "habla": "yuu",
         "texto": "Reacción de prueba: jefe derrotado."
       }
+    ],
+    "objetivo_en_peligro": [
+      {
+        "habla": "yuu",
+        "texto": "Reacción de prueba: el objetivo está en peligro."
+      }
+    ],
+    "asedio_iniciado": [
+      {
+        "habla": "mika",
+        "texto": "Reacción de prueba: empieza el asedio."
+      }
     ]
   }
 }

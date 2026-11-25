@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Akai Ito"
-run/main_scene="res://arenas/prueba/arena_prueba.tscn"
+run/main_scene="res://ui/menu_inicio.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]

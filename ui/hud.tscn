@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/tarjeta_arma.tscn" id="2_tarjeta"]
@@ -36,6 +36,14 @@ border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
+border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="relleno_objetivo"]
+bg_color = Color(0.6, 0.68, 0.72, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 border_color = Color(0, 0, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="relleno_vida"]
@@ -221,6 +229,34 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("fondo_vida")
 theme_override_styles/fill = SubResource("relleno_jefe")
+value = 100.0
+show_percentage = false
+
+[node name="Objetivo" type="VBoxContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 72.0
+offset_right = -36.0
+offset_bottom = 120.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Nombre" type="Label" parent="Objetivo"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 18
+text = "Objetivo"
+horizontal_alignment = 2
+
+[node name="Vida" type="ProgressBar" parent="Objetivo"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("fondo_vida")
+theme_override_styles/fill = SubResource("relleno_objetivo")
 value = 100.0
 show_percentage = false
 

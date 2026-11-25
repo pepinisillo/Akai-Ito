@@ -58,6 +58,7 @@ func _ready() -> void:
 	_arma.recarga_iniciada.connect(_al_recargar)
 	_hud.mostrar_posesion(_habilidad.medidor, _habilidad.datos.medidor_maximo)
 	Eventos.companero_derribado.connect(_al_caer_companero)
+	Eventos.objetivo_destruido.connect(_derrota)
 	_capturar_mouse(true)
 
 

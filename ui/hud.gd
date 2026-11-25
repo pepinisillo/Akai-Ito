@@ -40,6 +40,9 @@ const ESCENA_NUMERO := preload("res://ui/numero_dano.tscn")
 @onready var _jefe: Control = $Jefe
 @onready var _jefe_nombre: Label = $Jefe/Nombre
 @onready var _jefe_vida: ProgressBar = $Jefe/Vida
+@onready var _objetivo: Control = $Objetivo
+@onready var _objetivo_nombre: Label = $Objetivo/Nombre
+@onready var _objetivo_vida: ProgressBar = $Objetivo/Vida
 
 var _anuncio_restante := 0.0
 
@@ -60,6 +63,11 @@ func _ready() -> void:
 	Eventos.jefe_fase.connect(func(f: int) -> void: anunciar("Fase %d" % f))
 	Eventos.jefe_derrotado.connect(func() -> void: _jefe.visible = false)
 	_jefe.visible = false
+	_objetivo.visible = false
+	Eventos.objetivo_vida.connect(_al_cambiar_objetivo)
+	Eventos.objetivo_en_peligro.connect(anunciar.bind("¡Protege la cortina!"))
+	Eventos.asedio_iniciado.connect(func(_d: float) -> void: anunciar("¡Aguanta hasta que llegue el transporte!"))
+	Eventos.temporizador_mision.connect(_al_contar_transporte)
 	Dialogos.mensaje.connect(func(habla: String, texto: String) -> void:
 		_chat.agregar(Dialogos.nombre_de(habla), Dialogos.color_de(habla), texto))
 	_oleada_titulo.text = ""
@@ -152,6 +160,18 @@ func _al_aparecer_jefe(jefe: Node3D) -> void:
 	_jefe_vida.value = salud.actual
 	salud.cambio.connect(func(actual: float, _m: float) -> void: _jefe_vida.value = actual)
 	anunciar(nombre)
+
+
+func _al_cambiar_objetivo(nombre: String, actual: float, maxima: float) -> void:
+	_objetivo.visible = true
+	_objetivo_nombre.text = nombre
+	_objetivo_vida.max_value = maxima
+	_objetivo_vida.value = actual
+
+
+func _al_contar_transporte(segundos: int) -> void:
+	_oleada_titulo.text = "Transporte"
+	_oleada_detalle.text = "Llega en %d:%02d" % [segundos / 60, segundos % 60]
 
 
 func _al_superar_arena() -> void:

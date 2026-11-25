@@ -6,6 +6,8 @@ extends Node
 @export var mision := "prueba"
 ## Segundos entre superar la arena y la escena final.
 @export var espera_escena_final := 2.5
+## Escena a la que se vuelve al terminar (vacío: se queda en la arena).
+@export_file("*.tscn") var escena_al_terminar := "res://ui/menu_inicio.tscn"
 
 
 func _ready() -> void:
@@ -18,4 +20,7 @@ func _ready() -> void:
 func _al_superar_arena() -> void:
 	Dialogos.disparar("arena_superada")
 	await get_tree().create_timer(espera_escena_final).timeout
-	Dialogos.iniciar_escena("final")
+	if Dialogos.iniciar_escena("final"):
+		await Dialogos.escena_terminada
+	if escena_al_terminar != "":
+		get_tree().change_scene_to_file(escena_al_terminar)

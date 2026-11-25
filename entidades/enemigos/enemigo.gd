@@ -99,7 +99,9 @@ func _buscar_objetivo() -> Node3D:
 	for aliado: Node3D in get_tree().get_nodes_in_group("aliados"):
 		if not _objetivo_valido(aliado):
 			continue
-		var distancia := global_position.distance_squared_to(aliado.global_position)
+		var distancia := global_position.distance_to(aliado.global_position)
+		if aliado.has_method("factor_prioridad"):
+			distancia *= aliado.factor_prioridad()
 		if distancia < mejor_distancia:
 			mejor = aliado
 			mejor_distancia = distancia
@@ -154,9 +156,13 @@ func _girar_hacia(punto: Vector3, delta: float) -> void:
 	rotation.y = rotate_toward(rotation.y, angulo, deg_to_rad(datos.velocidad_giro) * delta)
 
 
-## true si ninguna pared se interpone entre los dos puntos.
+## true si ninguna pared se interpone entre los dos puntos. El objetivo actual no
+## cuenta como pared (un objetivo de defensa está en la capa del mundo).
 func _hay_vision(desde: Vector3, hasta: Vector3) -> bool:
-	var consulta := PhysicsRayQueryParameters3D.create(desde, hasta, MASCARA_VISION)
+	var excluir: Array[RID] = []
+	if _objetivo is CollisionObject3D:
+		excluir.append((_objetivo as CollisionObject3D).get_rid())
+	var consulta := PhysicsRayQueryParameters3D.create(desde, hasta, MASCARA_VISION, excluir)
 	return get_world_3d().direct_space_state.intersect_ray(consulta).is_empty()
 
 

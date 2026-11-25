@@ -10,3 +10,7 @@ extends Resource
 ## Jefe tras la última oleada (opcional). Aparece en el nodo PuntoJefe del gestor.
 @export var escena_jefe: PackedScene
 @export var espera_jefe := 8.0
+## Asedio final tras el jefe (opcional): los grupos aparecen sin parar, cada uno
+## con su intervalo, hasta que se acaba el tiempo. 0 = sin asedio.
+@export var duracion_asedio := 0.0
+@export var grupos_asedio: Array[DatosGrupoEnemigos] = []

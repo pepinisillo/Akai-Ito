@@ -18,6 +18,12 @@ signal jefe_aparecido(jefe: Node3D)
 signal jefe_fase(fase: int)
 signal jefe_derrotado
 
+signal objetivo_vida(nombre: String, actual: float, maxima: float)
+signal objetivo_en_peligro
+signal objetivo_destruido
+signal asedio_iniciado(duracion: float)
+signal temporizador_mision(segundos: int)
+
 signal habilidad_usada(nombre: String)
 signal descontrol_iniciado
 signal descontrol_terminado

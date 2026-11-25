@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="DatosOleadas" format=3]
+
+[ext_resource type="PackedScene" path="res://entidades/enemigos/noble_vampiro.tscn" id="1_vlr84"]
+[ext_resource type="Script" path="res://datos/clases/datos_grupo_enemigos.gd" id="2_klyna"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/vampiro_soldado.tscn" id="3_kqula"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/jinete_pequeno.tscn" id="4_n57wq"]
+[ext_resource type="Script" path="res://datos/clases/datos_oleada.gd" id="5_r1psh"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/vampiro_tirador.tscn" id="6_j8c4l"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/jinete_grande.tscn" id="7_3q3vo"]
+[ext_resource type="Script" path="res://datos/clases/datos_oleadas.gd" id="8_isvue"]
+
+[sub_resource type="Resource" id="Resource_wb6l0"]
+script = ExtResource("2_klyna")
+escena = ExtResource("3_kqula")
+cantidad = 0
+retraso = 1.0
+intervalo = 4.0
+
+[sub_resource type="Resource" id="Resource_ae0ly"]
+script = ExtResource("2_klyna")
+escena = ExtResource("4_n57wq")
+cantidad = 0
+retraso = 3.0
+intervalo = 7.0
+
+[sub_resource type="Resource" id="Resource_6f8b1"]
+script = ExtResource("2_klyna")
+escena = ExtResource("3_kqula")
+cantidad = 5
+intervalo = 1.2
+
+[sub_resource type="Resource" id="Resource_u040q"]
+script = ExtResource("5_r1psh")
+grupos = Array[ExtResource("2_klyna")]([SubResource("Resource_6f8b1")])
+
+[sub_resource type="Resource" id="Resource_wb571"]
+script = ExtResource("2_klyna")
+escena = ExtResource("3_kqula")
+cantidad = 4
+
+[sub_resource type="Resource" id="Resource_gfloj"]
+script = ExtResource("2_klyna")
+escena = ExtResource("6_j8c4l")
+retraso = 2.0
+intervalo = 2.0
+
+[sub_resource type="Resource" id="Resource_2pgg4"]
+script = ExtResource("5_r1psh")
+grupos = Array[ExtResource("2_klyna")]([SubResource("Resource_wb571"), SubResource("Resource_gfloj")])
+
+[sub_resource type="Resource" id="Resource_e2hxg"]
+script = ExtResource("2_klyna")
+escena = ExtResource("4_n57wq")
+cantidad = 6
+intervalo = 0.3
+
+[sub_resource type="Resource" id="Resource_lhpp0"]
+script = ExtResource("2_klyna")
+escena = ExtResource("3_kqula")
+retraso = 3.0
+
+[sub_resource type="Resource" id="Resource_03qgo"]
+script = ExtResource("2_klyna")
+escena = ExtResource("6_j8c4l")
+cantidad = 2
+retraso = 4.0
+intervalo = 2.0
+
+[sub_resource type="Resource" id="Resource_13aaw"]
+script = ExtResource("2_klyna")
+escena = ExtResource("7_3q3vo")
+cantidad = 1
+retraso = 8.0
+intervalo = 1.0
+
+[sub_resource type="Resource" id="Resource_a07nt"]
+script = ExtResource("5_r1psh")
+grupos = Array[ExtResource("2_klyna")]([SubResource("Resource_e2hxg"), SubResource("Resource_lhpp0"), SubResource("Resource_03qgo"), SubResource("Resource_13aaw")])
+
+[resource]
+script = ExtResource("8_isvue")
+oleadas = Array[ExtResource("5_r1psh")]([SubResource("Resource_u040q"), SubResource("Resource_2pgg4"), SubResource("Resource_a07nt")])
+espera_inicial = 6.0
+descanso = 12.0
+escena_jefe = ExtResource("1_vlr84")
+duracion_asedio = 60.0
+grupos_asedio = Array[ExtResource("2_klyna")]([SubResource("Resource_wb6l0"), SubResource("Resource_ae0ly")])

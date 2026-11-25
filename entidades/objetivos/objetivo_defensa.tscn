@@ -1,0 +1,64 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://entidades/objetivos/objetivo_defensa.gd" id="1_script"]
+[ext_resource type="Resource" path="res://datos/objetivos/cortina_metal.tres" id="2_datos"]
+[ext_resource type="Script" path="res://componentes/salud.gd" id="3_salud"]
+
+[sub_resource type="BoxShape3D" id="forma"]
+size = Vector3(8, 4.5, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.5, 0.52, 0.55, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="BoxMesh" id="placa"]
+material = SubResource("metal")
+size = Vector3(8, 4.5, 0.3)
+
+[sub_resource type="BoxMesh" id="lama"]
+material = SubResource("metal")
+size = Vector3(8.05, 0.08, 0.36)
+
+[node name="ObjetivoDefensa" type="StaticBody3D" groups=["aliados", "objetivos"]]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_script")
+datos = ExtResource("2_datos")
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0.35)
+shape = SubResource("forma")
+
+[node name="Salud" type="Node" parent="."]
+script = ExtResource("3_salud")
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="Placa" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0.35)
+mesh = SubResource("placa")
+
+[node name="Lama1" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.35)
+mesh = SubResource("lama")
+
+[node name="Lama2" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.35)
+mesh = SubResource("lama")
+
+[node name="Lama3" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0.35)
+mesh = SubResource("lama")
+
+[node name="Lama4" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0.35)
+mesh = SubResource("lama")
+
+[node name="Nombre" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, 0)
+billboard = 1
+modulate = Color(0.45, 1, 0.6, 1)
+font_size = 40
+outline_size = 10
+text = "Cortina de metal"
