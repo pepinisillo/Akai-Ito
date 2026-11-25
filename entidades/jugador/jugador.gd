@@ -5,6 +5,9 @@ extends CharacterBody3D
 ## El cuerpo gira en horizontal (izquierda y derecha) y el nodo Cabeza gira en
 ## vertical (arriba y abajo). Separar los dos giros evita que la cámara se ladee.
 
+## Durante el descontrol, el demonio deja de acercarse a esta distancia del enemigo.
+const DISTANCIA_DEMONIO := 3.0
+
 ## Capa 6 (recogibles) y distancia máxima para recoger mirando un objeto.
 const MASCARA_RECOGIBLES := 0b100000
 const ALCANCE_RECOGER := 3.5
@@ -17,6 +20,7 @@ const ALCANCE_RECOGER := 3.5
 @onready var _hud: Hud = $Hud
 @onready var _salud: Salud = $Salud
 @onready var _inventario: InventarioArmas = $Inventario
+@onready var _habilidad: HabilidadAsuramaru = $Asuramaru
 @onready var _colision: CollisionShape3D = $Colision
 @onready var _detector_techo: ShapeCast3D = $DetectorTecho
 
@@ -26,6 +30,8 @@ var _altura_actual: float
 ## Evita que el clic que vuelve a capturar el mouse dispare el arma.
 var _esperar_soltar_gatillo := false
 var _botin_apuntado: BotinArma
+## Enemigo hacia el que tira el demonio durante el descontrol.
+var _objetivo_demonio: Node3D
 
 
 func _ready() -> void:
@@ -38,6 +44,9 @@ func _ready() -> void:
 	_salud.dano_recibido.connect(_hud.mostrar_dano)
 	_salud.murio.connect(_al_ser_derribado)
 	_hud.mostrar_vida(_salud.actual, _salud.vida_maxima)
+	_habilidad.medidor_cambiado.connect(_hud.mostrar_posesion)
+	_arma.recarga_iniciada.connect(_al_recargar)
+	_hud.mostrar_posesion(_habilidad.medidor, _habilidad.datos.medidor_maximo)
 	_capturar_mouse(true)
 
 
@@ -103,6 +112,14 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("saltar") and is_on_floor() and not _agachado:
 		velocity.y = datos.velocidad_salto
+
+	if Input.is_action_just_pressed("habilidad"):
+		_habilidad.usar()
+	_arma.multiplicador_dano = _habilidad.multiplicador_dano()
+	_objetivo_demonio = _enemigo_mas_cercano() if _habilidad.en_descontrol() else null
+	if _objetivo_demonio:
+		_guiar_demonio(delta)
+	_hud.mostrar_habilidad(_habilidad.datos.nombre, _habilidad.estado, _habilidad.restante(), _tecla("habilidad"))
 
 	_mover_en_horizontal(delta)
 	move_and_slide()
@@ -204,7 +221,7 @@ func recoger_recogible(tipo: DatosRecogible.Tipo, cantidad: float) -> bool:
 
 func _girar_camara(desplazamiento: Vector2) -> void:
 	# Con zoom, el mouse gira más despacio para apuntar con precisión.
-	var sensibilidad := datos.sensibilidad_mouse / _camara.zoom_actual()
+	var sensibilidad := datos.sensibilidad_mouse / _camara.zoom_actual() * _control()
 	rotate_y(-desplazamiento.x * sensibilidad)
 	_cabeza.rotate_x(-desplazamiento.y * sensibilidad)
 	var limite := deg_to_rad(datos.angulo_vertical_max)
@@ -214,8 +231,13 @@ func _girar_camara(desplazamiento: Vector2) -> void:
 func _mover_en_horizontal(delta: float) -> void:
 	var entrada := Input.get_vector("mover_izquierda", "mover_derecha", "mover_adelante", "mover_atras")
 	# La entrada es local al jugador; basis la convierte a la dirección del mundo.
-	var direccion := (transform.basis * Vector3(entrada.x, 0.0, entrada.y)).normalized()
-	var objetivo := Vector2(direccion.x, direccion.z) * _velocidad_deseada()
+	var direccion := (transform.basis * Vector3(entrada.x, 0.0, entrada.y)).normalized() * _control()
+	if _objetivo_demonio:
+		var hacia := _objetivo_demonio.global_position - global_position
+		hacia.y = 0.0
+		if hacia.length() > DISTANCIA_DEMONIO:
+			direccion = (direccion + hacia.normalized() * (1.0 - _control())).limit_length(1.0)
+	var objetivo := Vector2(direccion.x, direccion.z) * _velocidad_deseada() * _habilidad.multiplicador_velocidad()
 	var aceleracion := datos.aceleracion_suelo if is_on_floor() else datos.aceleracion_aire
 
 	var horizontal := Vector2(velocity.x, velocity.z).move_toward(objetivo, aceleracion * delta)
@@ -248,6 +270,50 @@ func _aplicar_altura() -> void:
 	capsula.height = _altura_actual
 	_colision.position.y = _altura_actual / 2.0
 	_cabeza.position.y = _altura_actual - datos.margen_cabeza
+
+
+## Fracción del control que tiene el jugador: 1 normalmente, menos en descontrol.
+func _control() -> float:
+	return _habilidad.datos.control_en_descontrol if _habilidad.en_descontrol() else 1.0
+
+
+## Las armas con Hambre cobran posesión en cada recarga.
+func _al_recargar(_duracion: float) -> void:
+	if _arma.datos.tiene_efecto(DatosEfecto.Tipo.HAMBRE):
+		_habilidad.sumar_medidor(_arma.datos.efecto.posesion_por_recarga)
+
+
+func _enemigo_mas_cercano() -> Node3D:
+	var mejor: Node3D = null
+	var mejor_distancia := INF
+	for enemigo: Node3D in get_tree().get_nodes_in_group("enemigos"):
+		if enemigo.get("muerto"):
+			continue
+		var distancia := global_position.distance_squared_to(enemigo.global_position)
+		if distancia < mejor_distancia:
+			mejor = enemigo
+			mejor_distancia = distancia
+	return mejor
+
+
+## El demonio gira la cámara hacia el enemigo y dispara cuando lo tiene en la mira.
+func _guiar_demonio(delta: float) -> void:
+	var punto := _objetivo_demonio.global_position + Vector3(0.0, 1.0, 0.0)
+	var diferencia := punto - _cabeza.global_position
+	var peso := 1.0 - exp(-_habilidad.datos.giro_descontrol * delta)
+	rotation.y = lerp_angle(rotation.y, atan2(-diferencia.x, -diferencia.z), peso)
+	var inclinacion := atan2(diferencia.y, Vector2(diferencia.x, diferencia.z).length())
+	_cabeza.rotation.x = lerp_angle(_cabeza.rotation.x, inclinacion, peso)
+	var adelante := -_camara.global_basis.z
+	if rad_to_deg(adelante.angle_to(diferencia)) < _habilidad.datos.angulo_disparo_descontrol:
+		_arma.apretar_gatillo(true)
+
+
+func _tecla(accion: String) -> String:
+	for evento in InputMap.action_get_events(accion):
+		if evento is InputEventKey:
+			return evento.as_text_physical_keycode()
+	return accion
 
 
 func _capturar_mouse(capturar: bool) -> void:

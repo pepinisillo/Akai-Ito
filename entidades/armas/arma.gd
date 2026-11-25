@@ -32,6 +32,8 @@ var excluir: Array[RID] = []
 ## Quien dispara: recibe la curación del efecto Sangre si tiene curar().
 var tirador: Node
 var apuntando := false
+## Lo fija el tirador (por ejemplo, el modo demonio). Multiplica el daño de cada bala.
+var multiplicador_dano := 1.0
 var en_cargador: int
 var en_reserva: int
 
@@ -164,7 +166,8 @@ func _lanzar_bala(espacio: PhysicsDirectSpaceState3D, origen: Vector3, direccion
 
 		var golpeado: Object = resultado.collider
 		if golpeado.has_method("recibir_bala"):
-			var infligido: float = golpeado.recibir_bala(datos.dano, resultado.position, direccion, datos.efecto)
+			var infligido: float = golpeado.recibir_bala(
+				datos.dano * multiplicador_dano, resultado.position, direccion, datos.efecto)
 			_aplicar_sangre(infligido)
 			return
 

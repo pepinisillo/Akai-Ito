@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://entidades/jugador/jugador.gd" id="1_script"]
 [ext_resource type="Resource" path="res://datos/jugador/movimiento_jugador.tres" id="2_datos"]
@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="5_hud"]
 [ext_resource type="Script" path="res://componentes/salud.gd" id="6_salud"]
 [ext_resource type="Script" path="res://entidades/jugador/inventario_armas.gd" id="7_inventario"]
+[ext_resource type="Script" path="res://entidades/habilidades/asuramaru.gd" id="8_asuramaru"]
+[ext_resource type="Resource" path="res://datos/habilidades/asuramaru.tres" id="9_datos_asuramaru"]
 
 [sub_resource type="CapsuleShape3D" id="forma_cuerpo"]
 resource_local_to_scene = true
@@ -28,6 +30,10 @@ script = ExtResource("6_salud")
 
 [node name="Inventario" type="Node" parent="."]
 script = ExtResource("7_inventario")
+
+[node name="Asuramaru" type="Node" parent="."]
+script = ExtResource("8_asuramaru")
+datos = ExtResource("9_datos_asuramaru")
 
 [node name="Colision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

@@ -9,6 +9,9 @@ const OPACIDAD_DANO := 0.35
 const DESVANECER_DANO := 1.5
 ## Segundos que un anuncio grande queda en pantalla; el último medio segundo se desvanece.
 const DURACION_ANUNCIO := 2.5
+## Tono morado de pantalla con la habilidad activa y en descontrol.
+const TONO_ACTIVA := 0.07
+const TONO_DESCONTROL := 0.2
 
 @onready var _cargador: Label = $Municion/Cargador
 @onready var _reserva: Label = $Municion/Reserva
@@ -23,6 +26,9 @@ const DURACION_ANUNCIO := 2.5
 @onready var _oleada_detalle: Label = $Oleadas/Detalle
 @onready var _anuncio: Label = $Anuncio
 @onready var _dinero: Label = $Dinero
+@onready var _posesion: ProgressBar = $Posesion
+@onready var _habilidad: Label = $Habilidad
+@onready var _tono_demonio: ColorRect = $TonoDemonio
 
 var _anuncio_restante := 0.0
 
@@ -33,6 +39,7 @@ func _ready() -> void:
 	_tarjeta.visible = false
 	_destello_dano.color.a = 0.0
 	_anuncio.modulate.a = 0.0
+	_tono_demonio.color.a = 0.0
 	_oleada_titulo.text = ""
 	_oleada_detalle.text = ""
 	Eventos.cuenta_atras_oleada.connect(_al_contar_oleada)
@@ -49,6 +56,33 @@ func _process(delta: float) -> void:
 	if _anuncio_restante > 0.0:
 		_anuncio_restante -= delta
 		_anuncio.modulate.a = clampf(_anuncio_restante / 0.5, 0.0, 1.0)
+
+
+func mostrar_posesion(valor: float, maximo: float) -> void:
+	_posesion.max_value = maximo
+	_posesion.value = valor
+
+
+func mostrar_habilidad(nombre: String, estado: HabilidadAsuramaru.Estado, restante: float, tecla: String) -> void:
+	var E := HabilidadAsuramaru.Estado
+	var tono := 0.0
+	match estado:
+		E.LISTA:
+			_habilidad.text = "[%s] %s · Lista" % [tecla, nombre]
+			_habilidad.modulate = Color(0.85, 0.7, 1.0)
+		E.ACTIVA:
+			_habilidad.text = "%s · Activo %d s" % [nombre, ceili(restante)]
+			_habilidad.modulate = Color(0.75, 0.45, 1.0)
+			tono = TONO_ACTIVA
+		E.ENFRIAMIENTO:
+			_habilidad.text = "%s · %d s" % [nombre, ceili(restante)]
+			_habilidad.modulate = Color(0.6, 0.6, 0.6)
+		E.DESCONTROL:
+			_habilidad.text = "¡%s toma el control! %d s" % [nombre, ceili(restante)]
+			_habilidad.modulate = Color(0.9, 0.3, 1.0)
+			# Pulso: el tono sube y baja dos veces por segundo.
+			tono = TONO_DESCONTROL * (0.75 + 0.25 * sin(Time.get_ticks_msec() / 1000.0 * TAU * 2.0))
+	_tono_demonio.color.a = tono
 
 
 func mostrar_dinero(total: int) -> void:

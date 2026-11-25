@@ -11,3 +11,7 @@ signal oleada_iniciada(numero: int, total: int)
 signal enemigos_restantes(cantidad: int)
 signal oleada_terminada(numero: int, total: int)
 signal arena_superada
+
+signal habilidad_usada(nombre: String)
+signal descontrol_iniciado
+signal descontrol_terminado
