@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosParteArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_6vi8n"]
+[ext_resource type="Script" path="res://datos/clases/datos_parte_arma.gd" id="2_6lwh6"]
+
+[sub_resource type="Resource" id="Resource_vmski"]
+script = ExtResource("1_6vi8n")
+estadistica = 4
+valor = 0.15
+
+[sub_resource type="Resource" id="Resource_j5xp3"]
+script = ExtResource("1_6vi8n")
+estadistica = 1
+valor = 0.05
+
+[resource]
+script = ExtResource("2_6lwh6")
+nombre = "Culata acolchada"
+ranura = 4
+modificadores = Array[ExtResource("1_6vi8n")]([SubResource("Resource_vmski"), SubResource("Resource_j5xp3")])

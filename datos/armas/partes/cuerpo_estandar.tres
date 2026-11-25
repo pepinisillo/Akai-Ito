@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="DatosParteArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_clhtb"]
+[ext_resource type="Script" path="res://datos/clases/datos_parte_arma.gd" id="2_cyrse"]
+
+[resource]
+script = ExtResource("2_cyrse")
+nombre = "Cuerpo estándar"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosParteArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_4eok1"]
+[ext_resource type="Script" path="res://datos/clases/datos_parte_arma.gd" id="2_oxfnh"]
+
+[sub_resource type="Resource" id="Resource_wnodl"]
+script = ExtResource("1_4eok1")
+estadistica = 5
+valor = 0.4
+
+[sub_resource type="Resource" id="Resource_b265h"]
+script = ExtResource("1_4eok1")
+estadistica = 3
+valor = -0.15
+
+[resource]
+script = ExtResource("2_oxfnh")
+nombre = "Cargador ampliado"
+ranura = 3
+modificadores = Array[ExtResource("1_4eok1")]([SubResource("Resource_wnodl"), SubResource("Resource_b265h")])

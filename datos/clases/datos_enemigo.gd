@@ -8,6 +8,12 @@ extends Resource
 ## Multiplicador del daño recibido en el punto débil.
 @export var multiplicador_punto_debil := 2.0
 
+@export_group("Botín")
+## Probabilidad (0 a 1) de soltar un arma al morir.
+@export_range(0.0, 1.0) var probabilidad_arma := 0.5
+## Nivel de las armas que suelta.
+@export var nivel := 1
+
 @export_group("Movimiento")
 ## Velocidad de persecución, en m/s.
 @export var velocidad := 4.5

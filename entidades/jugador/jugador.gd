@@ -5,6 +5,10 @@ extends CharacterBody3D
 ## El cuerpo gira en horizontal (izquierda y derecha) y el nodo Cabeza gira en
 ## vertical (arriba y abajo). Separar los dos giros evita que la cámara se ladee.
 
+## Capa 6 (recogibles) y distancia máxima para recoger mirando un objeto.
+const MASCARA_RECOGIBLES := 0b100000
+const ALCANCE_RECOGER := 3.5
+
 @export var datos: DatosMovimiento
 
 @onready var _cabeza: Node3D = $Cabeza
@@ -20,6 +24,7 @@ var _agachado := false
 var _altura_actual: float
 ## Evita que el clic que vuelve a capturar el mouse dispare el arma.
 var _esperar_soltar_gatillo := false
+var _botin_apuntado: BotinArma
 
 
 func _ready() -> void:
@@ -48,6 +53,11 @@ func recibir_dano(cantidad: float) -> void:
 	_salud.recibir_dano(cantidad)
 
 
+## Punto de entrada de la curación (efecto Sangre, viales).
+func curar(cantidad: float) -> void:
+	_salud.curar(cantidad)
+
+
 ## Provisional hasta el paso 8 (derribo y compañero): la arena se reinicia.
 func _al_ser_derribado() -> void:
 	_hud.mostrar_derribado()
@@ -68,10 +78,14 @@ func _physics_process(delta: float) -> void:
 	_mover_en_horizontal(delta)
 	move_and_slide()
 	_controlar_arma()
+	_buscar_botin()
+	if _botin_apuntado and Input.is_action_just_pressed("interactuar"):
+		_recoger(_botin_apuntado)
 
 
 func _conectar_arma() -> void:
 	_arma.excluir = [get_rid()]
+	_arma.tirador = self
 	_arma.disparo_realizado.connect(_camara.aplicar_disparo)
 	_arma.municion_cambiada.connect(_hud.mostrar_municion)
 	_arma.recarga_iniciada.connect(_hud.mostrar_recarga)
@@ -88,10 +102,41 @@ func _controlar_arma() -> void:
 	if Input.is_action_just_pressed("recargar"):
 		_arma.recargar()
 
+	var apuntando := Input.is_action_pressed("apuntar")
+	_arma.apuntando = apuntando
+	_camara.zoom_objetivo = _arma.datos.zoom if apuntando else 1.0
+
+
+## Rayo corto desde la cámara que solo ve recogibles: el botín se elige mirándolo.
+func _buscar_botin() -> void:
+	var origen := _camara.global_position
+	var consulta := PhysicsRayQueryParameters3D.create(
+		origen, origen - _camara.global_basis.z * ALCANCE_RECOGER, MASCARA_RECOGIBLES)
+	consulta.collide_with_areas = true
+	consulta.collide_with_bodies = false
+	var resultado := get_world_3d().direct_space_state.intersect_ray(consulta)
+	var encontrado: BotinArma = null
+	if not resultado.is_empty():
+		encontrado = (resultado.collider as Node).get_parent() as BotinArma
+	if encontrado != _botin_apuntado:
+		_botin_apuntado = encontrado
+		_hud.mostrar_botin(encontrado.datos if encontrado else null)
+
+
+## Intercambio: el arma del suelo pasa a la mano y la de la mano queda en el suelo.
+func _recoger(botin: BotinArma) -> void:
+	var anterior := _arma.datos
+	_arma.equipar(botin.datos)
+	botin.cambiar_datos(anterior)
+	Eventos.arma_recogida.emit(_arma.datos)
+	_hud.mostrar_botin(botin.datos)
+
 
 func _girar_camara(desplazamiento: Vector2) -> void:
-	rotate_y(-desplazamiento.x * datos.sensibilidad_mouse)
-	_cabeza.rotate_x(-desplazamiento.y * datos.sensibilidad_mouse)
+	# Con zoom, el mouse gira más despacio para apuntar con precisión.
+	var sensibilidad := datos.sensibilidad_mouse / _camara.zoom_actual()
+	rotate_y(-desplazamiento.x * sensibilidad)
+	_cabeza.rotate_x(-desplazamiento.y * sensibilidad)
 	var limite := deg_to_rad(datos.angulo_vertical_max)
 	_cabeza.rotation.x = clampf(_cabeza.rotation.x, -limite, limite)
 

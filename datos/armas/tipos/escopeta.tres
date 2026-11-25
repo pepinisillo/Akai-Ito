@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DatosTipoArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_tipo_arma.gd" id="1_sr6y8"]
+
+[resource]
+script = ExtResource("1_sr6y8")
+nombre = "Escopeta"
+dano = 6.0
+disparos_por_segundo = 1.2
+perdigones = 8
+dispersion_grados = 5.0
+alcance = 20.0
+zoom = 1.1
+cargador = 6
+reserva_maxima = 36
+tiempo_recarga = 2.2
+retroceso_vertical = 4.5
+retroceso_horizontal = 1.0
+recuperacion_retroceso = 6.0
+sacudida = 0.6
+tamano_modelo = Vector3(0.09, 0.1, 0.75)

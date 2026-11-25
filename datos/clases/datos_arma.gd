@@ -2,10 +2,18 @@ class_name DatosArma
 extends Resource
 ## Estadísticas finales de un arma concreta.
 ##
-## A partir del paso 4, el generador de armas crea estos recursos combinando
-## tipo, partes, rareza y fabricante. Mientras tanto se definen a mano.
+## El generador de armas crea estos recursos combinando tipo, partes, rareza,
+## fabricante y efecto. También se pueden definir a mano (arma inicial).
 
 @export var nombre := "Arma"
+@export var nivel := 1
+
+@export_group("Origen")
+@export var tipo: DatosTipoArma
+@export var fabricante: DatosFabricante
+@export var partes: Array[DatosParteArma] = []
+@export var rareza: DatosRareza
+@export var efecto: DatosEfecto
 
 @export_group("Disparo")
 ## Daño de cada bala o perdigón.
@@ -19,6 +27,8 @@ extends Resource
 @export var alcance := 40.0
 ## Disparo continuo mientras se mantiene el gatillo.
 @export var automatica := false
+## Aumento de la imagen al apuntar: 1 = sin zoom.
+@export var zoom := 1.2
 
 @export_group("Munición")
 @export var cargador := 12
@@ -35,3 +45,30 @@ extends Resource
 @export var recuperacion_retroceso := 9.0
 ## Intensidad de la sacudida de cámara por disparo (0 a 1).
 @export_range(0.0, 1.0) var sacudida := 0.25
+
+
+func color() -> Color:
+	return rareza.color if rareza else Color.WHITE
+
+
+func tiene_efecto(tipo_efecto: DatosEfecto.Tipo) -> bool:
+	return efecto != null and efecto.tipo == tipo_efecto
+
+
+## Daño teórico por segundo, sin contar recargas ni críticos.
+func dano_por_segundo() -> float:
+	return dano * perdigones * disparos_por_segundo
+
+
+## Resumen de una o dos líneas para el HUD.
+func resumen() -> String:
+	var dano_texto := _num(dano) + (" ×%d" % perdigones if perdigones > 1 else "")
+	var texto := "Daño %s  ·  %s/s  ·  Cargador %d  ·  Recarga %s s" % [
+		dano_texto, _num(disparos_por_segundo, 1), cargador, _num(tiempo_recarga, 1)]
+	if efecto:
+		texto += "\n" + efecto.descripcion
+	return texto
+
+
+static func _num(valor: float, decimales := 0) -> String:
+	return String.num(valor, decimales).replace(".", ",")

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DatosFabricante" format=3]
+
+[ext_resource type="Resource" path="res://datos/armas/efectos/sangre.tres" id="1_cpimg"]
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="2_6qfdl"]
+[ext_resource type="Script" path="res://datos/clases/datos_fabricante.gd" id="3_avsrd"]
+
+[sub_resource type="Resource" id="Resource_uixk0"]
+script = ExtResource("2_6qfdl")
+valor = 0.2
+
+[sub_resource type="Resource" id="Resource_simvr"]
+script = ExtResource("2_6qfdl")
+estadistica = 3
+valor = -0.3
+
+[resource]
+script = ExtResource("3_avsrd")
+nombre = "Forja de Sanguinem"
+nombre_corto = "Sanguinem"
+modificadores = Array[ExtResource("2_6qfdl")]([SubResource("Resource_uixk0"), SubResource("Resource_simvr")])
+efecto_preferido = ExtResource("1_cpimg")
+probabilidad_preferido = 0.6

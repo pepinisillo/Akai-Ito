@@ -5,7 +5,8 @@ extends Node3D
 ##
 ## Cada bala es una consulta de rayo al espacio de física (intersect_ray) desde
 ## el centro de la cámara. Las consultas directas permiten lanzar varios rayos
-## en el mismo cuadro, necesario para los perdigones de una escopeta.
+## en el mismo cuadro, necesario para los perdigones de una escopeta, y repetir
+## el rayo desde el punto de impacto para los rebotes del Talismán.
 
 signal disparo_realizado(datos: DatosArma)
 signal municion_cambiada(en_cargador: int, en_reserva: int)
@@ -15,16 +16,26 @@ signal recarga_terminada
 ## Capa 1 (mundo) y capa 5 (golpes). Las balas ignoran los cuerpos de movimiento.
 const MASCARA_BALAS := 0b10001
 const DURACION_DESTELLO := 0.05
+## Dispersión al apuntar, como fracción de la normal.
+const DISPERSION_APUNTANDO := 0.5
+## Extremo trasero del modelo respecto al nodo Arma, en metros.
+const FONDO_MODELO := 0.15
 
 @export var datos: DatosArma
 @export var escena_impacto: PackedScene
 
 ## Cuerpos que las balas atraviesan, como el propio tirador.
 var excluir: Array[RID] = []
+## Quien dispara: recibe la curación del efecto Sangre si tiene curar().
+var tirador: Node
+var apuntando := false
 var en_cargador: int
 var en_reserva: int
 
 @onready var _modelo: Node3D = $Modelo
+@onready var _cuerpo: MeshInstance3D = $Modelo/Cuerpo
+@onready var _franja: MeshInstance3D = $Modelo/Franja
+@onready var _boca: Node3D = $Modelo/Boca
 @onready var _destello: Node3D = $Modelo/Boca/Destello
 
 var _espera := 0.0
@@ -32,13 +43,14 @@ var _recargando := false
 var _recarga_restante := 0.0
 var _destello_restante := 0.0
 var _posicion_reposo: Vector3
+var _material_cuerpo: Material
 
 
 func _ready() -> void:
-	en_cargador = datos.cargador
-	en_reserva = datos.reserva_maxima
 	_posicion_reposo = _modelo.position
+	_material_cuerpo = _cuerpo.mesh.material
 	_destello.visible = false
+	equipar(datos)
 
 
 func _physics_process(delta: float) -> void:
@@ -52,6 +64,19 @@ func _physics_process(delta: float) -> void:
 	_destello_restante -= delta
 	_destello.visible = _destello_restante > 0.0
 	_animar_modelo(delta)
+
+
+## Cambia el arma activa: munición llena y modelo con el tamaño y color nuevos.
+func equipar(nuevos: DatosArma) -> void:
+	datos = nuevos
+	en_cargador = datos.cargador
+	en_reserva = datos.reserva_maxima
+	_espera = 0.0
+	if _recargando:
+		_recargando = false
+		recarga_terminada.emit()
+	_actualizar_modelo()
+	municion_cambiada.emit(en_cargador, en_reserva)
 
 
 ## Se llama en cada cuadro en que el gatillo está presionado.
@@ -83,16 +108,11 @@ func _disparar() -> void:
 	_espera = 1.0 / datos.disparos_por_segundo
 
 	var camara := get_viewport().get_camera_3d()
-	var origen := camara.global_position
 	var espacio := get_world_3d().direct_space_state
+	var dispersion := datos.dispersion_grados * (DISPERSION_APUNTANDO if apuntando else 1.0)
 	for i in datos.perdigones:
-		var direccion := _direccion_con_dispersion(camara.global_basis)
-		var consulta := PhysicsRayQueryParameters3D.create(
-			origen, origen + direccion * datos.alcance, MASCARA_BALAS, excluir)
-		consulta.collide_with_areas = true
-		var resultado := espacio.intersect_ray(consulta)
-		if not resultado.is_empty():
-			_procesar_impacto(resultado, direccion)
+		var direccion := _direccion_con_dispersion(camara.global_basis, dispersion)
+		_lanzar_bala(espacio, camara.global_position, direccion)
 
 	_destello_restante = DURACION_DESTELLO
 	_destello.rotation.z = randf() * TAU
@@ -106,18 +126,46 @@ func _disparar() -> void:
 
 
 ## Desvía la dirección de la cámara un ángulo al azar dentro del cono de dispersión.
-func _direccion_con_dispersion(base: Basis) -> Vector3:
+func _direccion_con_dispersion(base: Basis, grados: float) -> Vector3:
 	var adelante := -base.z
-	var radio := tan(deg_to_rad(datos.dispersion_grados)) * sqrt(randf())
+	var radio := tan(deg_to_rad(grados)) * sqrt(randf())
 	var giro := randf() * TAU
 	return (adelante + base.x * cos(giro) * radio + base.y * sin(giro) * radio).normalized()
 
 
-func _procesar_impacto(resultado: Dictionary, direccion: Vector3) -> void:
-	var golpeado: Object = resultado.collider
-	if golpeado.has_method("recibir_bala"):
-		golpeado.recibir_bala(datos.dano, resultado.position, direccion)
-		return
+## Una bala: rayo hasta el primer impacto. Con Talismán, rebota en las superficies.
+func _lanzar_bala(espacio: PhysicsDirectSpaceState3D, origen: Vector3, direccion: Vector3) -> void:
+	var rebotes := int(datos.efecto.potencia) if datos.tiene_efecto(DatosEfecto.Tipo.TALISMAN) else 0
+	var restante := datos.alcance
+	while restante > 0.0:
+		var consulta := PhysicsRayQueryParameters3D.create(
+			origen, origen + direccion * restante, MASCARA_BALAS, excluir)
+		consulta.collide_with_areas = true
+		var resultado := espacio.intersect_ray(consulta)
+		if resultado.is_empty():
+			return
+
+		var golpeado: Object = resultado.collider
+		if golpeado.has_method("recibir_bala"):
+			var infligido: float = golpeado.recibir_bala(datos.dano, resultado.position, direccion, datos.efecto)
+			_aplicar_sangre(infligido)
+			return
+
+		_dejar_marca(resultado)
+		if rebotes == 0:
+			return
+		rebotes -= 1
+		restante -= origen.distance_to(resultado.position)
+		direccion = direccion.bounce(resultado.normal)
+		origen = resultado.position + resultado.normal * 0.02
+
+
+func _aplicar_sangre(infligido: float) -> void:
+	if datos.tiene_efecto(DatosEfecto.Tipo.SANGRE) and tirador and tirador.has_method("curar"):
+		tirador.curar(infligido * datos.efecto.potencia)
+
+
+func _dejar_marca(resultado: Dictionary) -> void:
 	if escena_impacto:
 		var marca: Node3D = escena_impacto.instantiate()
 		get_tree().current_scene.add_child(marca)
@@ -131,6 +179,27 @@ func _terminar_recarga() -> void:
 	_recargando = false
 	recarga_terminada.emit()
 	municion_cambiada.emit(en_cargador, en_reserva)
+
+
+## Modelo provisional: una caja del tamaño del tipo y una franja del color de la rareza.
+func _actualizar_modelo() -> void:
+	var tamano := datos.tipo.tamano_modelo if datos.tipo else Vector3(0.07, 0.09, 0.3)
+	var malla := BoxMesh.new()
+	malla.size = tamano
+	malla.material = _material_cuerpo
+	_cuerpo.mesh = malla
+	_cuerpo.position.z = FONDO_MODELO - tamano.z / 2.0
+
+	var material_franja := StandardMaterial3D.new()
+	material_franja.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material_franja.albedo_color = datos.color()
+	var franja := BoxMesh.new()
+	franja.size = Vector3(tamano.x + 0.006, 0.025, tamano.z * 0.6)
+	franja.material = material_franja
+	_franja.mesh = franja
+	_franja.position = Vector3(0.0, tamano.y * 0.15, _cuerpo.position.z)
+
+	_boca.position.z = FONDO_MODELO - tamano.z - 0.01
 
 
 ## El modelo vuelve a su sitio tras el culatazo y baja durante la recarga.

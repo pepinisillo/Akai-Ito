@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="DatosRareza" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_rareza.gd" id="1_vp4vg"]
+
+[resource]
+script = ExtResource("1_vp4vg")
+color = Color(0.92, 0.92, 0.92, 1)
+peso = 60.0

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DatosEfecto" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_efecto.gd" id="1_hplhm"]
+
+[resource]
+script = ExtResource("1_hplhm")
+nombre = "Sol"
+tipo = 3
+sufijo = "del Sol"
+descripcion = "Daño extra contra vampiros."
+potencia = 1.5

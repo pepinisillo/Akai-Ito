@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DatosEfecto" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_efecto.gd" id="1_nc7at"]
+
+[resource]
+script = ExtResource("1_nc7at")
+nombre = "Hambre"
+tipo = 4
+sufijo = "del Hambre"
+descripcion = "Daño muy alto, pero cada recarga sube la posesión."
+potencia = 1.6
+posesion_por_recarga = 10.0
+solo_malditas = true

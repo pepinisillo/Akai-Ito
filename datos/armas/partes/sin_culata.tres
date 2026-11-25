@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosParteArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_kmuxk"]
+[ext_resource type="Script" path="res://datos/clases/datos_parte_arma.gd" id="2_q8kvt"]
+
+[sub_resource type="Resource" id="Resource_gujgh"]
+script = ExtResource("1_kmuxk")
+estadistica = 3
+valor = 0.1
+
+[sub_resource type="Resource" id="Resource_hocvm"]
+script = ExtResource("1_kmuxk")
+estadistica = 4
+valor = -0.15
+
+[resource]
+script = ExtResource("2_q8kvt")
+nombre = "Sin culata"
+ranura = 4
+modificadores = Array[ExtResource("1_kmuxk")]([SubResource("Resource_gujgh"), SubResource("Resource_hocvm")])

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosTipoArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_tipo_arma.gd" id="1_0skgx"]
+
+[resource]
+script = ExtResource("1_0skgx")
+nombre = "Francotirador"
+dano = 55.0
+disparos_por_segundo = 0.8
+dispersion_grados = 0.05
+alcance = 100.0
+zoom = 3.0
+cargador = 5
+reserva_maxima = 25
+tiempo_recarga = 2.6
+retroceso_vertical = 6.0
+retroceso_horizontal = 0.8
+recuperacion_retroceso = 4.0
+sacudida = 0.7
+tamano_modelo = Vector3(0.07, 0.1, 0.95)

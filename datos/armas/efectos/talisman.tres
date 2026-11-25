@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DatosEfecto" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_efecto.gd" id="1_pv5bi"]
+
+[resource]
+script = ExtResource("1_pv5bi")
+nombre = "Talismán"
+tipo = 2
+sufijo = "del Talismán"
+descripcion = "Las balas rebotan una vez."

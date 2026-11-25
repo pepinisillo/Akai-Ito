@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DatosParteArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_vhfus"]
+[ext_resource type="Script" path="res://datos/clases/datos_parte_arma.gd" id="2_gkl0i"]
+
+[sub_resource type="Resource" id="Resource_nm34n"]
+script = ExtResource("1_vhfus")
+valor = 0.15
+
+[sub_resource type="Resource" id="Resource_xgtth"]
+script = ExtResource("1_vhfus")
+estadistica = 4
+valor = -0.2
+
+[resource]
+script = ExtResource("2_gkl0i")
+nombre = "Cañón pesado"
+ranura = 1
+modificadores = Array[ExtResource("1_vhfus")]([SubResource("Resource_nm34n"), SubResource("Resource_xgtth")])

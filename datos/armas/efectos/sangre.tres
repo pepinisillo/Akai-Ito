@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DatosEfecto" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_efecto.gd" id="1_q4xbs"]
+
+[resource]
+script = ExtResource("1_q4xbs")
+nombre = "Sangre"
+tipo = 1
+sufijo = "de Sangre"
+descripcion = "Cada impacto cura un poco."
+potencia = 0.08

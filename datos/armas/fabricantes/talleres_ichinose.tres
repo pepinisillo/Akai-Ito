@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosFabricante" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_k0me3"]
+[ext_resource type="Script" path="res://datos/clases/datos_fabricante.gd" id="2_sapaa"]
+
+[sub_resource type="Resource" id="Resource_v0ee6"]
+script = ExtResource("1_k0me3")
+estadistica = 2
+valor = 0.25
+
+[sub_resource type="Resource" id="Resource_64wjw"]
+script = ExtResource("1_k0me3")
+estadistica = 4
+valor = -0.4
+
+[resource]
+script = ExtResource("2_sapaa")
+nombre = "Talleres Ichinose"
+nombre_corto = "Ichinose"
+modificadores = Array[ExtResource("1_k0me3")]([SubResource("Resource_v0ee6"), SubResource("Resource_64wjw")])

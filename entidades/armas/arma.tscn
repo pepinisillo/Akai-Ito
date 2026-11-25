@@ -35,6 +35,9 @@ escena_impacto = ExtResource("3_impacto")
 cast_shadow = 0
 mesh = SubResource("cuerpo")
 
+[node name="Franja" type="MeshInstance3D" parent="Modelo"]
+cast_shadow = 0
+
 [node name="Empunadura" type="MeshInstance3D" parent="Modelo"]
 transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, -0.1, 0.09)
 cast_shadow = 0

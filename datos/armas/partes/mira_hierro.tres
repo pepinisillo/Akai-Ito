@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DatosParteArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_n8qai"]
+[ext_resource type="Script" path="res://datos/clases/datos_parte_arma.gd" id="2_bvkcq"]
+
+[resource]
+script = ExtResource("2_bvkcq")
+nombre = "Mira de hierro"
+ranura = 2

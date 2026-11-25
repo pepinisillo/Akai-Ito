@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DatosRareza" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_rareza.gd" id="1_l8v74"]
+
+[resource]
+script = ExtResource("1_l8v74")
+nombre = "Épica"
+orden = 3
+color = Color(0.65, 0.3, 0.95, 1)
+multiplicador_dano = 1.45
+probabilidad_efecto = 1.0
+peso = 4.0

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosParteArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_kcl0h"]
+[ext_resource type="Script" path="res://datos/clases/datos_parte_arma.gd" id="2_a6826"]
+
+[sub_resource type="Resource" id="Resource_c1qjn"]
+script = ExtResource("1_kcl0h")
+estadistica = 2
+valor = 0.1
+
+[sub_resource type="Resource" id="Resource_48bi6"]
+script = ExtResource("1_kcl0h")
+estadistica = 1
+valor = -0.15
+
+[resource]
+script = ExtResource("2_a6826")
+nombre = "Cañón corto"
+ranura = 1
+modificadores = Array[ExtResource("1_kcl0h")]([SubResource("Resource_c1qjn"), SubResource("Resource_48bi6")])

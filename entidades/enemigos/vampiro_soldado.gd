@@ -155,6 +155,7 @@ func _al_morir() -> void:
 	_zona_cabeza.desactivar()
 	set_deferred("collision_layer", 0)
 	murio.emit(self)
+	Eventos.enemigo_muerto.emit(self, datos)
 
 	var animacion := create_tween()
 	animacion.tween_property(_modelo, "rotation:x", deg_to_rad(80.0), 0.35)

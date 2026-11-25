@@ -57,6 +57,15 @@ Las balas son raycasts que solo consultan `mundo` y `golpes`: nunca chocan con e
 - **Diálogos:** JSON, uno por misión y por personaje jugable. Al ser mayormente texto, se editan con comodidad fuera de Godot y un script puede recorrerlos para generar voces.
 - Los diálogos de la historia no forman parte del repositorio. El repositorio incluye `datos/dialogos/ejemplo.json` con texto de relleno, suficiente para probar el sistema.
 
+### Reglas del generador de armas
+
+- Orden: tipo → fabricante → una parte por ranura → rareza (sorteo por peso: 60 / 25 / 10 / 4 / 1) → efecto.
+- Los modificadores de partes y fabricante se suman por estadística. **Positivo siempre es mejor**: +20 % de precisión reduce la dispersión, +20 % de recarga la acelera, +20 % de retroceso lo reduce.
+- El multiplicador de rareza se aplica **solo al daño**.
+- Las armas malditas siempre llevan Hambre (daño ×1,6; el coste de posesión por recarga se aplica desde el paso 7).
+- Probabilidad de efecto: rara 35 %, épica y maldita 100 %. Forja de Sanguinem elige Sangre el 60 % de las veces que hay efecto.
+- Al apuntar, la imagen se amplía según el zoom del arma y la dispersión se reduce a la mitad.
+
 ### Formato de un archivo de diálogos
 
 ```json
@@ -92,7 +101,9 @@ res://
 ├── datos/
 │   ├── clases/
 │   │   ├── datos_tipo_arma.gd   # Daño, cadencia, cargador, alcance, perdigones
+│   │   ├── datos_modificador.gd # Estadística y porcentaje; positivo = mejor
 │   │   ├── datos_parte_arma.gd  # Ranura (cuerpo, cañón…) y 1–2 modificadores
+│   │   ├── datos_catalogo_armas.gd # Listas de todo lo que el generador combina
 │   │   ├── datos_rareza.gd      # Nombre, color, multiplicador, probabilidad de efecto
 │   │   ├── datos_efecto.gd      # Maldición, Sangre, Talismán, Sol, Hambre
 │   │   ├── datos_fabricante.gd  # Modificadores de estilo y efectos frecuentes
@@ -106,7 +117,8 @@ res://
 │   ├── oleadas/*.tres
 │   └── dialogos/ejemplo.json
 ├── sistemas/
-│   └── generador_armas.gd       # generar(nivel) -> DatosArma: tipo, partes, rareza y efecto al azar
+│   ├── generador_armas.gd       # generar(catalogo, nivel) -> DatosArma: tipo, partes, rareza y efecto al azar
+│   └── gestor_botin.gd          # Nodo de cada arena: suelta armas cuando muere un enemigo
 ├── entidades/
 │   ├── jugador/jugador.tscn + jugador.gd              # CharacterBody3D, cámara, movimiento, inventario
 │   ├── armas/arma.tscn + arma.gd                      # Disparo según un DatosArma: raycast, retroceso, recarga
@@ -171,7 +183,7 @@ Cada paso termina jugable y con su propio commit.
 ## Riesgos
 
 - **IA de enemigos demasiado compleja:** cada enemigo es una máquina de estados pequeña (perseguir, atacar, cubrirse) en su propio script, sin árboles de comportamiento.
-- **Armas con números absurdos:** desde el paso 4, una tecla de depuración genera 20 armas y las imprime en consola para revisarlas.
+- **Armas con números absurdos:** el nodo `GestorBotin` de la arena de prueba tiene `armas_de_prueba`, que deja varias armas generadas en el suelo al empezar, y el generador acepta una semilla fija para reproducir una misma tanda.
 - **Crecimiento del alcance:** las ideas nuevas se anotan en «Para después» y no entran en el paso en curso.
 
 ## Para después

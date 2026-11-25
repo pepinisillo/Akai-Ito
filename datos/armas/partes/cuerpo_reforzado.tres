@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DatosParteArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_6s2hl"]
+[ext_resource type="Script" path="res://datos/clases/datos_parte_arma.gd" id="2_008bq"]
+
+[sub_resource type="Resource" id="Resource_bne2l"]
+script = ExtResource("1_6s2hl")
+valor = 0.1
+
+[sub_resource type="Resource" id="Resource_rmnkp"]
+script = ExtResource("1_6s2hl")
+estadistica = 3
+valor = -0.1
+
+[resource]
+script = ExtResource("2_008bq")
+nombre = "Cuerpo reforzado"
+modificadores = Array[ExtResource("1_6s2hl")]([SubResource("Resource_bne2l"), SubResource("Resource_rmnkp")])

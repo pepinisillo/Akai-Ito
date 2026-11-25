@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DatosRareza" format=3]
+
+[ext_resource type="Resource" path="res://datos/armas/efectos/hambre.tres" id="1_vdidk"]
+[ext_resource type="Script" path="res://datos/clases/datos_rareza.gd" id="2_q1mm5"]
+
+[resource]
+script = ExtResource("2_q1mm5")
+nombre = "Maldita"
+orden = 4
+color = Color(0.9, 0.1, 0.12, 1)
+multiplicador_dano = 1.7
+probabilidad_efecto = 1.0
+efecto_forzado = ExtResource("1_vdidk")

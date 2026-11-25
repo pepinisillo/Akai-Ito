@@ -1,8 +1,11 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://entidades/jugador/jugador.tscn" id="1_jugador"]
 [ext_resource type="PackedScene" path="res://entidades/enemigos/vampiro_soldado.tscn" id="2_vampiro"]
 [ext_resource type="NavigationMesh" path="res://arenas/prueba/navegacion_prueba.tres" id="3_navegacion"]
+[ext_resource type="Script" path="res://sistemas/gestor_botin.gd" id="4_gestor_botin"]
+[ext_resource type="Resource" path="res://datos/armas/catalogo_armas.tres" id="5_catalogo"]
+[ext_resource type="PackedScene" path="res://entidades/armas/botin_arma.tscn" id="6_botin"]
 
 [sub_resource type="ProceduralSkyMaterial" id="material_cielo"]
 sky_top_color = Color(0.32, 0.36, 0.38, 1)
@@ -123,3 +126,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.05, -14)
 
 [node name="VampiroSoldado2" parent="." instance=ExtResource("2_vampiro")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.05, -15)
+
+[node name="GestorBotin" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+script = ExtResource("4_gestor_botin")
+catalogo = ExtResource("5_catalogo")
+escena_botin = ExtResource("6_botin")
+armas_de_prueba = 6

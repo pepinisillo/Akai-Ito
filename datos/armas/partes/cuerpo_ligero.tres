@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DatosParteArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_jcf6h"]
+[ext_resource type="Script" path="res://datos/clases/datos_parte_arma.gd" id="2_t7sxw"]
+
+[sub_resource type="Resource" id="Resource_umosw"]
+script = ExtResource("1_jcf6h")
+estadistica = 3
+valor = 0.15
+
+[resource]
+script = ExtResource("2_t7sxw")
+nombre = "Cuerpo ligero"
+modificadores = Array[ExtResource("1_jcf6h")]([SubResource("Resource_umosw")])

@@ -1,0 +1,46 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://entidades/armas/botin_arma.gd" id="1_script"]
+
+[sub_resource type="BoxShape3D" id="forma_deteccion"]
+size = Vector3(1.2, 1, 1.2)
+
+[sub_resource type="BoxMesh" id="malla_modelo"]
+
+[sub_resource type="CylinderMesh" id="malla_haz"]
+resource_local_to_scene = true
+top_radius = 0.02
+bottom_radius = 0.05
+height = 3.0
+radial_segments = 8
+rings = 1
+
+[node name="BotinArma" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Deteccion" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+
+[node name="Forma" type="CollisionShape3D" parent="Deteccion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("forma_deteccion")
+
+[node name="Modelo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("malla_modelo")
+
+[node name="Haz" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+cast_shadow = 0
+mesh = SubResource("malla_haz")
+
+[node name="Nombre" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+visibility_range_end = 10.0
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 10
+text = "Arma"

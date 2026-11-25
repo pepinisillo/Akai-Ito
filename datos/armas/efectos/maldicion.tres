@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DatosEfecto" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_efecto.gd" id="1_ovf27"]
+
+[resource]
+script = ExtResource("1_ovf27")
+nombre = "Maldición"
+sufijo = "de la Maldición"
+descripcion = "Los impactos causan daño continuo durante 3 s."
+potencia = 0.3
+duracion = 3.0

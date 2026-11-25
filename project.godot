@@ -14,6 +14,10 @@ config/name="Akai Ito"
 run/main_scene="res://arenas/prueba/arena_prueba.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
+[autoload]
+
+Eventos="*res://autoload/eventos.gd"
+
 [display]
 
 window/stretch/mode="canvas_items"

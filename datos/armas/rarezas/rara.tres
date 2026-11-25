@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DatosRareza" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_rareza.gd" id="1_g7cir"]
+
+[resource]
+script = ExtResource("1_g7cir")
+nombre = "Rara"
+orden = 2
+color = Color(0.25, 0.55, 1, 1)
+multiplicador_dano = 1.25
+probabilidad_efecto = 0.35
+peso = 10.0

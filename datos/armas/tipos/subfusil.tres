@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DatosTipoArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_tipo_arma.gd" id="1_ql68j"]
+
+[resource]
+script = ExtResource("1_ql68j")
+nombre = "Subfusil"
+dano = 7.0
+disparos_por_segundo = 10.0
+dispersion_grados = 2.0
+alcance = 20.0
+automatica = true
+zoom = 1.15
+cargador = 30
+reserva_maxima = 180
+tiempo_recarga = 1.6
+retroceso_vertical = 0.7
+retroceso_horizontal = 0.6
+recuperacion_retroceso = 12.0
+sacudida = 0.12
+tamano_modelo = Vector3(0.08, 0.12, 0.45)

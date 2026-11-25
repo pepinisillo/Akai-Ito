@@ -15,12 +15,37 @@ const DESVANECER_DANO := 1.5
 @onready var _texto_vida: Label = $Vida/Texto
 @onready var _destello_dano: ColorRect = $DestelloDano
 @onready var _derribado: Label = $Derribado
+@onready var _botin: Control = $Botin
+@onready var _botin_nombre: Label = $Botin/Nombre
+@onready var _botin_estadisticas: Label = $Botin/Estadisticas
+@onready var _botin_indicacion: Label = $Botin/Indicacion
 
 
 func _ready() -> void:
 	_aviso.visible = false
 	_derribado.visible = false
+	_botin.visible = false
 	_destello_dano.color.a = 0.0
+	_botin_indicacion.text = "[%s] Cambiar por esta arma" % _tecla_de("interactuar")
+
+
+## Muestra el arma que se está mirando en el suelo, o la oculta con null.
+func mostrar_botin(datos: DatosArma) -> void:
+	_botin.visible = datos != null
+	if datos == null:
+		return
+	var rareza := datos.rareza.nombre if datos.rareza else "Común"
+	_botin_nombre.text = "%s  (%s)" % [datos.nombre, rareza]
+	_botin_nombre.modulate = datos.color()
+	_botin_estadisticas.text = datos.resumen()
+
+
+## Nombre de la primera tecla asignada a una acción del Mapa de entrada.
+func _tecla_de(accion: String) -> String:
+	for evento in InputMap.action_get_events(accion):
+		if evento is InputEventKey:
+			return evento.as_text_physical_keycode()
+	return accion
 
 
 func _process(delta: float) -> void:

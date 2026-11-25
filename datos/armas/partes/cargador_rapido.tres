@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosParteArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_08t6k"]
+[ext_resource type="Script" path="res://datos/clases/datos_parte_arma.gd" id="2_a7phk"]
+
+[sub_resource type="Resource" id="Resource_sx5tn"]
+script = ExtResource("1_08t6k")
+estadistica = 3
+valor = 0.3
+
+[sub_resource type="Resource" id="Resource_j4n0y"]
+script = ExtResource("1_08t6k")
+estadistica = 5
+valor = -0.15
+
+[resource]
+script = ExtResource("2_a7phk")
+nombre = "Cargador rápido"
+ranura = 3
+modificadores = Array[ExtResource("1_08t6k")]([SubResource("Resource_sx5tn"), SubResource("Resource_j4n0y")])

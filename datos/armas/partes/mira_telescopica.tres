@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosParteArma" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_modificador.gd" id="1_y1pio"]
+[ext_resource type="Script" path="res://datos/clases/datos_parte_arma.gd" id="2_1irwo"]
+
+[sub_resource type="Resource" id="Resource_ycoee"]
+script = ExtResource("1_y1pio")
+estadistica = 6
+valor = 0.6
+
+[sub_resource type="Resource" id="Resource_vq23i"]
+script = ExtResource("1_y1pio")
+estadistica = 2
+valor = -0.05
+
+[resource]
+script = ExtResource("2_1irwo")
+nombre = "Mira telescópica"
+ranura = 2
+modificadores = Array[ExtResource("1_y1pio")]([SubResource("Resource_ycoee"), SubResource("Resource_vq23i")])

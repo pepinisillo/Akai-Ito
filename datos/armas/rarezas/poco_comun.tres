@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DatosRareza" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_rareza.gd" id="1_enljn"]
+
+[resource]
+script = ExtResource("1_enljn")
+nombre = "Poco común"
+orden = 1
+color = Color(0.3, 0.85, 0.35, 1)
+multiplicador_dano = 1.1
+peso = 25.0
