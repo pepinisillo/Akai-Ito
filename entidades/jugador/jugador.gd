@@ -52,6 +52,10 @@ var _progreso_levantar := 0.0
 ## Vida máxima sin mejoras, tomada del nodo Salud al empezar.
 var _vida_base: float
 var _sin_dano := 0.0
+## Último cuadro de física procesado. Un salto en la cuenta indica que el juego
+## estuvo detenido (conversación, tienda, pausa).
+var _ultimo_cuadro := 0
+var _tras_pausa := false
 
 
 func _ready() -> void:
@@ -201,6 +205,9 @@ func _revisar_levantar_companero(delta: float) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	var cuadro := Engine.get_physics_frames()
+	_tras_pausa = cuadro - _ultimo_cuadro > 1
+	_ultimo_cuadro = cuadro
 	if not is_on_floor():
 		velocity.y -= _gravedad * delta
 
@@ -215,10 +222,10 @@ func _physics_process(delta: float) -> void:
 			_hud.mostrar_accion("%s viene a levantarte" % companero.datos.nombre, companero.progreso_ayuda())
 		return
 
-	if Input.is_action_just_pressed("saltar") and is_on_floor() and not _agachado:
+	if _pulsada("saltar") and is_on_floor() and not _agachado:
 		velocity.y = datos.velocidad_salto
 
-	if Input.is_action_just_pressed("habilidad"):
+	if _pulsada("habilidad"):
 		_habilidad.usar()
 	_arma.multiplicador_dano = _habilidad.multiplicador_dano() * (1.0 + Partida.bonificacion(DatosMejora.Efecto.DANO))
 	_regenerar(delta)
@@ -237,7 +244,7 @@ func _physics_process(delta: float) -> void:
 	_buscar_botin()
 	if _revisar_levantar_companero(delta):
 		return
-	if _botin_apuntado and Input.is_action_just_pressed("interactuar"):
+	if _botin_apuntado and _pulsada("interactuar"):
 		_recoger(_botin_apuntado)
 	elif _maquina_apuntada:
 		_usar_maquina(_maquina_apuntada)
@@ -248,9 +255,16 @@ func _usar_maquina(maquina: MaquinaExpendedora) -> void:
 		_hud.mostrar_accion("Máquina expendedora · Cerrada durante el combate", 0.0)
 		return
 	_hud.mostrar_accion("[%s] Máquina expendedora" % _tecla("interactuar"), 0.0)
-	if Input.is_action_just_pressed("interactuar"):
+	if _pulsada("interactuar"):
 		_hud.ocultar_accion()
 		maquina.abrir(self)
+
+
+## Acción recién pulsada. En el primer cuadro tras una pausa no cuenta: la
+## tecla que cerró la pantalla (Espacio en las conversaciones, E en la tienda)
+## no debe saltar ni interactuar al volver al juego.
+func _pulsada(accion: String) -> bool:
+	return Input.is_action_just_pressed(accion) and not _tras_pausa
 
 
 func _conectar_arma() -> void:
@@ -267,9 +281,9 @@ func _controlar_arma() -> void:
 	if not Input.is_action_pressed("disparar"):
 		_esperar_soltar_gatillo = false
 	elif not _esperar_soltar_gatillo:
-		_arma.apretar_gatillo(Input.is_action_just_pressed("disparar"))
+		_arma.apretar_gatillo(_pulsada("disparar"))
 
-	if Input.is_action_just_pressed("recargar"):
+	if _pulsada("recargar"):
 		_arma.recargar()
 
 	var apuntando := Input.is_action_pressed("apuntar")
