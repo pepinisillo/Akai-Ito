@@ -171,6 +171,18 @@
         "habla": "mika",
         "texto": "Reacción de prueba: empieza el asedio."
       }
+    ],
+    "linterna_apagada": [
+      {
+        "habla": "mika",
+        "texto": "Reacción de prueba: linterna apagada."
+      }
+    ],
+    "linternas_apagadas": [
+      {
+        "habla": "yuu",
+        "texto": "Reacción de prueba: todas las linternas apagadas."
+      }
     ]
   }
 }

@@ -47,6 +47,9 @@ func _ready() -> void:
 	Eventos.jefe_fase.connect(func(f: int) -> void: disparar("jefe_fase:%d" % f))
 	Eventos.jefe_derrotado.connect(disparar.bind("jefe_derrotado"))
 	Eventos.objetivo_en_peligro.connect(disparar.bind("objetivo_en_peligro"))
+	Eventos.linterna_apagada.connect(func(_l: Node3D) -> void: disparar("linterna_apagada"))
+	Eventos.linternas_apagadas.connect(disparar.bind("linternas_apagadas"))
+	Eventos.jefe_bloqueado.connect(disparar.bind("jefe_bloqueado"))
 	Eventos.asedio_iniciado.connect(func(_d: float) -> void: disparar("asedio_iniciado"))
 
 

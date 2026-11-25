@@ -9,7 +9,7 @@ extends Node3D
 ## Si además tienen asedio, al derrotar al jefe llegan enemigos sin parar hasta
 ## que se acaba el tiempo. La arena se supera al terminar todo.
 
-enum Estado { ESPERA, EN_CURSO, ESPERA_JEFE, JEFE, ASEDIO, TERMINADA }
+enum Estado { ESPERA, EN_CURSO, ESPERA_DESBLOQUEO, ESPERA_JEFE, JEFE, ASEDIO, TERMINADA }
 
 const DISTANCIA_MINIMA_APARICION := 10.0
 ## Desplazamiento al azar alrededor del punto, para que no aparezcan apilados.
@@ -28,6 +28,7 @@ var _tiempo_oleada := 0.0
 var _pendientes: Array[Dictionary] = []
 var _vivos: Array[Node] = []
 var jefe: Node3D
+var _jefe_desbloqueado := false
 ## Segundos hasta la siguiente aparición de cada grupo del asedio.
 var _relojes_asedio: Array[float] = []
 
@@ -129,14 +130,28 @@ func _terminar_oleada() -> void:
 	var total := datos.oleadas.size()
 	Eventos.oleada_terminada.emit(oleada_actual, total)
 	if oleada_actual >= total:
-		if datos.escena_jefe:
-			_estado = Estado.ESPERA_JEFE
-			_espera = datos.espera_jefe
-			_segundo_anunciado = -1
+		if datos.escena_jefe and datos.jefe_requiere_desbloqueo and not _jefe_desbloqueado:
+			_estado = Estado.ESPERA_DESBLOQUEO
+			Eventos.jefe_bloqueado.emit()
+		elif datos.escena_jefe:
+			_esperar_jefe()
 		else:
 			_superar_arena()
 	else:
 		_iniciar_espera(datos.descanso)
+
+
+## Permite que aparezca el jefe. Si las oleadas ya terminaron, empieza su cuenta atrás.
+func desbloquear_jefe() -> void:
+	_jefe_desbloqueado = true
+	if _estado == Estado.ESPERA_DESBLOQUEO:
+		_esperar_jefe()
+
+
+func _esperar_jefe() -> void:
+	_estado = Estado.ESPERA_JEFE
+	_espera = datos.espera_jefe
+	_segundo_anunciado = -1
 
 
 func _aparecer_jefe() -> void:

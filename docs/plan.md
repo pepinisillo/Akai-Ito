@@ -130,7 +130,8 @@ res://
 ├── sistemas/
 │   ├── generador_armas.gd       # generar(catalogo, nivel) -> DatosArma: tipo, partes, rareza y efecto al azar
 │   ├── gestor_botin.gd          # Nodo de cada arena: suelta armas cuando muere un enemigo
-│   └── director_arena.gd        # Carga los diálogos, abre las escenas de inicio y final, vuelve al menú
+│   ├── director_arena.gd        # Carga los diálogos, abre las escenas de inicio y final, vuelve al menú
+│   └── atraccion_linternas.gd   # Las linternas encendidas llaman enemigos; apagadas, desbloquean al jefe
 ├── entidades/
 │   ├── jugador/jugador.tscn + jugador.gd              # CharacterBody3D, cámara, movimiento, inventario
 │   ├── armas/arma.tscn + arma.gd                      # Disparo según un DatosArma: raycast, retroceso, recarga
@@ -148,10 +149,13 @@ res://
 │   ├── enemigos/noble_vampiro.tscn + .gd              # Jefe: fases, avisos con destello, tajo, ráfaga, invocación
 │   ├── enemigos/proyectil_sangre.tscn + .gd           # Proyectil lento del jefe
 │   ├── companero/companero.tscn + companero.gd        # Compañero con IA (paso 8)
-│   └── objetivos/objetivo_defensa.tscn + .gd          # Objeto con vida que hay que proteger (datos/objetivos/*.tres)
+│   ├── objetivos/objetivo_defensa.tscn + .gd          # Objeto con vida que hay que proteger (datos/objetivos/*.tres)
+│   └── objetivos/linterna.tscn + .gd                  # Linterna que se apaga a balazos
+│   (enemigos/jinete_colosal.tscn + .gd: jefe de la misión 2)
 ├── arenas/
 │   ├── prueba/arena_prueba.tscn                       # Caja gris: coberturas, puntos de aparición, 3 oleadas
 │   ├── mision_1/arena_mision_1.tscn                   # Pasillo subterráneo, entresuelo, cortina a defender
+│   ├── mision_2/arena_mision_2.tscn                   # Patio de templo de noche con linternas
 │   └── gestor_oleadas.gd                              # Lee un DatosOleada y hace aparecer enemigos
 ├── ui/
 │   ├── menu_inicio.tscn + .gd         # «Akai Ito», subtítulo «Owari no Seraph»
@@ -197,7 +201,7 @@ Cada paso termina jugable y con su propio commit.
 12. **Misión 1 completa:** menú de inicio, arena propia, objetivo de defensa que los enemigos prefieren atacar (si cae, derrota), 3 oleadas, jefe y asedio final con cuenta atrás hasta la llegada del transporte; escena de inicio, reacciones y escena final, y vuelta al menú.
 13. **Mika jugable:** espada vampírica (embestida que atraviesa, daña y cura), sed que sube sola y baja con viales, frenesí al máximo; Yuu de compañero con la misma escena y otros datos; elección de personaje en el menú.
 14. **Nivel y árbol de habilidades:** experiencia por enemigo, un punto por nivel, árbol de 6 mejoras en dos ramas (Cuerpo y Armas) con requisitos, abierto con Tab; progreso guardado en `user://partida.json` y botón para reiniciarlo en el menú.
-15. **Misión 2.**
+15. **Misión 2:** patio de templo de noche con 12 linternas que atraen Jinetes mientras siguen encendidas y se apagan a balazos; el Jinete colosal (pisotón anunciado con un anillo y esquivable saltando, embestida, crías) solo aparece con todas apagadas y las oleadas superadas. Menú con selector de personaje.
 16. **Voces** (opcional): script que recorre los JSON y genera el audio con Piper.
 17. **Android** (opcional): botones táctiles y ajustes de rendimiento.
 

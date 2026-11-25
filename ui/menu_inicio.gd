@@ -3,7 +3,9 @@ extends Control
 ## Pantalla de inicio: título, subtítulo y elección de misión.
 
 const MISION_1 := "res://arenas/mision_1/arena_mision_1.tscn"
+const MISION_2 := "res://arenas/mision_2/arena_mision_2.tscn"
 const ARENA_PRUEBA := "res://arenas/prueba/arena_prueba.tscn"
+const PERSONAJES := {"yuu": "Yuu", "mika": "Mika"}
 
 @onready var _boton_mision: Button = %BotonMision1
 
@@ -11,9 +13,11 @@ const ARENA_PRUEBA := "res://arenas/prueba/arena_prueba.tscn"
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = false
-	%BotonMision1.pressed.connect(_jugar.bind(MISION_1, "yuu"))
-	%BotonMision1Mika.pressed.connect(_jugar.bind(MISION_1, "mika"))
-	%BotonPrueba.pressed.connect(_jugar.bind(ARENA_PRUEBA, "yuu"))
+	%BotonPersonaje.pressed.connect(_cambiar_personaje)
+	%BotonMision1.pressed.connect(_jugar.bind(MISION_1))
+	%BotonMision2.pressed.connect(_jugar.bind(MISION_2))
+	%BotonPrueba.pressed.connect(_jugar.bind(ARENA_PRUEBA))
+	_mostrar_personaje()
 	%BotonReiniciar.pressed.connect(_reiniciar_progreso)
 	%BotonSalir.pressed.connect(get_tree().quit)
 	_mostrar_progreso()
@@ -34,6 +38,15 @@ func _reiniciar_progreso() -> void:
 	_mostrar_progreso()
 
 
-func _jugar(escena: String, personaje: String) -> void:
-	Partida.personaje = personaje
+func _cambiar_personaje() -> void:
+	var claves := PERSONAJES.keys()
+	Partida.personaje = claves[(claves.find(Partida.personaje) + 1) % claves.size()]
+	_mostrar_personaje()
+
+
+func _mostrar_personaje() -> void:
+	%BotonPersonaje.text = "Personaje: %s" % PERSONAJES.get(Partida.personaje, Partida.personaje)
+
+
+func _jugar(escena: String) -> void:
 	get_tree().change_scene_to_file(escena)

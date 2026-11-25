@@ -1,0 +1,64 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://entidades/objetivos/linterna.gd" id="1_script"]
+[ext_resource type="Script" path="res://componentes/salud.gd" id="2_salud"]
+[ext_resource type="Script" path="res://componentes/zona_golpe.gd" id="3_zona"]
+
+[sub_resource type="SphereShape3D" id="forma"]
+radius = 0.45
+
+[sub_resource type="StandardMaterial3D" id="piedra"]
+albedo_color = Color(0.42, 0.42, 0.44, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="BoxMesh" id="poste"]
+material = SubResource("piedra")
+size = Vector3(0.3, 2, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="brillo"]
+shading_mode = 0
+albedo_color = Color(1, 0.18, 0.12, 1)
+
+[sub_resource type="CylinderMesh" id="farol"]
+material = SubResource("brillo")
+top_radius = 0.22
+bottom_radius = 0.26
+height = 0.5
+radial_segments = 10
+rings = 1
+
+[node name="Linterna" type="Node3D" groups=["linternas"]]
+script = ExtResource("1_script")
+
+[node name="Salud" type="Node" parent="."]
+script = ExtResource("2_salud")
+
+[node name="ZonaGolpe" type="Area3D" parent="." node_paths=PackedStringArray("salud")]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zona")
+salud = NodePath("../Salud")
+
+[node name="Forma" type="CollisionShape3D" parent="ZonaGolpe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+shape = SubResource("forma")
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="Poste" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("poste")
+
+[node name="Farol" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+cast_shadow = 0
+mesh = SubResource("farol")
+
+[node name="Luz" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+visible = false
+light_color = Color(1, 0.25, 0.15, 1)
+light_energy = 1.2
+omni_range = 9.0

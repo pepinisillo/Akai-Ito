@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="DatosOleadas" format=3]
+
+[ext_resource type="PackedScene" path="res://entidades/enemigos/jinete_colosal.tscn" id="1_g3x2a"]
+[ext_resource type="Script" path="res://datos/clases/datos_grupo_enemigos.gd" id="2_0jkte"]
+[ext_resource type="Script" path="res://datos/clases/datos_oleada.gd" id="3_a4x5a"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/jinete_pequeno.tscn" id="4_57uhw"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/jinete_grande.tscn" id="5_6lj7p"]
+[ext_resource type="Script" path="res://datos/clases/datos_oleadas.gd" id="6_ij75g"]
+
+[sub_resource type="Resource" id="Resource_f1lbk"]
+script = ExtResource("2_0jkte")
+escena = ExtResource("4_57uhw")
+cantidad = 8
+intervalo = 0.4
+
+[sub_resource type="Resource" id="Resource_w71n1"]
+script = ExtResource("3_a4x5a")
+grupos = Array[ExtResource("2_0jkte")]([SubResource("Resource_f1lbk")])
+
+[sub_resource type="Resource" id="Resource_tolul"]
+script = ExtResource("2_0jkte")
+escena = ExtResource("4_57uhw")
+cantidad = 10
+intervalo = 0.4
+
+[sub_resource type="Resource" id="Resource_mm0ya"]
+script = ExtResource("2_0jkte")
+escena = ExtResource("5_6lj7p")
+cantidad = 1
+retraso = 5.0
+intervalo = 1.0
+
+[sub_resource type="Resource" id="Resource_p1f8e"]
+script = ExtResource("3_a4x5a")
+grupos = Array[ExtResource("2_0jkte")]([SubResource("Resource_tolul"), SubResource("Resource_mm0ya")])
+
+[sub_resource type="Resource" id="Resource_wdykr"]
+script = ExtResource("2_0jkte")
+escena = ExtResource("4_57uhw")
+cantidad = 6
+intervalo = 0.3
+
+[sub_resource type="Resource" id="Resource_p3cn2"]
+script = ExtResource("2_0jkte")
+escena = ExtResource("5_6lj7p")
+cantidad = 2
+retraso = 4.0
+intervalo = 5.0
+
+[sub_resource type="Resource" id="Resource_sth5b"]
+script = ExtResource("2_0jkte")
+escena = ExtResource("4_57uhw")
+cantidad = 6
+retraso = 10.0
+intervalo = 0.3
+
+[sub_resource type="Resource" id="Resource_5lhxw"]
+script = ExtResource("3_a4x5a")
+grupos = Array[ExtResource("2_0jkte")]([SubResource("Resource_wdykr"), SubResource("Resource_p3cn2"), SubResource("Resource_sth5b")])
+
+[resource]
+script = ExtResource("6_ij75g")
+oleadas = Array[ExtResource("3_a4x5a")]([SubResource("Resource_w71n1"), SubResource("Resource_p1f8e"), SubResource("Resource_5lhxw")])
+espera_inicial = 6.0
+descanso = 12.0
+escena_jefe = ExtResource("1_g3x2a")
+espera_jefe = 6.0
+jefe_requiere_desbloqueo = true

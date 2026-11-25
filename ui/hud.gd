@@ -45,6 +45,7 @@ const ESCENA_NUMERO := preload("res://ui/numero_dano.tscn")
 @onready var _objetivo_vida: ProgressBar = $Objetivo/Vida
 @onready var _experiencia: ProgressBar = $Experiencia
 @onready var _nivel: Label = $Nivel
+@onready var _objetivo_texto: Label = $ObjetivoTexto
 
 var _anuncio_restante := 0.0
 
@@ -70,6 +71,10 @@ func _ready() -> void:
 	Eventos.objetivo_en_peligro.connect(anunciar.bind("¡Protege la cortina!"))
 	Eventos.asedio_iniciado.connect(func(_d: float) -> void: anunciar("¡Aguanta hasta que llegue el transporte!"))
 	Eventos.temporizador_mision.connect(_al_contar_transporte)
+	_objetivo_texto.text = ""
+	Eventos.objetivo_texto.connect(func(texto: String) -> void: _objetivo_texto.text = texto)
+	Eventos.jefe_bloqueado.connect(anunciar.bind("Apaga todas las linternas"))
+	Eventos.linternas_apagadas.connect(anunciar.bind("Linternas apagadas"))
 	Partida.experiencia_cambiada.connect(mostrar_experiencia)
 	Partida.nivel_subido.connect(func(n: int) -> void:
 		anunciar("¡Nivel %d!  [%s] Árbol de habilidades" % [n, _tecla_de("arbol_habilidades")]))

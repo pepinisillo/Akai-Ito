@@ -1,0 +1,140 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://entidades/enemigos/jinete_colosal.gd" id="1_script"]
+[ext_resource type="Resource" path="res://datos/enemigos/jinete_colosal.tres" id="2_datos"]
+[ext_resource type="Script" path="res://componentes/salud.gd" id="3_salud"]
+[ext_resource type="Script" path="res://componentes/zona_golpe.gd" id="4_zona"]
+[ext_resource type="Shader" path="res://shaders/barra_vida.gdshader" id="5_barra"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/jinete_pequeno.tscn" id="6_cria"]
+
+[sub_resource type="BoxShape3D" id="forma_cuerpo"]
+size = Vector3(3.4, 4.6, 5.6)
+
+[sub_resource type="BoxShape3D" id="forma_zona_cuerpo"]
+size = Vector3(3.6, 3.4, 6.2)
+
+[sub_resource type="SphereShape3D" id="forma_zona_nucleo"]
+radius = 0.7
+
+[sub_resource type="StandardMaterial3D" id="piel"]
+albedo_color = Color(0.82, 0.8, 0.76, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="BoxMesh" id="malla_cuerpo"]
+material = SubResource("piel")
+size = Vector3(3.4, 3, 6)
+
+[sub_resource type="BoxMesh" id="malla_cabeza"]
+material = SubResource("piel")
+size = Vector3(2, 1.6, 1.8)
+
+[sub_resource type="BoxMesh" id="malla_pata"]
+material = SubResource("piel")
+size = Vector3(0.8, 2.6, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="rojo"]
+shading_mode = 0
+albedo_color = Color(0.95, 0.08, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="malla_nucleo"]
+material = SubResource("rojo")
+radius = 0.55
+height = 1.1
+
+[sub_resource type="StandardMaterial3D" id="anillo"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.1, 0.1, 0.35)
+
+[sub_resource type="CylinderMesh" id="malla_anillo"]
+material = SubResource("anillo")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.05
+radial_segments = 40
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="material_barra"]
+render_priority = 1
+shader = ExtResource("5_barra")
+
+[node name="JineteColosal" type="CharacterBody3D" groups=["jinetes", "enemigos", "jefes"]]
+collision_layer = 8
+collision_mask = 15
+script = ExtResource("1_script")
+escena_cria = ExtResource("6_cria")
+datos = ExtResource("2_datos")
+
+[node name="Colision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+shape = SubResource("forma_cuerpo")
+
+[node name="Salud" type="Node" parent="."]
+script = ExtResource("3_salud")
+
+[node name="Navegador" type="NavigationAgent3D" parent="."]
+path_desired_distance = 1.5
+target_desired_distance = 3.0
+radius = 1.8
+
+[node name="Modelo" type="Node3D" parent="."]
+
+[node name="Cuerpo" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+mesh = SubResource("malla_cuerpo")
+
+[node name="Cabeza" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -3.6)
+mesh = SubResource("malla_cabeza")
+
+[node name="PataDelanteraI" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.3, -2.2)
+mesh = SubResource("malla_pata")
+
+[node name="PataDelanteraD" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.3, -2.2)
+mesh = SubResource("malla_pata")
+
+[node name="PataTraseraI" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.3, 2.2)
+mesh = SubResource("malla_pata")
+
+[node name="PataTraseraD" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.3, 2.2)
+mesh = SubResource("malla_pata")
+
+[node name="Nucleo" type="MeshInstance3D" parent="Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, 0.8)
+mesh = SubResource("malla_nucleo")
+
+[node name="ZonaCuerpo" type="Area3D" parent="Modelo" node_paths=PackedStringArray("salud")]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_zona")
+salud = NodePath("../../Salud")
+
+[node name="Forma" type="CollisionShape3D" parent="Modelo/ZonaCuerpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -0.3)
+shape = SubResource("forma_zona_cuerpo")
+
+[node name="ZonaNucleo" type="Area3D" parent="Modelo" node_paths=PackedStringArray("salud")]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_zona")
+salud = NodePath("../../Salud")
+es_punto_debil = true
+
+[node name="Forma" type="CollisionShape3D" parent="Modelo/ZonaNucleo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.15, 0.8)
+shape = SubResource("forma_zona_nucleo")
+
+[node name="Anillo" type="MeshInstance3D" parent="."]
+top_level = true
+cast_shadow = 0
+mesh = SubResource("malla_anillo")
+
+[node name="BarraVida" type="MeshInstance3D" parent="."]
+visible = false

@@ -60,9 +60,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -300.0
-offset_top = -230.0
+offset_top = -280.0
 offset_right = 300.0
-offset_bottom = 230.0
+offset_bottom = 280.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 14
@@ -101,6 +101,17 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
+[node name="BotonPersonaje" type="Button" parent="Contenido"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_activo")
+theme_override_styles/focus = SubResource("boton_activo")
+theme_override_styles/pressed = SubResource("boton_activo")
+text = "Personaje: Yuu"
+
 [node name="BotonMision1" type="Button" parent="Contenido"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -110,9 +121,9 @@ theme_override_styles/normal = SubResource("boton")
 theme_override_styles/hover = SubResource("boton_activo")
 theme_override_styles/focus = SubResource("boton_activo")
 theme_override_styles/pressed = SubResource("boton_activo")
-text = "Misión 1 · Yuu"
+text = "Misión 1"
 
-[node name="BotonMision1Mika" type="Button" parent="Contenido"]
+[node name="BotonMision2" type="Button" parent="Contenido"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
@@ -121,7 +132,7 @@ theme_override_styles/normal = SubResource("boton")
 theme_override_styles/hover = SubResource("boton_activo")
 theme_override_styles/focus = SubResource("boton_activo")
 theme_override_styles/pressed = SubResource("boton_activo")
-text = "Misión 1 · Mika"
+text = "Misión 2"
 
 [node name="BotonPrueba" type="Button" parent="Contenido"]
 unique_name_in_owner = true

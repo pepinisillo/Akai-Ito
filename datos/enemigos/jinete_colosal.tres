@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DatosJefeColosal" format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_jefe_colosal.gd" id="1_34oql"]
+
+[resource]
+script = ExtResource("1_34oql")
+nombre = "Jinete colosal"
+vida = 5000.0
+dano = 35.0
+altura_ojos = 4.0
+experiencia = 500
+probabilidad_arma = 1.0
+nivel = 3
+probabilidad_municion = 1.0
+probabilidad_vial = 1.0
+dinero_minimo = 80
+dinero_maximo = 150
+velocidad = 3.2
+aceleracion = 12.0
+velocidad_giro = 120.0

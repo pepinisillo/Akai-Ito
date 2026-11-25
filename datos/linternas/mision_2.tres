@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DatosLinternas" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://datos/clases/datos_linternas.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+vida_linterna = 25.0
+intervalo = 10.0
+linternas_por_enemigo = 4
+maximo_atraidos = 10
+distancia_minima = 5.0
+distancia_maxima = 9.0
+distancia_al_jugador = 8.0

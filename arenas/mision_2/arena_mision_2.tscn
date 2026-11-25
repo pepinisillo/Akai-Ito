@@ -1,0 +1,478 @@
+[gd_scene load_steps=40 format=3]
+
+[ext_resource type="PackedScene" path="res://entidades/jugador/jugador.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://entidades/companero/companero.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://entidades/objetivos/linterna.tscn" id="3"]
+[ext_resource type="Script" path="res://sistemas/director_arena.gd" id="4"]
+[ext_resource type="Script" path="res://sistemas/gestor_botin.gd" id="5"]
+[ext_resource type="Resource" path="res://datos/armas/catalogo_armas.tres" id="6"]
+[ext_resource type="PackedScene" path="res://entidades/armas/botin_arma.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://entidades/recogibles/recogible.tscn" id="8"]
+[ext_resource type="Resource" path="res://datos/recogibles/municion.tres" id="9"]
+[ext_resource type="Resource" path="res://datos/recogibles/vial_sangre.tres" id="10"]
+[ext_resource type="Resource" path="res://datos/recogibles/dinero.tres" id="11"]
+[ext_resource type="Script" path="res://arenas/gestor_oleadas.gd" id="12"]
+[ext_resource type="Resource" path="res://datos/oleadas/mision_2.tres" id="13"]
+[ext_resource type="NavigationMesh" path="res://arenas/mision_2/navegacion_mision_2.tres" id="14"]
+[ext_resource type="Script" path="res://sistemas/atraccion_linternas.gd" id="15"]
+[ext_resource type="Resource" path="res://datos/linternas/mision_2.tres" id="16"]
+[ext_resource type="PackedScene" path="res://entidades/enemigos/jinete_pequeno.tscn" id="17"]
+
+[sub_resource type="ProceduralSkyMaterial" id="cielo_noche"]
+sky_top_color = Color(0.02, 0.03, 0.08, 1)
+sky_horizon_color = Color(0.1, 0.07, 0.14, 1)
+ground_bottom_color = Color(0.02, 0.02, 0.03, 1)
+ground_horizon_color = Color(0.1, 0.07, 0.14, 1)
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="cielo"]
+sky_material = SubResource("cielo_noche")
+
+[sub_resource type="Environment" id="entorno"]
+background_mode = 2
+sky = SubResource("cielo")
+ambient_light_source = 3
+ambient_light_energy = 0.7
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.12, 0.06, 0.1, 1)
+fog_density = 0.012
+
+[sub_resource type="StandardMaterial3D" id="grava"]
+albedo_color = Color(0.36, 0.36, 0.38, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="piedra"]
+albedo_color = Color(0.48, 0.48, 0.5, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="madera"]
+albedo_color = Color(0.32, 0.22, 0.16, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="laca"]
+albedo_color = Color(0.62, 0.12, 0.1, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="hojas"]
+albedo_color = Color(0.16, 0.26, 0.2, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="roca"]
+albedo_color = Color(0.4, 0.42, 0.4, 1)
+diffuse_mode = 3
+specular_mode = 1
+
+[node name="ArenaMision2" type="Node3D"]
+
+[node name="Entorno" type="WorldEnvironment" parent="."]
+environment = SubResource("entorno")
+
+[node name="Luna" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 20, 0)
+light_color = Color(0.55, 0.65, 1, 1)
+light_energy = 0.45
+shadow_enabled = true
+
+[node name="BrilloRojo1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 10)
+light_color = Color(1, 0.22, 0.14, 1)
+light_energy = 1.4
+omni_range = 13.0
+
+[node name="BrilloRojo2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -6)
+light_color = Color(1, 0.22, 0.14, 1)
+light_energy = 1.4
+omni_range = 13.0
+
+[node name="BrilloRojo3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -22)
+light_color = Color(1, 0.22, 0.14, 1)
+light_energy = 1.4
+omni_range = 13.0
+
+[node name="BrilloRojo4" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 3, 2)
+light_color = Color(1, 0.22, 0.14, 1)
+light_energy = 1.4
+omni_range = 13.0
+
+[node name="BrilloRojo5" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3, 2)
+light_color = Color(1, 0.22, 0.14, 1)
+light_energy = 1.4
+omni_range = 13.0
+
+[node name="Navegacion" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("14")
+
+[node name="Geometria" type="CSGCombiner3D" parent="Navegacion"]
+use_collision = true
+collision_layer = 1
+collision_mask = 0
+
+[node name="Suelo" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+size = Vector3(62, 1, 62)
+material = SubResource("grava")
+
+[node name="MuroNorte" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -30.5)
+size = Vector3(62, 3, 1)
+material = SubResource("piedra")
+
+[node name="MuroSur" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 30.5)
+size = Vector3(62, 3, 1)
+material = SubResource("piedra")
+
+[node name="MuroEste" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 1.5, 0)
+size = Vector3(1, 3, 60)
+material = SubResource("piedra")
+
+[node name="MuroOeste" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 1.5, 0)
+size = Vector3(1, 3, 60)
+material = SubResource("piedra")
+
+[node name="Plataforma" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -22)
+size = Vector3(24, 1.5, 12)
+material = SubResource("piedra")
+
+[node name="Rampa" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 0.9397, -0.3420, 0, 0.3420, 0.9397, 0, 0.56, -13.93)
+size = Vector3(6, 0.4, 4.6)
+material = SubResource("piedra")
+
+[node name="TemploFondo" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -27.7)
+size = Vector3(24, 5, 0.6)
+material = SubResource("madera")
+
+[node name="TemploLadoOeste" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 4, -22)
+size = Vector3(0.6, 5, 12)
+material = SubResource("madera")
+
+[node name="TemploLadoEste" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 4, -22)
+size = Vector3(0.6, 5, 12)
+material = SubResource("madera")
+
+[node name="PilarTemplo1" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 4, -16.6)
+size = Vector3(0.6, 5, 0.6)
+material = SubResource("laca")
+
+[node name="PilarTemplo2" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4, -16.6)
+size = Vector3(0.6, 5, 0.6)
+material = SubResource("laca")
+
+[node name="PilarTemplo3" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4, -16.6)
+size = Vector3(0.6, 5, 0.6)
+material = SubResource("laca")
+
+[node name="PilarTemplo4" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4, -16.6)
+size = Vector3(0.6, 5, 0.6)
+material = SubResource("laca")
+
+[node name="Tejado" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.8, -22)
+size = Vector3(26, 0.6, 14)
+material = SubResource("laca")
+
+[node name="PuertaPilarOeste" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, 20)
+size = Vector3(0.8, 6, 0.8)
+material = SubResource("laca")
+
+[node name="PuertaPilarEste" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3, 20)
+size = Vector3(0.8, 6, 0.8)
+material = SubResource("laca")
+
+[node name="PuertaVigaAlta" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, 20)
+size = Vector3(11, 0.6, 0.9)
+material = SubResource("laca")
+
+[node name="PuertaVigaBaja" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 20)
+size = Vector3(9, 0.35, 0.6)
+material = SubResource("laca")
+
+[node name="Tronco1" type="CSGCylinder3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 3, -5)
+radius = 0.45
+height = 6
+sides = 10
+material = SubResource("madera")
+
+[node name="Copa1" type="CSGSphere3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 6.5, -5)
+radius = 2.6
+radial_segments = 10
+rings = 6
+material = SubResource("hojas")
+
+[node name="Tronco2" type="CSGCylinder3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 3, -5)
+radius = 0.45
+height = 6
+sides = 10
+material = SubResource("madera")
+
+[node name="Copa2" type="CSGSphere3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 6.5, -5)
+radius = 2.6
+radial_segments = 10
+rings = 6
+material = SubResource("hojas")
+
+[node name="Tronco3" type="CSGCylinder3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 3, 10)
+radius = 0.45
+height = 6
+sides = 10
+material = SubResource("madera")
+
+[node name="Copa3" type="CSGSphere3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 6.5, 10)
+radius = 2.6
+radial_segments = 10
+rings = 6
+material = SubResource("hojas")
+
+[node name="Tronco4" type="CSGCylinder3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3, 10)
+radius = 0.45
+height = 6
+sides = 10
+material = SubResource("madera")
+
+[node name="Copa4" type="CSGSphere3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 6.5, 10)
+radius = 2.6
+radial_segments = 10
+rings = 6
+material = SubResource("hojas")
+
+[node name="Tronco5" type="CSGCylinder3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 3, 22)
+radius = 0.45
+height = 6
+sides = 10
+material = SubResource("madera")
+
+[node name="Copa5" type="CSGSphere3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6.5, 22)
+radius = 2.6
+radial_segments = 10
+rings = 6
+material = SubResource("hojas")
+
+[node name="Tronco6" type="CSGCylinder3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3, 22)
+radius = 0.45
+height = 6
+sides = 10
+material = SubResource("madera")
+
+[node name="Copa6" type="CSGSphere3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 6.5, 22)
+radius = 2.6
+radial_segments = 10
+rings = 6
+material = SubResource("hojas")
+
+[node name="Tronco7" type="CSGCylinder3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 3, -14)
+radius = 0.45
+height = 6
+sides = 10
+material = SubResource("madera")
+
+[node name="Copa7" type="CSGSphere3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 6.5, -14)
+radius = 2.6
+radial_segments = 10
+rings = 6
+material = SubResource("hojas")
+
+[node name="Tronco8" type="CSGCylinder3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3, -14)
+radius = 0.45
+height = 6
+sides = 10
+material = SubResource("madera")
+
+[node name="Copa8" type="CSGSphere3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 6.5, -14)
+radius = 2.6
+radial_segments = 10
+rings = 6
+material = SubResource("hojas")
+
+[node name="Tronco9" type="CSGCylinder3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 3, 2)
+radius = 0.45
+height = 6
+sides = 10
+material = SubResource("madera")
+
+[node name="Copa9" type="CSGSphere3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 6.5, 2)
+radius = 2.6
+radial_segments = 10
+rings = 6
+material = SubResource("hojas")
+
+[node name="Tronco10" type="CSGCylinder3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3, 6)
+radius = 0.45
+height = 6
+sides = 10
+material = SubResource("madera")
+
+[node name="Copa10" type="CSGSphere3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 6.5, 6)
+radius = 2.6
+radial_segments = 10
+rings = 6
+material = SubResource("hojas")
+
+[node name="Roca1" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.55, 8)
+size = Vector3(2, 1.1, 1.4)
+material = SubResource("roca")
+
+[node name="Roca2" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.55, -2)
+size = Vector3(2.4, 1.1, 1.2)
+material = SubResource("roca")
+
+[node name="Roca3" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.55, -6)
+size = Vector3(1.6, 1.1, 2)
+material = SubResource("roca")
+
+[node name="Roca4" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.55, 4)
+size = Vector3(1.8, 1.1, 1.6)
+material = SubResource("roca")
+
+[node name="Roca5" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.55, -4)
+size = Vector3(2.6, 1.1, 1.2)
+material = SubResource("roca")
+
+[node name="Roca6" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.55, 14)
+size = Vector3(2, 1.1, 2)
+material = SubResource("roca")
+
+[node name="Roca7" type="CSGBox3D" parent="Navegacion/Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.55, 16)
+size = Vector3(2, 1.1, 1.6)
+material = SubResource("roca")
+
+[node name="Linternas" type="Node3D" parent="."]
+
+[node name="Linterna1" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 14)
+
+[node name="Linterna2" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 14)
+
+[node name="Linterna3" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 6)
+
+[node name="Linterna4" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 6)
+
+[node name="Linterna5" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -2)
+
+[node name="Linterna6" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -2)
+
+[node name="Linterna7" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -10)
+
+[node name="Linterna8" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -10)
+
+[node name="Linterna9" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -14)
+
+[node name="Linterna10" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -14)
+
+[node name="Linterna11" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 2)
+
+[node name="Linterna12" parent="Linternas" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 2)
+
+[node name="Jugador" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 25)
+
+[node name="Companero" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.05, 27)
+
+[node name="Director" type="Node" parent="."]
+script = ExtResource("4")
+mision = "mision_2"
+
+[node name="GestorBotin" type="Node3D" parent="."]
+script = ExtResource("5")
+catalogo = ExtResource("6")
+escena_botin = ExtResource("7")
+escena_recogible = ExtResource("8")
+municion = ExtResource("9")
+vial = ExtResource("10")
+dinero = ExtResource("11")
+
+[node name="GestorOleadas" type="Node3D" parent="."]
+script = ExtResource("12")
+datos = ExtResource("13")
+
+[node name="PuntoJefe" type="Marker3D" parent="GestorOleadas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -7)
+
+[node name="PuntosAparicion" type="Node3D" parent="GestorOleadas"]
+
+[node name="Punto1" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0.05, -6)
+
+[node name="Punto2" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0.05, -6)
+
+[node name="Punto3" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0.05, 20)
+
+[node name="Punto4" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0.05, 20)
+
+[node name="Punto5" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.05, -26)
+
+[node name="Punto6" type="Marker3D" parent="GestorOleadas/PuntosAparicion"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.05, -26)
+
+[node name="AtraccionLinternas" type="Node3D" parent="." node_paths=PackedStringArray("gestor")]
+script = ExtResource("15")
+datos = ExtResource("16")
+gestor = NodePath("../GestorOleadas")
+escena_atraida = ExtResource("17")

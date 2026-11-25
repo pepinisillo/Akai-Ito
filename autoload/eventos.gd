@@ -22,6 +22,11 @@ signal objetivo_vida(nombre: String, actual: float, maxima: float)
 signal objetivo_en_peligro
 signal objetivo_destruido
 signal asedio_iniciado(duracion: float)
+## Texto del objetivo de la misión en el HUD («Linternas encendidas: 8 / 12»).
+signal objetivo_texto(texto: String)
+signal linterna_apagada(linterna: Node3D)
+signal linternas_apagadas
+signal jefe_bloqueado
 signal temporizador_mision(segundos: int)
 
 signal habilidad_usada(nombre: String)
