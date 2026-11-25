@@ -1,0 +1,179 @@
+# Plan de desarrollo
+
+## Decisiones
+
+| Tema | Decisión |
+| --- | --- |
+| Cámara | Primera persona |
+| Motor | Godot 4 (4.7) con GDScript |
+| Plataforma | PC (Linux y Windows) primero; Android después |
+| Primer personaje | Yuu, con Mika de compañero |
+| Estructura | Oleadas en una arena para el prototipo; misiones cuando entra la historia |
+| Compañero | Pelea junto al jugador con IA simple; no muere, se arrodilla y el jugador lo levanta |
+| Voces | Solo texto; al final, voces genéricas generadas en local (Piper), sin imitar a ningún actor de voz real |
+
+## Alcance del primer prototipo
+
+El primer prototipo abarca los **pasos 0 a 7** del orden de construcción.
+
+Incluye:
+- Yuu en primera persona en una arena de bloques grises.
+- Armas generadas al azar (tipo, partes, rareza, fabricante), botín en el suelo e inventario de 4 armas con comparación.
+- 3 oleadas con vampiro soldado, vampiro tirador y Jinete pequeño.
+- Asuramaru (modo demonio) y el medidor de posesión.
+- Destello de disparo y sacudida de cámara básicos.
+
+Queda para después: Mika como compañero, diálogos, jefe, contorno de cómic, historia, Mika jugable y niveles.
+
+**Criterio de terminado:** unos 5 minutos de juego sin errores, las 3 oleadas superadas y al menos un cambio del arma inicial por una mejor obtenida como botín.
+
+## Configuración del proyecto
+
+- **Renderizador Mobile:** funciona en PC y es el de Android, así que no hace falta cambiarlo ni ajustar shaders más adelante.
+- **Física Jolt** (incluida en Godot 4): más estable para personajes y raycasts.
+- **Controles:** solo mediante acciones del Mapa de entrada, sin teclas fijas en el código. En Android, los botones táctiles disparan las mismas acciones.
+- **Interfaz:** anclada a esquinas y bordes con contenedores, para adaptarse a cualquier pantalla.
+
+### Acciones de entrada
+
+`mover_adelante` · `mover_atras` · `mover_izquierda` · `mover_derecha` · `saltar` · `agacharse` · `disparar` · `apuntar` · `recargar` · `habilidad` · `interactuar` (recoger arma, levantar al compañero) · `arma_1` a `arma_4` · `arma_siguiente` · `arma_anterior` · `pausa` · `avanzar_dialogo`
+
+### Capas de física
+
+| Capa | Uso |
+| --- | --- |
+| 1 `mundo` | Suelo, paredes, coberturas |
+| 2 `jugador` | Cuerpo del jugador |
+| 3 `companero` | Cuerpo del compañero |
+| 4 `enemigos` | Cuerpos de enemigos (movimiento y choques) |
+| 5 `golpes` | Zonas que reciben balas: cuerpo y punto débil |
+| 6 `recogibles` | Armas, munición, viales y dinero en el suelo |
+
+Las balas son raycasts que solo consultan `mundo` y `golpes`: nunca chocan con el cuerpo de movimiento de un enemigo, solo con sus zonas de daño.
+
+## Datos
+
+- **Números (armas, enemigos, habilidades, oleadas):** recursos de Godot (`.tres`). Son clases propias (`class_name DatosArma extends Resource`) editables en el Inspector con campos tipados; un nombre mal escrito produce un error visible, a diferencia de un JSON.
+- **Diálogos:** JSON, uno por misión y por personaje jugable. Al ser mayormente texto, se editan con comodidad fuera de Godot y un script puede recorrerlos para generar voces.
+- Los diálogos de la historia no forman parte del repositorio. El repositorio incluye `datos/dialogos/ejemplo.json` con texto de relleno, suficiente para probar el sistema.
+
+### Formato de un archivo de diálogos
+
+```json
+{
+  "mision": "ejemplo",
+  "jugador": "yuu",
+  "lineas": [
+    { "id": "inicio_01", "habla": "mika", "tipo": "escena", "texto": "Línea de prueba.", "audio": null },
+    { "id": "oleada2_01", "habla": "mika", "tipo": "flotante", "evento": "oleada_iniciada:2", "texto": "Línea de prueba.", "audio": null }
+  ],
+  "reacciones": {
+    "arma_epica_recogida": [ { "habla": "mika", "texto": "Reacción de prueba." } ],
+    "jugador_derribado":   [ { "habla": "mika", "texto": "Reacción de prueba." } ]
+  }
+}
+```
+
+`tipo` es `escena`, `flotante` o `reaccion`. `audio` vale `null` mientras no existan voces.
+
+## Estructura de carpetas, escenas y scripts
+
+Una escena (`.tscn`) y un script (`.gd`) por entidad. Archivos en `snake_case`, clases en `PascalCase`.
+
+```
+res://
+├── autoload/                    # Scripts globales (Proyecto → Autoload)
+│   ├── eventos.gd               # Señales globales: enemigo_muerto, arma_recogida, jugador_derribado…
+│   ├── partida.gd               # Estado de la partida: personaje elegido, dinero, nivel
+│   └── dialogos.gd              # Carga el JSON de la misión y reparte líneas y reacciones (paso 9)
+├── componentes/                 # Piezas reutilizables
+│   ├── salud.gd / salud.tscn    # Vida, daño recibido, señal "murio": jugador, enemigos, compañero, objetivos
+│   └── zona_golpe.gd            # Area3D que recibe balas con multiplicador (×1 cuerpo, ×2 punto débil)
+├── datos/
+│   ├── clases/
+│   │   ├── datos_tipo_arma.gd   # Daño, cadencia, cargador, alcance, perdigones
+│   │   ├── datos_parte_arma.gd  # Ranura (cuerpo, cañón…) y 1–2 modificadores
+│   │   ├── datos_rareza.gd      # Nombre, color, multiplicador, probabilidad de efecto
+│   │   ├── datos_efecto.gd      # Maldición, Sangre, Talismán, Sol, Hambre
+│   │   ├── datos_fabricante.gd  # Modificadores de estilo y efectos frecuentes
+│   │   ├── datos_arma.gd        # Arma ya generada: lo que guarda el inventario
+│   │   ├── datos_enemigo.gd     # Vida, daño, velocidad, botín
+│   │   ├── datos_habilidad.gd   # Duración, enfriamiento, multiplicadores, medidor por uso
+│   │   └── datos_oleada.gd      # Enemigos y cantidades por oleada
+│   ├── armas/{tipos,partes,rarezas,efectos,fabricantes}/*.tres
+│   ├── enemigos/*.tres
+│   ├── habilidades/asuramaru.tres
+│   ├── oleadas/*.tres
+│   └── dialogos/ejemplo.json
+├── sistemas/
+│   └── generador_armas.gd       # generar(nivel) -> DatosArma: tipo, partes, rareza y efecto al azar
+├── entidades/
+│   ├── jugador/jugador.tscn + jugador.gd              # CharacterBody3D, cámara, movimiento, inventario
+│   ├── armas/arma.tscn + arma.gd                      # Disparo según un DatosArma: raycast, retroceso, recarga
+│   ├── armas/botin_arma.tscn + botin_arma.gd          # Arma en el suelo con brillo del color de su rareza
+│   ├── recogibles/recogible.tscn + recogible.gd       # Munición, vial de sangre, dinero
+│   ├── habilidades/asuramaru.gd                       # Modo demonio y medidor de posesión
+│   ├── enemigos/vampiro_soldado.tscn + .gd
+│   ├── enemigos/vampiro_tirador.tscn + .gd
+│   ├── enemigos/jinete_pequeno.tscn + .gd
+│   ├── enemigos/jinete_grande.tscn + .gd
+│   ├── enemigos/noble_vampiro.tscn + .gd              # Jefe con fases
+│   ├── companero/companero.tscn + companero.gd        # Compañero con IA (paso 8)
+│   └── objetivos/objetivo_defensa.tscn + .gd          # Objeto con vida que hay que proteger
+├── arenas/
+│   ├── prueba/arena_prueba.tscn                       # Caja gris de los primeros pasos
+│   ├── mision_1/arena_mision_1.tscn
+│   └── gestor_oleadas.gd                              # Lee un DatosOleada y hace aparecer enemigos
+├── ui/
+│   ├── menu_inicio.tscn + .gd         # «Akai Ito», subtítulo «Owari no Seraph»
+│   ├── hud.tscn + hud.gd              # Vida, munición, posesión, oleada
+│   ├── tarjeta_arma.tscn + .gd        # Estadísticas de un arma, con flechas verdes y rojas al comparar
+│   ├── inventario.tscn + .gd          # Las 4 ranuras
+│   ├── numero_dano.tscn + .gd         # Número flotante al golpear (paso 10)
+│   ├── chat_flotante.tscn + .gd       # Mensajes tipo celular (paso 9)
+│   ├── burbuja_mundo.tscn + .gd       # Frase sobre la cabeza del compañero (paso 9)
+│   └── escena_conversacion.tscn + .gd # Retratos grandes y burbujas (paso 9)
+└── shaders/
+    ├── contorno.gdshader              # Contorno negro por casco invertido (paso 10)
+    └── toon.gdshader                  # Luz en bandas y sombras duras (paso 10)
+```
+
+### Decisiones técnicas
+
+- **`eventos.gd` como bus de señales:** el enemigo emite «murió» sin saber quién escucha; HUD, diálogos y botín reaccionan por separado. El sistema de reacciones se conecta sin modificar a los enemigos.
+- **Componente `salud`:** una sola implementación compartida por todas las entidades con vida.
+- **Balas con `intersect_ray`** en lugar de un nodo `RayCast3D`: la escopeta lanza 8 rayos con dispersión en el mismo cuadro, más sencillo con consultas directas al espacio de física.
+- **Contorno por casco invertido:** una copia del modelo ligeramente inflada, dibujada solo por dentro y en negro. Barato, compatible con el renderizador Mobile y efectivo en modelos simples.
+
+## Orden de construcción
+
+Cada paso termina jugable y con su propio commit.
+
+0. **Proyecto vacío:** Godot 4.7, renderizador Mobile, Jolt, acciones de entrada, capas de física, carpetas y `.gitignore` de Godot.
+1. **Movimiento:** caminar, correr, saltar, agacharse y mirar con el mouse en una caja gris con rampas y coberturas.
+2. **Disparo:** pistola fija con raycast, retroceso de cámara, recarga, munición en el HUD, destello y sacudida. Valores en un `.tres`.
+3. **Enemigo:** vampiro soldado que persigue con `NavigationAgent3D`, ataca cuerpo a cuerpo, con barra de vida y punto débil (×2). Componentes `salud` y `zona_golpe`.
+4. **Generador de armas:** clases de datos, recursos `.tres` con los valores de diseño y `generador_armas`. Los enemigos sueltan armas con el color de su rareza.
+5. **Inventario:** 4 ranuras, cambio de arma y tarjeta de comparación entre el arma del suelo y la equipada.
+6. **Oleadas:** arena de bloques grises, `gestor_oleadas` con 3 oleadas, vampiro tirador (se cubre) y Jinete pequeño (rodea). Munición, viales y dinero.
+7. **Asuramaru:** modo demonio 8 s (daño ×1,5, velocidad ×1,3), posesión +30 que baja sola; con 100, el demonio toma el control unos segundos. → **Fin del primer prototipo.**
+8. **Compañero:** sigue al jugador, dispara al enemigo más cercano, se arrodilla al caer y lo levanta con `interactuar`; también levanta al jugador.
+9. **Diálogos:** chat flotante, burbujas en el mundo, reacciones por evento sin repetición y escenas de conversación, leídos de JSON.
+10. **Aspecto y sensación:** shaders de contorno y toon, números de daño, sonidos de bancos libres y paleta de colores.
+11. **Jefe:** Jinete grande y noble vampiro con fases y ataques anunciados con destello.
+12. **Misión 1 completa:** escena de inicio, objetivo de defensa con temporizador, reacciones y escena final.
+13. **Mika jugable:** espada vampírica (embestida), medidor de sed y viales, con Yuu de compañero.
+14. **Nivel y árbol de habilidades** pequeño.
+15. **Misión 2.**
+16. **Voces** (opcional): script que recorre los JSON y genera el audio con Piper.
+17. **Android** (opcional): botones táctiles y ajustes de rendimiento.
+
+## Riesgos
+
+- **IA de enemigos demasiado compleja:** cada enemigo es una máquina de estados pequeña (perseguir, atacar, cubrirse) en su propio script, sin árboles de comportamiento.
+- **Armas con números absurdos:** desde el paso 4, una tecla de depuración genera 20 armas y las imprime en consola para revisarlas.
+- **Crecimiento del alcance:** las ideas nuevas se anotan en «Para después» y no entran en el paso en curso.
+
+## Para después
+
+(vacío)
