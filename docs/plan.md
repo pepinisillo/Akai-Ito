@@ -223,4 +223,7 @@ Cada paso termina jugable y con su propio commit.
 
 ## Para después
 
-(vacío)
+- Modelos y animaciones propios para personajes, enemigos y armas (hoy son formas básicas).
+- Retratos e íconos dibujados para los diálogos (hoy son paneles con la inicial).
+- Presets de exportación para Linux, Windows y Android, una vez instaladas las plantillas.
+- Más misiones y, cuando la historia de Yuu y Mika esté terminada, otros personajes jugables.
