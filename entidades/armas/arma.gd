@@ -25,6 +25,8 @@ const TIEMPO_CAMBIO := 0.25
 const BAJADA_CAMBIO := 0.25
 
 @export var datos: DatosArma
+## Muestra manos con guante sosteniendo el arma (solo el arma del jugador).
+@export var con_manos := false
 @export var escena_impacto: PackedScene
 
 ## Cuerpos que las balas atraviesan, como el propio tirador.
@@ -219,6 +221,15 @@ func _actualizar_modelo() -> void:
 	_cuerpo.rotation = Vector3.ZERO
 	_franja.visible = false
 	($Modelo/Empunadura as Node3D).visible = false
+	if con_manos:
+		var manos := _modelo.get_node_or_null("Manos") as MeshInstance3D
+		if manos == null:
+			manos = MeshInstance3D.new()
+			manos.name = "Manos"
+			manos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_modelo.add_child(manos)
+		manos.mesh = ModeloArma.manos(datos)
+		manos.position = _cuerpo.position
 	_boca.position.z = FONDO_MODELO - largo - 0.01
 
 

@@ -80,5 +80,7 @@ extra_cull_margin = 16384.0
 mesh = SubResource("pantalla")
 
 [node name="Arma" parent="Cabeza/Camara" instance=ExtResource("4_arma")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.155, -0.4)
+con_manos = true
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]

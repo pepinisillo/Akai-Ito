@@ -296,3 +296,69 @@ static func _armar(tipo: String, partes: Dictionary, fabricante: String, color_r
 			Vector3(0.003, 0.006, largo_cuerpo * 0.55), brillo))
 
 	return [Mallas.unir(piezas), f_canon]
+
+
+# --- Manos en primera persona -------------------------------------------------
+
+## Manos con guante que sostienen el arma (solo las ve el jugador). La derecha
+## rodea la empuñadura; en las armas largas, la izquierda sujeta el guardamanos.
+## Mismos ejes que el arma; las mangas salen hacia la cámara (+Z).
+static func manos(datos: DatosArma) -> Mesh:
+	var tipo := _nombre_de(datos.tipo, "pistola")
+	var clave := "manos|" + tipo
+	if not _cache.has(clave):
+		var guante := Mallas.material_foto("cuero_marron", Color(0.22, 0.2, 0.2), 14.0, 0.0, false, 0.7)
+		var manga := Mallas.material_foto("tela_abrigo", Color(0.35, 0.36, 0.42), 9.0)
+		# Centro de la empuñadura (f hacia delante, y) por tipo
+		var agarres := {"pistola": Vector2(0.025, -0.08), "subfusil": Vector2(0.072, -0.09), "rifle_asalto": Vector2(0.045, -0.095),
+			"escopeta": Vector2(0.037, -0.085), "francotirador": Vector2(0.067, -0.088)}
+		var g: Vector2 = agarres.get(tipo, Vector2(0.03, -0.08))
+		var piezas := []
+		var centro := Vector3(0, g.y, -g.x)
+		var eje := Vector3(0, 1, -0.22).normalized()
+		piezas.append_array(_mano(centro, eje, Vector3(0.55, 0, 0.83).normalized(), 0.02, guante, manga, Vector3(0.16, -0.24, 0.42), 1.0))
+		var apoyos := {"subfusil": Vector2(0.27, -0.04), "rifle_asalto": Vector2(0.46, -0.035), "escopeta": Vector2(0.3, -0.03),
+			"francotirador": Vector2(0.45, -0.04)}
+		if apoyos.has(tipo):
+			var a: Vector2 = apoyos[tipo]
+			piezas.append_array(_mano(Vector3(0, a.y, -a.x), Vector3(0, 0, -1), Vector3(-0.75, -0.66, 0).normalized(), 0.026,
+				guante, manga, Vector3(-0.3, -0.3, 0.2), -1.0))
+		_cache[clave] = Mallas.unir(piezas)
+	return _cache[clave]
+
+
+## Una mano que rodea un cilindro de eje «eje» y radio «radio» en «centro».
+## La palma va del lado «palma»; los dedos se cierran alrededor; la manga
+## termina en «codo» (relativo al centro).
+static func _mano(centro: Vector3, eje: Vector3, palma: Vector3, radio: float, guante: Material, manga: Material,
+		codo: Vector3, giro: float) -> Array:
+	var piezas := []
+	var palma_centro := centro + palma * (radio + 0.014)
+	# Palma: un óvalo aplanado alineado con el eje
+	var base := Basis(eje.cross(palma).normalized(), eje, palma)
+	piezas.append([Mallas.torno(PackedVector2Array([Vector2(0.0, -0.045), Vector2(0.026, -0.035), Vector2(0.03, 0.0),
+		Vector2(0.026, 0.035), Vector2(0.0, 0.045)]), 10, Vector2(1.0, 0.55), guante), Transform3D(base, palma_centro)])
+	# Cuatro dedos que se cierran alrededor del cilindro
+	for k in 4:
+		var desplazamiento := eje * (0.027 - k * 0.018)
+		var puntos := PackedVector3Array()
+		var radios := PackedFloat32Array()
+		for i in 6:
+			var angulo := deg_to_rad(lerpf(25.0, 215.0 - k * 8.0, i / 5.0)) * giro
+			puntos.append(centro + desplazamiento + palma.rotated(eje, angulo) * (radio + 0.011))
+			radios.append(lerpf(0.0105, 0.0085, i / 5.0))
+		piezas.append([Mallas.tubo(puntos, radios, 6, guante), Transform3D()])
+	# Pulgar por el otro lado
+	var pulgar := PackedVector3Array()
+	for i in 4:
+		var angulo := deg_to_rad(lerpf(-20.0, -120.0, i / 3.0)) * giro
+		pulgar.append(centro + eje * (0.035 + i * 0.006) + palma.rotated(eje, angulo) * (radio + 0.012))
+	piezas.append([Mallas.tubo(pulgar, PackedFloat32Array([0.012, 0.011, 0.01, 0.009]), 6, guante), Transform3D()])
+	# Muñeca, puño de la manga y antebrazo hacia la cámara
+	var muneca := palma_centro + palma * 0.01 - eje * 0.04
+	var hacia_codo := centro + codo
+	piezas.append([Mallas.tubo(PackedVector3Array([palma_centro - eje * 0.02, muneca, muneca.lerp(hacia_codo, 0.12)]),
+		PackedFloat32Array([0.024, 0.024, 0.027]), 8, guante), Transform3D()])
+	piezas.append([Mallas.tubo(PackedVector3Array([muneca.lerp(hacia_codo, 0.1), muneca.lerp(hacia_codo, 0.5), hacia_codo]),
+		PackedFloat32Array([0.036, 0.042, 0.05]), 10, manga), Transform3D()])
+	return piezas

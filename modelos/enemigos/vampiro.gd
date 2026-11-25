@@ -21,7 +21,7 @@ const ALTURA_CUELLO := 1.52
 var _abrigo: Color
 var _ribete: Color
 var _pelo: Color
-var _piel := Color(0.8, 0.76, 0.77)
+var _piel := Color(0.72, 0.68, 0.7)
 var _pantalon := Color(0.11, 0.11, 0.13)
 var _bota := Color(0.06, 0.06, 0.07)
 var _metal := Color(0.36, 0.37, 0.41)
@@ -215,23 +215,60 @@ func _malla_esclavina() -> Mesh:
 
 
 func _malla_cabeza() -> Mesh:
-	var piel := Mallas.material(_piel)
+	var piel := _material_piel()
+	var sombra := Mallas.material(_piel.darkened(0.45))
+	var labio := Mallas.material(Color(0.42, 0.2, 0.24), 0.3)
+	var ceja := Mallas.material(_pelo.darkened(0.3))
 	var ojo := Mallas.material_brillante(Color(1.0, 0.08, 0.1), 3.0)
+	var pupila := Mallas.material(Color(0.05, 0.0, 0.0), 0.8)
 	var partes := [
-		[Mallas.torno(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.07, 0.01), Vector2(0.102, 0.06), Vector2(0.112, 0.12),
+		# Cráneo: más estrecho de lado a lado que de frente a atrás
+		[Mallas.torno(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.06, 0.012), Vector2(0.095, 0.055), Vector2(0.11, 0.12),
 			Vector2(0.108, 0.18), Vector2(0.085, 0.23), Vector2(0.04, 0.255), Vector2(0.0, 0.262)]),
-			14, Vector2(0.9, 1.0), piel), Transform3D()],
-		# Nariz
-		[Mallas.extruir(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.012, -0.035), Vector2(-0.012, -0.035)]), 0.03, piel),
-			Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, 0.13, -0.098))],
+			16, Vector2(0.86, 1.0), piel), Transform3D()],
+		# Mandíbula y mentón, más angulosos que el cráneo
+		[Mallas.torno(PackedVector2Array([Vector2(0.0, -0.004), Vector2(0.028, 0.0), Vector2(0.056, 0.03), Vector2(0.072, 0.07), Vector2(0.0, 0.08)]),
+			12, Vector2(0.95, 1.0), piel), Transform3D(Basis(), Vector3(0, 0.008, -0.012))],
+		# Nariz recta con punta
+		[Mallas.tubo(PackedVector3Array([Vector3(0, 0.155, -0.094), Vector3(0, 0.125, -0.108), Vector3(0, 0.1, -0.113)]),
+			PackedFloat32Array([0.008, 0.011, 0.012]), 6, piel), Transform3D()],
+		# Boca: labios finos y comisuras hacia abajo
+		[Mallas.tubo(PackedVector3Array([Vector3(-0.026, 0.07, -0.088), Vector3(-0.01, 0.074, -0.098), Vector3(0.01, 0.074, -0.098), Vector3(0.026, 0.07, -0.088)]),
+			PackedFloat32Array([0.003, 0.005, 0.005, 0.003]), 5, labio), Transform3D()],
+		# Colmillos asomando
+		[Mallas.tubo(PackedVector3Array([Vector3(-0.014, 0.07, -0.097), Vector3(-0.013, 0.058, -0.096)]), PackedFloat32Array([0.003, 0.0]), 4,
+			Mallas.material(Color(0.95, 0.93, 0.88), 0.6)), Transform3D()],
+		[Mallas.tubo(PackedVector3Array([Vector3(0.014, 0.07, -0.097), Vector3(0.013, 0.058, -0.096)]), PackedFloat32Array([0.003, 0.0]), 4,
+			Mallas.material(Color(0.95, 0.93, 0.88), 0.6)), Transform3D()],
 	]
 	for lado in [-1.0, 1.0]:
-		partes.append([Mallas.torno(PackedVector2Array([Vector2(0.0, -0.008), Vector2(0.02, 0.0), Vector2(0.0, 0.008)]), 8,
-			Vector2(1.0, 0.5), ojo), Transform3D(Basis(Vector3.FORWARD, 0.18 * lado), Vector3(0.042 * lado, 0.145, -0.092))])
-		# Orejas puntiagudas
-		partes.append([Mallas.extruir(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.075, 0.05), Vector2(0.0, 0.045)]), 0.012, piel),
-			Transform3D(Basis(Vector3.UP, -PI / 2 + 0.35 * lado) * Basis.from_scale(Vector3(lado, 1, 1)), Vector3(0.095 * lado, 0.12, 0.01))])
+		# Cuenca: hundida y en sombra, como en un rostro cansado y pálido
+		partes.append([Mallas.torno(PackedVector2Array([Vector2(0.0, -0.02), Vector2(0.03, 0.0), Vector2(0.0, 0.018)]), 10,
+			Vector2(1.0, 0.45), sombra), Transform3D(Basis(Vector3.FORWARD, 0.12 * lado), Vector3(0.036 * lado, 0.143, -0.084))])
+		# Ojo rojo que brilla, con pupila rasgada
+		partes.append([Mallas.torno(PackedVector2Array([Vector2(0.0, -0.01), Vector2(0.023, 0.0), Vector2(0.0, 0.01)]), 10,
+			Vector2(1.0, 0.5), ojo), Transform3D(Basis(Vector3.FORWARD, 0.15 * lado), Vector3(0.037 * lado, 0.144, -0.09))])
+		partes.append([Mallas.extruir(PackedVector2Array([Vector2(0.0, -0.007), Vector2(0.0025, 0.0), Vector2(0.0, 0.007), Vector2(-0.0025, 0.0)]), 0.002, pupila),
+			Transform3D(Basis(), Vector3(0.037 * lado, 0.144, -0.1))])
+		# Ceja inclinada, dura
+		partes.append([Mallas.tubo(PackedVector3Array([Vector3(0.016 * lado, 0.158, -0.1), Vector3(0.04 * lado, 0.165, -0.098), Vector3(0.064 * lado, 0.168, -0.086)]),
+			PackedFloat32Array([0.005, 0.0055, 0.003]), 5, ceja), Transform3D()])
+		# Orejas puntiagudas, con algo de grosor y curva
+		partes.append([Mallas.extruir(PackedVector2Array([Vector2(0.0, -0.01), Vector2(0.03, 0.01), Vector2(0.08, 0.055), Vector2(0.025, 0.05), Vector2(0.0, 0.04)]), 0.014, piel),
+			Transform3D(Basis(Vector3.UP, -PI / 2 + 0.35 * lado) * Basis.from_scale(Vector3(lado, 1, 1)), Vector3(0.093 * lado, 0.115, 0.01))])
 	return Mallas.unir(partes)
+
+
+## Piel pálida con un poco de dispersión bajo la superficie (la luz atraviesa
+## orejas y nariz) y un relieve muy fino.
+func _material_piel() -> Material:
+	var m := Mallas.material(_piel, 0.35).duplicate() as StandardMaterial3D
+	m.normal_scale = 0.12
+	m.rim_enabled = false
+	m.subsurf_scatter_enabled = true
+	m.subsurf_scatter_strength = 0.35
+	m.subsurf_scatter_skin_mode = true
+	return m
 
 
 func _malla_pelo() -> Mesh:
